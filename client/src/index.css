@@ -11,3 +11,36 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+/* Custom styling to ensure text visibility */
+.text-explicit {
+  color: #1A2B48;
+}
+
+.bg-explicit-primary {
+  background-color: #2E5BFF;
+}
+
+.text-explicit-primary {
+  color: #2E5BFF;
+}
+
+.text-explicit-white {
+  color: white;
+}
+
+.bg-explicit-secondary {
+  background-color: #00C48C;
+}
+
+.text-explicit-secondary {
+  color: #00C48C;
+}
+
+.bg-explicit-accent {
+  background-color: #FF647C;
+}
+
+.text-explicit-accent {
+  color: #FF647C;
+}

@@ -12,12 +12,12 @@ export function PublicHeader() {
         <div className="flex justify-between h-16">
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="text-primary font-poppins font-bold text-xl cursor-pointer">
-                REI<span className="text-secondary">Analysis</span>
+              <Link href="/" className="text-blue-600 font-poppins font-bold text-xl cursor-pointer">
+                REI<span className="text-teal-500">Analysis</span>
               </Link>
             </div>
             <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
-              <Link href="/" className="border-primary text-darkText inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+              <Link href="/" className="border-blue-600 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
                 Home
               </Link>
               <Link href="/#features" className="border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
@@ -32,7 +32,7 @@ export function PublicHeader() {
             <Link href="/auth" className="text-gray-600 hover:text-gray-800 px-3 py-2 text-sm font-medium">
               Log in
             </Link>
-            <Link href="/auth" className="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+            <Link href="/auth" className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
               Sign up Free
             </Link>
           </div>
@@ -57,7 +57,7 @@ export function PublicHeader() {
       {isMenuOpen && (
         <div className="sm:hidden bg-white border-b border-gray-200">
           <div className="pt-2 pb-3 space-y-1">
-            <Link href="/" className="bg-primary/10 border-primary text-primary block pl-3 pr-4 py-2 border-l-4 text-base font-medium" onClick={() => setIsMenuOpen(false)}>
+            <Link href="/" className="bg-blue-50 border-blue-600 text-blue-600 block pl-3 pr-4 py-2 border-l-4 text-base font-medium" onClick={() => setIsMenuOpen(false)}>
               Home
             </Link>
             <Link href="/#features" className="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium" onClick={() => setIsMenuOpen(false)}>
@@ -72,7 +72,7 @@ export function PublicHeader() {
               <Link href="/auth" className="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100" onClick={() => setIsMenuOpen(false)}>
                 Log in
               </Link>
-              <Link href="/auth" className="block w-full text-center bg-primary text-white px-4 py-2 rounded-md text-base font-medium hover:bg-blue-700" onClick={() => setIsMenuOpen(false)}>
+              <Link href="/auth" className="block w-full text-center bg-blue-600 text-white px-4 py-2 rounded-md text-base font-medium hover:bg-blue-700" onClick={() => setIsMenuOpen(false)}>
                 Sign up Free
               </Link>
             </div>

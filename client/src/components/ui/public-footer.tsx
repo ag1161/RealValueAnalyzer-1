@@ -2,12 +2,12 @@ import { Link } from "wouter";
 
 export function PublicFooter() {
   return (
-    <footer className="bg-darkText text-white">
+    <footer className="bg-gray-900 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <div className="text-2xl font-poppins font-bold mb-4">
-              REI<span className="text-secondary">Analysis</span>
+              REI<span className="text-teal-500">Analysis</span>
             </div>
             <p className="text-gray-400">
               Professional real estate investment analysis tools for data-driven decisions.
