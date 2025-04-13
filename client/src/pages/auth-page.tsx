@@ -167,10 +167,8 @@ export default function AuthPage() {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <Link href="/">
-              <a className="text-primary font-poppins font-bold text-3xl">
-                REI<span className="text-secondary">Analysis</span>
-              </a>
+            <Link href="/" className="text-primary font-poppins font-bold text-3xl">
+              REI<span className="text-secondary">Analysis</span>
             </Link>
           </div>
 
@@ -233,10 +231,8 @@ export default function AuthPage() {
                           Remember me
                         </Label>
                       </div>
-                      <Link href="/">
-                        <a className="text-sm text-primary hover:underline">
-                          Forgot password?
-                        </a>
+                      <Link href="/" className="text-sm text-primary hover:underline">
+                        Forgot password?
                       </Link>
                     </div>
 
@@ -336,16 +332,12 @@ export default function AuthPage() {
                       />
                       <Label htmlFor="terms" className="text-sm">
                         I agree to the{" "}
-                        <Link href="/">
-                          <a className="text-primary hover:underline">
-                            Terms of Service
-                          </a>
+                        <Link href="/" className="text-primary hover:underline">
+                          Terms of Service
                         </Link>{" "}
                         and{" "}
-                        <Link href="/">
-                          <a className="text-primary hover:underline">
-                            Privacy Policy
-                          </a>
+                        <Link href="/" className="text-primary hover:underline">
+                          Privacy Policy
                         </Link>
                       </Label>
                     </div>
