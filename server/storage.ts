@@ -1,0 +1,419 @@
+import { users, type User, type InsertUser } from "@shared/schema";
+import session from "express-session";
+import createMemoryStore from "memorystore";
+
+const MemoryStore = createMemoryStore(session);
+
+interface PropertyData {
+  id: number;
+  userId: number;
+  name: string;
+  address: string;
+  propertyType: string;
+  purchasePrice: number;
+  closingCosts?: number;
+  renovationBudget?: number;
+  numUnits: number;
+  squareFootage: number;
+  yearBuilt: number;
+  vacancyRate?: number;
+  incomeComplete?: boolean;
+  expensesComplete?: boolean;
+  financingComplete?: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface UnitTypeData {
+  id: number;
+  propertyId: number;
+  unitType: string;
+  numUnits: number;
+  size: number;
+  monthlyRent: number;
+}
+
+interface OtherIncomeData {
+  id: number;
+  propertyId: number;
+  source: string;
+  monthlyAmount: number;
+  notes?: string;
+}
+
+interface ExpenseData {
+  id: number;
+  propertyId: number;
+  category: string;
+  monthlyAmount: number;
+  type: 'operating' | 'capital';
+  notes?: string;
+}
+
+interface FinancingData {
+  id: number;
+  propertyId: number;
+  financingType: string;
+  loanAmount: number;
+  interestRate: number;
+  loanTerm: number;
+  amortizationPeriod: number;
+  downPayment: number;
+  loanToValue: number;
+  closingCosts: number;
+  monthlyPayment: number;
+}
+
+export interface IStorage {
+  // User operations
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Property operations
+  createProperty(property: Omit<PropertyData, 'id' | 'createdAt' | 'updatedAt'>): Promise<PropertyData>;
+  getPropertyById(id: number): Promise<PropertyData | undefined>;
+  getPropertiesByUserId(userId: number): Promise<PropertyData[]>;
+  updateProperty(id: number, updates: Partial<PropertyData>): Promise<PropertyData>;
+  
+  // Unit operations
+  createUnit(unit: Omit<UnitTypeData, 'id'>): Promise<UnitTypeData>;
+  getUnitsByPropertyId(propertyId: number): Promise<UnitTypeData[]>;
+  updateUnit(id: number, updates: Partial<UnitTypeData>): Promise<UnitTypeData>;
+  
+  // Other income operations
+  createOtherIncome(income: Omit<OtherIncomeData, 'id'>): Promise<OtherIncomeData>;
+  getOtherIncomeByPropertyId(propertyId: number): Promise<OtherIncomeData[]>;
+  updateOtherIncome(id: number, updates: Partial<OtherIncomeData>): Promise<OtherIncomeData>;
+  
+  // Expense operations
+  createExpense(expense: Omit<ExpenseData, 'id'>): Promise<ExpenseData>;
+  getExpensesByPropertyId(propertyId: number, type: 'operating' | 'capital'): Promise<ExpenseData[]>;
+  updateExpense(id: number, updates: Partial<ExpenseData>): Promise<ExpenseData>;
+  
+  // Financing operations
+  createFinancing(financing: Omit<FinancingData, 'id'>): Promise<FinancingData>;
+  getFinancingByPropertyId(propertyId: number): Promise<FinancingData | undefined>;
+  updateFinancing(id: number, updates: Partial<FinancingData>): Promise<FinancingData>;
+  
+  // Aggregate data operations
+  getIncomeData(propertyId: number): Promise<{
+    rentalIncome: number;
+    otherIncomeTotal: number;
+    vacancyRate: number;
+    vacancyLoss: number;
+    effectiveGrossIncome: number;
+  }>;
+  
+  getExpenseData(propertyId: number): Promise<{
+    totalOperatingExpenses: number;
+    totalCapitalExpenses: number;
+  }>;
+  
+  getPropertyResults(propertyId: number): Promise<{
+    netOperatingIncome: number;
+    capRate: number;
+    annualCashFlow: number;
+    debtServiceCoverageRatio: number;
+    cashOnCashReturn: number;
+  } | undefined>;
+  
+  sessionStore: session.SessionStore;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private properties: Map<number, PropertyData>;
+  private units: Map<number, UnitTypeData>;
+  private otherIncomes: Map<number, OtherIncomeData>;
+  private expenses: Map<number, ExpenseData>;
+  private financings: Map<number, FinancingData>;
+  
+  sessionStore: session.SessionStore;
+  private userId: number = 1;
+  private propertyId: number = 1;
+  private unitId: number = 1;
+  private incomeId: number = 1;
+  private expenseId: number = 1;
+  private financingId: number = 1;
+
+  constructor() {
+    this.users = new Map();
+    this.properties = new Map();
+    this.units = new Map();
+    this.otherIncomes = new Map();
+    this.expenses = new Map();
+    this.financings = new Map();
+    
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000 // 24 hours
+    });
+  }
+
+  // User operations
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.userId++;
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+  
+  // Property operations
+  async createProperty(property: Omit<PropertyData, 'id' | 'createdAt' | 'updatedAt'>): Promise<PropertyData> {
+    const id = this.propertyId++;
+    const now = new Date();
+    const newProperty: PropertyData = {
+      ...property,
+      id,
+      vacancyRate: property.vacancyRate || 5,
+      incomeComplete: property.incomeComplete || false,
+      expensesComplete: property.expensesComplete || false,
+      financingComplete: property.financingComplete || false,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.properties.set(id, newProperty);
+    return newProperty;
+  }
+  
+  async getPropertyById(id: number): Promise<PropertyData | undefined> {
+    return this.properties.get(id);
+  }
+  
+  async getPropertiesByUserId(userId: number): Promise<PropertyData[]> {
+    return Array.from(this.properties.values())
+      .filter(property => property.userId === userId)
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()); // Sort by updatedAt desc
+  }
+  
+  async updateProperty(id: number, updates: Partial<PropertyData>): Promise<PropertyData> {
+    const property = this.properties.get(id);
+    if (!property) {
+      throw new Error(`Property with id ${id} not found`);
+    }
+    
+    const updatedProperty: PropertyData = {
+      ...property,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.properties.set(id, updatedProperty);
+    return updatedProperty;
+  }
+  
+  // Unit operations
+  async createUnit(unit: Omit<UnitTypeData, 'id'>): Promise<UnitTypeData> {
+    const id = this.unitId++;
+    const newUnit: UnitTypeData = { ...unit, id };
+    this.units.set(id, newUnit);
+    return newUnit;
+  }
+  
+  async getUnitsByPropertyId(propertyId: number): Promise<UnitTypeData[]> {
+    return Array.from(this.units.values())
+      .filter(unit => unit.propertyId === propertyId);
+  }
+  
+  async updateUnit(id: number, updates: Partial<UnitTypeData>): Promise<UnitTypeData> {
+    const unit = this.units.get(id);
+    if (!unit) {
+      throw new Error(`Unit with id ${id} not found`);
+    }
+    
+    const updatedUnit: UnitTypeData = { ...unit, ...updates };
+    this.units.set(id, updatedUnit);
+    return updatedUnit;
+  }
+  
+  // Other income operations
+  async createOtherIncome(income: Omit<OtherIncomeData, 'id'>): Promise<OtherIncomeData> {
+    const id = this.incomeId++;
+    const newIncome: OtherIncomeData = { ...income, id };
+    this.otherIncomes.set(id, newIncome);
+    return newIncome;
+  }
+  
+  async getOtherIncomeByPropertyId(propertyId: number): Promise<OtherIncomeData[]> {
+    return Array.from(this.otherIncomes.values())
+      .filter(income => income.propertyId === propertyId);
+  }
+  
+  async updateOtherIncome(id: number, updates: Partial<OtherIncomeData>): Promise<OtherIncomeData> {
+    const income = this.otherIncomes.get(id);
+    if (!income) {
+      throw new Error(`Income with id ${id} not found`);
+    }
+    
+    const updatedIncome: OtherIncomeData = { ...income, ...updates };
+    this.otherIncomes.set(id, updatedIncome);
+    return updatedIncome;
+  }
+  
+  // Expense operations
+  async createExpense(expense: Omit<ExpenseData, 'id'>): Promise<ExpenseData> {
+    const id = this.expenseId++;
+    const newExpense: ExpenseData = { ...expense, id };
+    this.expenses.set(id, newExpense);
+    return newExpense;
+  }
+  
+  async getExpensesByPropertyId(propertyId: number, type: 'operating' | 'capital'): Promise<ExpenseData[]> {
+    return Array.from(this.expenses.values())
+      .filter(expense => expense.propertyId === propertyId && expense.type === type);
+  }
+  
+  async updateExpense(id: number, updates: Partial<ExpenseData>): Promise<ExpenseData> {
+    const expense = this.expenses.get(id);
+    if (!expense) {
+      throw new Error(`Expense with id ${id} not found`);
+    }
+    
+    const updatedExpense: ExpenseData = { ...expense, ...updates };
+    this.expenses.set(id, updatedExpense);
+    return updatedExpense;
+  }
+  
+  // Financing operations
+  async createFinancing(financing: Omit<FinancingData, 'id'>): Promise<FinancingData> {
+    const id = this.financingId++;
+    const newFinancing: FinancingData = { ...financing, id };
+    this.financings.set(id, newFinancing);
+    return newFinancing;
+  }
+  
+  async getFinancingByPropertyId(propertyId: number): Promise<FinancingData | undefined> {
+    return Array.from(this.financings.values())
+      .find(financing => financing.propertyId === propertyId);
+  }
+  
+  async updateFinancing(id: number, updates: Partial<FinancingData>): Promise<FinancingData> {
+    const financing = this.financings.get(id);
+    if (!financing) {
+      throw new Error(`Financing with id ${id} not found`);
+    }
+    
+    const updatedFinancing: FinancingData = { ...financing, ...updates };
+    this.financings.set(id, updatedFinancing);
+    return updatedFinancing;
+  }
+  
+  // Aggregate data operations
+  async getIncomeData(propertyId: number): Promise<{
+    rentalIncome: number;
+    otherIncomeTotal: number;
+    vacancyRate: number;
+    vacancyLoss: number;
+    effectiveGrossIncome: number;
+  }> {
+    const property = await this.getPropertyById(propertyId);
+    if (!property) {
+      throw new Error(`Property with id ${propertyId} not found`);
+    }
+    
+    const units = await this.getUnitsByPropertyId(propertyId);
+    const otherIncome = await this.getOtherIncomeByPropertyId(propertyId);
+    
+    // Calculate totals
+    const rentalIncome = units.reduce((total, unit) => 
+      total + (unit.monthlyRent * unit.numUnits * 12), 0);
+    
+    const otherIncomeTotal = otherIncome.reduce((total, income) => 
+      total + (income.monthlyAmount * 12), 0);
+    
+    const vacancyRate = property.vacancyRate || 5;
+    const vacancyLoss = rentalIncome * (vacancyRate / 100);
+    const effectiveGrossIncome = rentalIncome - vacancyLoss + otherIncomeTotal;
+    
+    return {
+      rentalIncome,
+      otherIncomeTotal,
+      vacancyRate,
+      vacancyLoss,
+      effectiveGrossIncome
+    };
+  }
+  
+  async getExpenseData(propertyId: number): Promise<{
+    totalOperatingExpenses: number;
+    totalCapitalExpenses: number;
+  }> {
+    const operatingExpenses = await this.getExpensesByPropertyId(propertyId, 'operating');
+    const capitalExpenses = await this.getExpensesByPropertyId(propertyId, 'capital');
+    
+    // Calculate totals
+    const totalOperatingExpenses = operatingExpenses.reduce((total, expense) => 
+      total + (expense.monthlyAmount * 12), 0);
+    
+    const totalCapitalExpenses = capitalExpenses.reduce((total, expense) => 
+      total + (expense.monthlyAmount * 12), 0);
+    
+    return {
+      totalOperatingExpenses,
+      totalCapitalExpenses
+    };
+  }
+  
+  async getPropertyResults(propertyId: number): Promise<{
+    netOperatingIncome: number;
+    capRate: number;
+    annualCashFlow: number;
+    debtServiceCoverageRatio: number;
+    cashOnCashReturn: number;
+  } | undefined> {
+    try {
+      const property = await this.getPropertyById(propertyId);
+      if (!property) {
+        return undefined;
+      }
+      
+      // Skip if property analysis is not complete
+      if (!property.incomeComplete || !property.expensesComplete) {
+        return undefined;
+      }
+      
+      const incomeData = await this.getIncomeData(propertyId);
+      const expenseData = await this.getExpenseData(propertyId);
+      const financing = await this.getFinancingByPropertyId(propertyId);
+      
+      // Calculate results
+      const netOperatingIncome = incomeData.effectiveGrossIncome - expenseData.totalOperatingExpenses;
+      const capRate = (netOperatingIncome / property.purchasePrice) * 100;
+      
+      // Calculate debt service
+      let annualCashFlow = netOperatingIncome;
+      let debtServiceCoverageRatio = 0;
+      let cashOnCashReturn = 0;
+      
+      if (financing) {
+        const annualDebtService = financing.monthlyPayment * 12;
+        annualCashFlow = netOperatingIncome - annualDebtService;
+        debtServiceCoverageRatio = netOperatingIncome / annualDebtService;
+        cashOnCashReturn = (annualCashFlow / financing.downPayment) * 100;
+      }
+      
+      return {
+        netOperatingIncome,
+        capRate,
+        annualCashFlow,
+        debtServiceCoverageRatio,
+        cashOnCashReturn
+      };
+    } catch (error) {
+      console.error(`Error calculating results for property ${propertyId}:`, error);
+      return undefined;
+    }
+  }
+}
+
+export const storage = new MemStorage();
