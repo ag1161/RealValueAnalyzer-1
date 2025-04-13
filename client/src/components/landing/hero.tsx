@@ -13,12 +13,12 @@ export function Hero() {
             Our powerful calculator helps you analyze properties, calculate returns, and generate professional reports to make data-driven investment decisions.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4">
-            <Link href="/auth">
+            <Link href="/auth" className="inline-block">
               <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-white font-medium">
                 Try Free Demo
               </Button>
             </Link>
-            <Link href="#how-it-works">
+            <Link href="#how-it-works" className="inline-block">
               <Button size="lg" variant="outline" className="bg-white hover:bg-gray-50 text-darkText font-medium">
                 See How It Works
               </Button>
