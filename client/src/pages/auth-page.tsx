@@ -54,12 +54,29 @@ export default function AuthPage() {
   const [isLoginPending, setIsLoginPending] = useState(false);
   const [isRegisterPending, setIsRegisterPending] = useState(false);
 
-  // Redirect if user is already logged in
+  // Check if user is already logged in
   useEffect(() => {
-    if (user) {
-      navigate("/dashboard");
-    }
-  }, [user, navigate]);
+    // Check for active session
+    const checkSession = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch('/api/user', {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          // User is logged in, redirect to dashboard
+          navigate("/dashboard");
+        }
+      } catch (error) {
+        console.error('Failed to check session:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    checkSession();
+  }, [navigate]);
 
   // Login form setup
   const loginForm = useForm<LoginFormValues>({
@@ -83,22 +100,60 @@ export default function AuthPage() {
   });
 
   // Handle login form submission
-  const onLoginSubmit = (data: LoginFormValues) => {
-    loginMutation.mutate({
-      username: data.username,
-      password: data.password,
-    });
+  const onLoginSubmit = async (data: LoginFormValues) => {
+    try {
+      setIsLoginPending(true);
+      const response = await apiRequest("POST", "/api/login", {
+        username: data.username,
+        password: data.password,
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Logged in successfully",
+          description: `Welcome back, ${data.username}!`,
+        });
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      toast({
+        title: "Login failed",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoginPending(false);
+    }
   };
 
   // Handle registration form submission
-  const onRegisterSubmit = (data: RegisterFormValues) => {
-    registerMutation.mutate({
-      username: data.username,
-      password: data.password,
-    });
+  const onRegisterSubmit = async (data: RegisterFormValues) => {
+    try {
+      setIsRegisterPending(true);
+      const response = await apiRequest("POST", "/api/register", {
+        username: data.username,
+        password: data.password,
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Registration successful",
+          description: `Welcome, ${data.username}!`,
+        });
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      toast({
+        title: "Registration failed",
+        description: error instanceof Error ? error.message : "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRegisterPending(false);
+    }
   };
 
-  if (user) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -188,9 +243,9 @@ export default function AuthPage() {
                     <Button
                       type="submit"
                       className="w-full"
-                      disabled={loginMutation.isPending}
+                      disabled={isLoginPending}
                     >
-                      {loginMutation.isPending ? (
+                      {isLoginPending ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...
                         </>
@@ -303,9 +358,9 @@ export default function AuthPage() {
                     <Button
                       type="submit"
                       className="w-full"
-                      disabled={registerMutation.isPending}
+                      disabled={isRegisterPending}
                     >
-                      {registerMutation.isPending ? (
+                      {isRegisterPending ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating
                           account...
