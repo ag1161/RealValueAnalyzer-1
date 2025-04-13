@@ -1,12 +1,14 @@
-import { pgTable, text, serial, integer, boolean, numeric, timestamp, real } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, numeric, timestamp, uuid, date, doublePrecision, varchar, uniqueIndex, foreignKey, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
 
 // Users schema
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -17,7 +19,152 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
-// Properties schema - not real DB table, just for validation
+export const usersRelations = relations(users, ({ many }) => ({
+  properties: many(properties),
+}));
+
+// Properties table
+export const properties = pgTable("properties", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  address: text("address").notNull(),
+  propertyType: text("property_type").notNull(),
+  purchasePrice: numeric("purchase_price", { precision: 10, scale: 2 }).notNull(),
+  closingCosts: numeric("closing_costs", { precision: 10, scale: 2 }),
+  renovationBudget: numeric("renovation_budget", { precision: 10, scale: 2 }),
+  numUnits: integer("num_units").notNull(),
+  squareFootage: integer("square_footage").notNull(),
+  yearBuilt: integer("year_built").notNull(),
+  vacancyRate: real("vacancy_rate"),
+  incomeComplete: boolean("income_complete").default(false),
+  expensesComplete: boolean("expenses_complete").default(false),
+  financingComplete: boolean("financing_complete").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const propertiesRelations = relations(properties, ({ one, many }) => ({
+  user: one(users, {
+    fields: [properties.userId],
+    references: [users.id],
+  }),
+  unitTypes: many(unitTypes),
+  otherIncomes: many(otherIncomes),
+  expenses: many(expenses),
+  financing: one(financing),
+}));
+
+export const insertPropertySchema = createInsertSchema(properties).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertProperty = z.infer<typeof insertPropertySchema>;
+export type Property = typeof properties.$inferSelect;
+
+// Unit Types table
+export const unitTypes = pgTable("unit_types", {
+  id: serial("id").primaryKey(),
+  propertyId: integer("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+  unitType: text("unit_type").notNull(),
+  numUnits: integer("num_units").notNull(),
+  size: integer("size").notNull(),
+  monthlyRent: numeric("monthly_rent", { precision: 10, scale: 2 }).notNull(),
+});
+
+export const unitTypesRelations = relations(unitTypes, ({ one }) => ({
+  property: one(properties, {
+    fields: [unitTypes.propertyId],
+    references: [properties.id],
+  }),
+}));
+
+export const insertUnitTypeSchema = createInsertSchema(unitTypes).omit({
+  id: true,
+});
+
+export type InsertUnitType = z.infer<typeof insertUnitTypeSchema>;
+export type UnitType = typeof unitTypes.$inferSelect;
+
+// Other Incomes table
+export const otherIncomes = pgTable("other_incomes", {
+  id: serial("id").primaryKey(),
+  propertyId: integer("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+  source: text("source").notNull(),
+  monthlyAmount: numeric("monthly_amount", { precision: 10, scale: 2 }).notNull(),
+  notes: text("notes"),
+});
+
+export const otherIncomesRelations = relations(otherIncomes, ({ one }) => ({
+  property: one(properties, {
+    fields: [otherIncomes.propertyId],
+    references: [properties.id],
+  }),
+}));
+
+export const insertOtherIncomeSchema = createInsertSchema(otherIncomes).omit({
+  id: true,
+});
+
+export type InsertOtherIncome = z.infer<typeof insertOtherIncomeSchema>;
+export type OtherIncome = typeof otherIncomes.$inferSelect;
+
+// Expenses table
+export const expenses = pgTable("expenses", {
+  id: serial("id").primaryKey(),
+  propertyId: integer("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+  category: text("category").notNull(),
+  monthlyAmount: numeric("monthly_amount", { precision: 10, scale: 2 }).notNull(),
+  type: text("type").notNull(), // 'operating' or 'capital'
+  notes: text("notes"),
+});
+
+export const expensesRelations = relations(expenses, ({ one }) => ({
+  property: one(properties, {
+    fields: [expenses.propertyId],
+    references: [properties.id],
+  }),
+}));
+
+export const insertExpenseSchema = createInsertSchema(expenses).omit({
+  id: true,
+});
+
+export type InsertExpense = z.infer<typeof insertExpenseSchema>;
+export type Expense = typeof expenses.$inferSelect;
+
+// Financing table
+export const financing = pgTable("financing", {
+  id: serial("id").primaryKey(),
+  propertyId: integer("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+  financingType: text("financing_type").notNull(),
+  loanAmount: numeric("loan_amount", { precision: 10, scale: 2 }).notNull(),
+  interestRate: real("interest_rate").notNull(),
+  loanTerm: integer("loan_term").notNull(),
+  amortizationPeriod: integer("amortization_period").notNull(),
+  downPayment: numeric("down_payment", { precision: 10, scale: 2 }).notNull(),
+  loanToValue: real("loan_to_value").notNull(),
+  closingCosts: numeric("closing_costs", { precision: 10, scale: 2 }).notNull(),
+  monthlyPayment: numeric("monthly_payment", { precision: 10, scale: 2 }).notNull(),
+});
+
+export const financingRelations = relations(financing, ({ one }) => ({
+  property: one(properties, {
+    fields: [financing.propertyId],
+    references: [properties.id],
+  }),
+}));
+
+export const insertFinancingSchema = createInsertSchema(financing).omit({
+  id: true,
+});
+
+export type InsertFinancing = z.infer<typeof insertFinancingSchema>;
+export type Financing = typeof financing.$inferSelect;
+
+// Zod validation schemas for forms
 export const propertySchema = z.object({
   name: z.string().min(2, "Property name must be at least 2 characters"),
   address: z.string().min(5, "Address must be at least 5 characters"),
@@ -29,12 +176,8 @@ export const propertySchema = z.object({
   squareFootage: z.number().int().positive("Square footage must be positive"),
   yearBuilt: z.number().int().positive("Year built must be positive"),
   vacancyRate: z.number().min(0).max(100).optional(),
-  incomeComplete: z.boolean().optional(),
-  expensesComplete: z.boolean().optional(),
-  financingComplete: z.boolean().optional(),
 });
 
-// Unit Type schema
 export const unitTypeSchema = z.object({
   unitType: z.string().min(1, "Unit type is required"),
   numUnits: z.number().int().positive("Number of units must be positive"),
@@ -42,14 +185,12 @@ export const unitTypeSchema = z.object({
   monthlyRent: z.number().positive("Monthly rent must be positive"),
 });
 
-// Other Income schema
 export const otherIncomeSchema = z.object({
   source: z.string().min(1, "Income source is required"),
   monthlyAmount: z.number().positive("Monthly amount must be positive"),
   notes: z.string().optional(),
 });
 
-// Expense schema
 export const expenseSchema = z.object({
   category: z.string().min(1, "Category is required"),
   monthlyAmount: z.number().positive("Monthly amount must be positive"),
@@ -57,7 +198,6 @@ export const expenseSchema = z.object({
   notes: z.string().optional(),
 });
 
-// Financing schema
 export const financingSchema = z.object({
   financingType: z.string().min(1, "Please select a financing type"),
   loanAmount: z.number().positive("Loan amount must be positive"),
