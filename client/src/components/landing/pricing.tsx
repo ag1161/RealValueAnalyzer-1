@@ -71,10 +71,10 @@ export function Pricing() {
           {pricingPlans.map((plan, index) => (
             <Card 
               key={index} 
-              className={`border ${plan.popular ? 'border-2 border-primary relative' : 'border-gray-200'}`}
+              className={`border ${plan.popular ? 'border-2 border-blue-600 relative' : 'border-gray-200'}`}
             >
               {plan.popular && (
-                <div className="absolute top-0 right-0 bg-primary text-white px-4 py-1 text-xs font-medium rounded-bl-lg rounded-tr-lg">
+                <div className="absolute top-0 right-0 bg-blue-600 text-white px-4 py-1 text-xs font-medium rounded-bl-lg rounded-tr-lg">
                   MOST POPULAR
                 </div>
               )}
@@ -93,7 +93,7 @@ export function Pricing() {
                   {plan.features.map((feature, i) => (
                     <li key={i} className="flex items-center">
                       {feature.included ? (
-                        <CheckIcon className="h-5 w-5 text-secondary mr-2" />
+                        <CheckIcon className="h-5 w-5 text-teal-500 mr-2" />
                       ) : (
                         <XIcon className="h-5 w-5 text-gray-400 mr-2" />
                       )}
@@ -106,18 +106,19 @@ export function Pricing() {
               </CardContent>
               <CardFooter>
                 <Link href={plan.ctaLink}>
-                  <Button 
-                    className={`w-full ${
-                      plan.popular 
-                        ? "bg-primary hover:bg-blue-700 text-white" 
-                        : plan.title === "Basic" 
-                          ? "bg-gray-200 hover:bg-gray-300 text-darkText" 
-                          : "bg-white hover:bg-gray-50 text-primary border border-primary"
-                    }`}
-                    variant={plan.popular ? "default" : "outline"}
-                  >
-                    {plan.cta}
-                  </Button>
+                  {plan.popular ? (
+                    <button className="w-full h-10 px-4 py-2 rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-colors">
+                      {plan.cta}
+                    </button>
+                  ) : plan.title === "Basic" ? (
+                    <button className="w-full h-10 px-4 py-2 rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap bg-gray-200 hover:bg-gray-300 text-gray-900 font-medium text-sm transition-colors">
+                      {plan.cta}
+                    </button>
+                  ) : (
+                    <button className="w-full h-10 px-4 py-2 rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-50 text-blue-600 border border-blue-600 font-medium text-sm transition-colors">
+                      {plan.cta}
+                    </button>
+                  )}
                 </Link>
               </CardFooter>
             </Card>

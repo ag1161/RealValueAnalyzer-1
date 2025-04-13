@@ -56,8 +56,8 @@ export function Features() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature, index) => (
             <div key={index} className="bg-gray-100 rounded-lg p-6 hover:shadow-md transition duration-300">
-              <div className="h-12 w-12 rounded-md bg-primary/10 flex items-center justify-center mb-5">
-                <feature.icon className="h-6 w-6 text-primary" />
+              <div className="h-12 w-12 rounded-md bg-blue-100 flex items-center justify-center mb-5">
+                <feature.icon className="h-6 w-6 text-blue-600" />
               </div>
               <h3 className="text-xl font-poppins font-semibold text-darkText">{feature.title}</h3>
               <p className="mt-2 text-gray-600">
