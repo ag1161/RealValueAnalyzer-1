@@ -105,19 +105,35 @@ export default function AuthPage() {
   const onLoginSubmit = async (data: LoginFormValues) => {
     try {
       setIsLoginPending(true);
-      const response = await apiRequest("POST", "/api/login", {
-        username: data.username,
-        password: data.password,
+      console.log("Logging in user:", data.username);
+      
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: data.username,
+          password: data.password,
+        }),
+        credentials: 'include'
       });
       
+      const responseText = await response.text();
+      
       if (response.ok) {
+        console.log("Login successful");
         toast({
           title: "Logged in successfully",
           description: `Welcome back, ${data.username}!`,
         });
         navigate("/dashboard");
+      } else {
+        console.error("Login failed:", response.status, responseText);
+        throw new Error(responseText || `Error ${response.status}: ${response.statusText}`);
       }
     } catch (error) {
+      console.error("Login error:", error);
       toast({
         title: "Login failed",
         description: error instanceof Error ? error.message : "An unexpected error occurred",
@@ -132,19 +148,36 @@ export default function AuthPage() {
   const onRegisterSubmit = async (data: RegisterFormValues) => {
     try {
       setIsRegisterPending(true);
-      const response = await apiRequest("POST", "/api/register", {
-        username: data.username,
-        password: data.password,
+      console.log("Registering user:", data.username);
+      
+      // Add debugging to see the registration payload
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: data.username,
+          password: data.password,
+        }),
+        credentials: 'include'
       });
       
+      const responseText = await response.text();
+      
       if (response.ok) {
+        console.log("Registration successful");
         toast({
           title: "Registration successful",
           description: `Welcome, ${data.username}!`,
         });
         navigate("/dashboard");
+      } else {
+        console.error("Registration failed:", response.status, responseText);
+        throw new Error(responseText || `Error ${response.status}: ${response.statusText}`);
       }
     } catch (error) {
+      console.error("Registration error:", error);
       toast({
         title: "Registration failed",
         description: error instanceof Error ? error.message : "An unexpected error occurred",
