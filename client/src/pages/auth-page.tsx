@@ -167,8 +167,8 @@ export default function AuthPage() {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <Link href="/" className="text-primary font-poppins font-bold text-3xl">
-              REI<span className="text-secondary">Analysis</span>
+            <Link href="/" className="text-explicit-primary font-poppins font-bold text-3xl">
+              REI<span className="text-explicit-secondary">Analysis</span>
             </Link>
           </div>
 
@@ -231,7 +231,7 @@ export default function AuthPage() {
                           Remember me
                         </Label>
                       </div>
-                      <Link href="/" className="text-sm text-primary hover:underline">
+                      <Link href="/" className="text-sm text-explicit-primary hover:underline">
                         Forgot password?
                       </Link>
                     </div>
@@ -254,7 +254,7 @@ export default function AuthPage() {
                       <span className="text-gray-500">Don't have an account? </span>
                       <button
                         type="button"
-                        className="text-primary hover:underline"
+                        className="text-explicit-primary hover:underline"
                         onClick={() => setActiveTab("register")}
                       >
                         Sign up
@@ -332,11 +332,11 @@ export default function AuthPage() {
                       />
                       <Label htmlFor="terms" className="text-sm">
                         I agree to the{" "}
-                        <Link href="/" className="text-primary hover:underline">
+                        <Link href="/" className="text-explicit-primary hover:underline">
                           Terms of Service
                         </Link>{" "}
                         and{" "}
-                        <Link href="/" className="text-primary hover:underline">
+                        <Link href="/" className="text-explicit-primary hover:underline">
                           Privacy Policy
                         </Link>
                       </Label>
@@ -366,7 +366,7 @@ export default function AuthPage() {
                       <span className="text-gray-500">Already have an account? </span>
                       <button
                         type="button"
-                        className="text-primary hover:underline"
+                        className="text-explicit-primary hover:underline"
                         onClick={() => setActiveTab("login")}
                       >
                         Sign in
