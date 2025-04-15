@@ -468,7 +468,11 @@ export default function AuthPage() {
                       <div className="flex items-center space-x-2">
                         <Checkbox
                           id="terms"
-                          {...registerForm.register("terms")}
+                          checked={!!registerForm.watch("terms")}
+                          onCheckedChange={(checked) => {
+                            registerForm.setValue("terms", checked === true);
+                            console.log("Terms checkbox changed to:", checked);
+                          }}
                         />
                         <Label htmlFor="terms" className="text-sm">
                           I agree to the{" "}
