@@ -186,13 +186,26 @@ export default function AuthPage() {
         description: "You are now logged in. Redirecting to dashboard...",
       });
       
-      // Force hard navigation to dashboard - using replace instead of href
-      window.location.replace("/dashboard");
+      // Use window.location with full URL path to ensure no path resolution issues
+      const fullDashboardUrl = new URL('/dashboard', window.location.origin).href;
+      console.log("Redirecting to dashboard:", fullDashboardUrl);
       
-      // As a fallback, also try programmatic navigation after a short delay
-      setTimeout(() => {
+      // Try multiple approaches to make the redirect happen
+      try {
+        // First attempt with href (most reliable)
+        window.location.href = fullDashboardUrl;
+        
+        // Add a fallback with timeout
+        setTimeout(() => {
+          if (window.location.pathname !== '/dashboard') {
+            console.log("Fallback redirect to dashboard");
+            window.location.href = "/dashboard";
+          }
+        }, 200);
+      } catch (err) {
+        console.error("Redirect error:", err);
         navigate("/dashboard");
-      }, 100);
+      }
     } catch (error) {
       console.error("Login error:", error);
       
@@ -258,13 +271,26 @@ export default function AuthPage() {
       // Set user data in query client cache to force update
       localQueryClient.setQueryData(["/api/user"], userData);
       
-      // Force hard navigation to dashboard - using replace instead of href
-      window.location.replace("/dashboard");
+      // Use window.location with full URL path to ensure no path resolution issues
+      const fullDashboardUrl = new URL('/dashboard', window.location.origin).href;
+      console.log("Redirecting to dashboard:", fullDashboardUrl);
       
-      // As a fallback, also try programmatic navigation after a short delay
-      setTimeout(() => {
+      // Try multiple approaches to make the redirect happen
+      try {
+        // First attempt with href (most reliable)
+        window.location.href = fullDashboardUrl;
+        
+        // Add a fallback with timeout
+        setTimeout(() => {
+          if (window.location.pathname !== '/dashboard') {
+            console.log("Fallback redirect to dashboard");
+            window.location.href = "/dashboard";
+          }
+        }, 200);
+      } catch (err) {
+        console.error("Redirect error:", err);
         navigate("/dashboard");
-      }, 100);
+      }
     } catch (error) {
       console.error("Registration error:", error);
       
