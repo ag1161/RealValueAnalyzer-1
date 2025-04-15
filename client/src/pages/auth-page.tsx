@@ -62,7 +62,7 @@ export default function AuthPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const localQueryClient = useQueryClient();
 
-  // Try to use the useAuth hook directly, and provide fallbacks if it fails
+  // Try to use the auth context with fallback
   let authData;
   try {
     authData = useAuth();
@@ -71,11 +71,10 @@ export default function AuthPage() {
   }
   
   // Get values from auth context or use safe fallbacks
-  const context = useContext(AuthContext);
-  const user = authData?.user || context?.user || null;
-  const isLoading = authData?.isLoading || context?.isLoading || false;
+  const user = authData?.user || null;
+  const isLoading = authData?.isLoading || false;
   
-  // Create basic mutations that will directly call API if context is not available
+  // Create basic mutations with fallbacks
   const loginMutation = authData?.loginMutation || {
     mutateAsync: async (data: LoginData) => {
       const res = await fetch("/api/login", {
@@ -88,36 +87,6 @@ export default function AuthPage() {
       if (!res.ok) {
         // Try to get the actual error text from the response
         let errorMessage = "Login failed";
-        let responseClone = res.clone(); // Clone the response so we can try different parsing methods
-        
-        try {
-          // First attempt to parse as JSON
-          const errorData = await res.json().catch(() => null);
-          if (errorData && errorData.message) {
-            errorMessage = errorData.message;
-          } else if (errorData && typeof errorData === 'string') {
-            errorMessage = errorData;
-          } else {
-            // Fall back to text if JSON parsing didn't yield a message
-            const errorText = await responseClone.text().catch(() => "");
-            if (errorText && errorText.length < 100) {
-              errorMessage = errorText;
-            }
-          }
-        } catch (e) {
-          console.error("Error parsing error response:", e);
-          // Last resort - try to get the text
-          try {
-            const errorText = await responseClone.text().catch(() => "");
-            if (errorText && errorText.length < 100) {
-              errorMessage = errorText;
-            }
-          } catch (textError) {
-            console.error("Failed to parse response as text:", textError);
-          }
-        }
-        
-        console.log("Login error details:", errorMessage);
         throw new Error(errorMessage);
       }
       
@@ -127,7 +96,6 @@ export default function AuthPage() {
   
   const registerMutation = authData?.registerMutation || {
     mutateAsync: async (data: InsertUser) => {
-      console.log("Using fallback register mutation with data:", data);
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -138,36 +106,6 @@ export default function AuthPage() {
       if (!res.ok) {
         // Try to get the actual error text from the response
         let errorMessage = "Registration failed";
-        let responseClone = res.clone(); // Clone the response so we can try different parsing methods
-        
-        try {
-          // First attempt to parse as JSON
-          const errorData = await res.json().catch(() => null);
-          if (errorData && errorData.message) {
-            errorMessage = errorData.message;
-          } else if (errorData && typeof errorData === 'string') {
-            errorMessage = errorData;
-          } else {
-            // Fall back to text if JSON parsing didn't yield a message
-            const errorText = await responseClone.text().catch(() => "");
-            if (errorText && errorText.length < 100) {
-              errorMessage = errorText;
-            }
-          }
-        } catch (e) {
-          console.error("Error parsing error response:", e);
-          // Last resort - try to get the text
-          try {
-            const errorText = await responseClone.text().catch(() => "");
-            if (errorText && errorText.length < 100) {
-              errorMessage = errorText;
-            }
-          } catch (textError) {
-            console.error("Failed to parse response as text:", textError);
-          }
-        }
-        
-        console.log("Registration error details:", errorMessage);
         throw new Error(errorMessage);
       }
       
@@ -211,21 +149,12 @@ export default function AuthPage() {
       console.log("Logging in user:", data.username);
       
       // Use the loginMutation from useAuth
-      const userData = await loginMutation.mutateAsync({
+      await loginMutation.mutateAsync({
         username: data.username,
         password: data.password
       });
       
-      console.log("Login successful!", userData);
-      
-      // Show success message
-      toast({
-        title: "Login Successful!",
-        description: "Welcome back! Redirecting to dashboard...",
-      });
-      
-      // Set user data in query client cache to force update
-      localQueryClient.setQueryData(["/api/user"], userData);
+      console.log("Login successful!");
       
       // Add a small delay for the toast to be visible, then navigate
       setTimeout(() => {
