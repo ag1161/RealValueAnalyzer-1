@@ -149,21 +149,33 @@ export default function AuthPage() {
     try {
       setIsRegisterPending(true);
       console.log("Registering user:", data.username);
+      console.log("Form data:", data);
+      console.log("Form validation state:", registerForm.formState);
       
-      // Add debugging to see the registration payload
-      const response = await fetch('/api/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: data.username,
-          password: data.password,
-        }),
-        credentials: 'include'
-      });
+      // Check if terms are accepted
+      if (!data.terms) {
+        toast({
+          title: "Terms Required",
+          description: "You must agree to the terms and conditions",
+          variant: "destructive",
+        });
+        setIsRegisterPending(false);
+        return;
+      }
       
+      // Create payload with only the necessary fields
+      const payload = {
+        username: data.username,
+        password: data.password
+      };
+      console.log("Sending registration payload:", payload);
+      
+      // Use the standard apiRequest function from queryClient
+      const response = await apiRequest('POST', '/api/register', payload);
+      
+      console.log("Response status:", response.status);
       const responseText = await response.text();
+      console.log("Response text:", responseText);
       
       if (response.ok) {
         console.log("Registration successful");
@@ -389,6 +401,7 @@ export default function AuthPage() {
                         type="submit"
                         className="w-full"
                         disabled={isRegisterPending}
+                        onClick={() => console.log("Create Account button clicked")}
                       >
                         {isRegisterPending ? (
                           <>
