@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { 
   Card, 
   CardContent, 
@@ -29,6 +30,7 @@ import {
   Edit,
   FileText,
   MoreHorizontal,
+  Search,
   Trash
 } from "lucide-react";
 
@@ -108,6 +110,39 @@ const formatCurrency = (value) => {
 
 // Simple portfolio page that doesn't rely on auth context
 export default function PortfolioPageNew() {
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // Filter properties based on search query
+  const filteredProperties = sampleProperties.filter(property => {
+    const query = searchQuery.toLowerCase();
+    return (
+      property.name.toLowerCase().includes(query) ||
+      property.address.toLowerCase().includes(query) ||
+      property.type.toLowerCase().includes(query)
+    );
+  });
+  
+  // Show filtered metrics
+  const filteredMetrics = {
+    totalValue: filteredProperties.reduce((sum, property) => sum + property.purchasePrice, 0),
+    propertyCount: filteredProperties.length,
+    avgCapRate: filteredProperties.length > 0 
+      ? filteredProperties.reduce((sum, property) => sum + property.capRate, 0) / filteredProperties.length 
+      : 0,
+    totalMonthlyIncome: filteredProperties.reduce((sum, property) => sum + property.monthlyIncome, 0),
+    totalMonthlyExpenses: filteredProperties.reduce((sum, property) => sum + property.monthlyExpenses, 0),
+    totalMonthlyCashFlow: filteredProperties.reduce((sum, property) => sum + property.cashFlow, 0),
+    totalAnnualCashFlow: filteredProperties.reduce((sum, property) => sum + (property.cashFlow * 12), 0),
+    totalUnits: filteredProperties.reduce((sum, property) => sum + property.units, 0),
+    avgCashOnCash: filteredProperties.length > 0
+      ? filteredProperties.reduce((sum, property) => sum + property.cashOnCash, 0) / filteredProperties.length
+      : 0,
+    avgPricePerUnit: filteredProperties.reduce((sum, property) => sum + property.units, 0) > 0
+      ? filteredProperties.reduce((sum, property) => sum + property.purchasePrice, 0) / 
+        filteredProperties.reduce((sum, property) => sum + property.units, 0)
+      : 0
+  };
+  
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -157,15 +192,34 @@ export default function PortfolioPageNew() {
         
         <Card className="mb-8 overflow-hidden">
           <CardHeader>
-            <CardTitle>Your Property Portfolio</CardTitle>
-            <CardDescription>Manage and compare all your investment properties</CardDescription>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <CardTitle>Your Property Portfolio</CardTitle>
+                <CardDescription>Manage and compare all your investment properties</CardDescription>
+              </div>
+              <div className="relative w-full md:max-w-sm">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                <Input
+                  type="text"
+                  placeholder="Search by name or address..."
+                  className="pl-9"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </div>
           </CardHeader>
           <div className="overflow-x-auto">
             <Table>
-              <TableCaption>List of all properties in your portfolio</TableCaption>
+              <TableCaption>
+                {filteredProperties.length === 0 
+                  ? 'No properties found matching your search' 
+                  : `Showing ${filteredProperties.length} of ${sampleProperties.length} properties`}
+              </TableCaption>
               <TableHeader>
                 <TableRow>
                   <TableHead>Property Name</TableHead>
+                  <TableHead>Address</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>Units</TableHead>
                   <TableHead>Purchase Price</TableHead>
@@ -179,9 +233,10 @@ export default function PortfolioPageNew() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sampleProperties.map((property) => (
+                {filteredProperties.map((property) => (
                   <TableRow key={property.id}>
                     <TableCell className="font-medium">{property.name}</TableCell>
+                    <TableCell>{property.address}</TableCell>
                     <TableCell>
                       <span className="capitalize">{property.type}</span>
                     </TableCell>

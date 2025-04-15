@@ -209,7 +209,7 @@ export default function AnalysisPageNew() {
                     <Input 
                       id="propertyAddress"
                       name="propertyAddress"
-                      placeholder="Full address"
+                      placeholder="e.g. 25 Centre St, London, ON"
                       value={formData.propertyAddress}
                       onChange={handleChange}
                     />
