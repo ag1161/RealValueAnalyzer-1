@@ -1,10 +1,26 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 
 export function PublicHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [location] = useLocation();
+
+  const scrollToSection = (id: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    // If not on homepage, navigate to homepage first
+    if (location !== '/') {
+      window.location.href = '/#' + id;
+      return;
+    }
+    
+    const section = document.getElementById(id);
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
@@ -20,12 +36,20 @@ export function PublicHeader() {
               <Link href="/" className="border-blue-600 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
                 Home
               </Link>
-              <Link href="/#features" className="border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+              <a 
+                href="#features" 
+                onClick={(e) => scrollToSection('features', e)}
+                className="border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer"
+              >
                 Features
-              </Link>
-              <Link href="/#pricing" className="border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+              </a>
+              <a 
+                href="#pricing" 
+                onClick={(e) => scrollToSection('pricing', e)}
+                className="border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer"
+              >
                 Pricing
-              </Link>
+              </a>
             </div>
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-4">
@@ -60,12 +84,26 @@ export function PublicHeader() {
             <Link href="/" className="bg-blue-50 border-blue-600 text-blue-600 block pl-3 pr-4 py-2 border-l-4 text-base font-medium" onClick={() => setIsMenuOpen(false)}>
               Home
             </Link>
-            <Link href="/#features" className="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium" onClick={() => setIsMenuOpen(false)}>
+            <a 
+              href="#features" 
+              className="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+              onClick={(e) => {
+                setIsMenuOpen(false);
+                scrollToSection('features', e);
+              }}
+            >
               Features
-            </Link>
-            <Link href="/#pricing" className="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium" onClick={() => setIsMenuOpen(false)}>
+            </a>
+            <a 
+              href="#pricing" 
+              className="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+              onClick={(e) => {
+                setIsMenuOpen(false);
+                scrollToSection('pricing', e);
+              }}
+            >
               Pricing
-            </Link>
+            </a>
           </div>
           <div className="pt-4 pb-3 border-t border-gray-200">
             <div className="mt-3 space-y-1 px-4">
