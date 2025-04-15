@@ -31,6 +31,12 @@ export default function ReportsPage() {
   const [activeTab, setActiveTab] = useState("summary");
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
 
+  // Fetch properties list when no specific property ID is provided
+  const { data: properties, isLoading: isLoadingProperties } = useQuery({
+    queryKey: ["/api/properties"],
+    enabled: !propertyId,
+  });
+
   // Fetch property data
   const { data: propertyData, isLoading: isLoadingProperty } = useQuery({
     queryKey: [`/api/properties/${propertyId}`],
@@ -61,7 +67,7 @@ export default function ReportsPage() {
     enabled: !!propertyId,
   });
 
-  const isLoading = isLoadingProperty || isLoadingIncome || isLoadingExpenses || isLoadingFinancing || isLoadingResults;
+  const isLoading = propertyId ? (isLoadingProperty || isLoadingIncome || isLoadingExpenses || isLoadingFinancing || isLoadingResults) : isLoadingProperties;
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -151,6 +157,132 @@ export default function ReportsPage() {
     );
   }
 
+  // Property list view when no property is selected
+  if (!propertyId) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <div className="flex flex-1">
+          <Sidebar />
+
+          {/* Mobile sidebar toggle */}
+          <div className="lg:hidden fixed bottom-4 right-4 z-20">
+            <Button
+              className="rounded-full h-12 w-12 shadow-lg"
+              onClick={toggleSidebar}
+            >
+              <MenuIcon />
+            </Button>
+          </div>
+
+          {/* Mobile sidebar */}
+          {sidebarOpen && (
+            <div className="fixed inset-0 z-10 bg-black/50 lg:hidden" onClick={toggleSidebar}>
+              <div className="absolute left-0 top-0 bottom-0 w-64 bg-white" onClick={(e) => e.stopPropagation()}>
+                <Sidebar />
+              </div>
+            </div>
+          )}
+
+          <main className="flex-1 p-4 lg:p-8">
+            <div className="max-w-7xl mx-auto">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+                <div>
+                  <h1 className="text-2xl font-bold font-poppins text-darkText">
+                    Report Center
+                  </h1>
+                  <p className="text-gray-600">
+                    Generate and view detailed property reports
+                  </p>
+                </div>
+                <div className="mt-4 sm:mt-0">
+                  <Link href="/analysis">
+                    <Button>
+                      <PlusCircleIcon className="mr-2 h-4 w-4" />
+                      New Analysis
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Select a Property</CardTitle>
+                  <CardDescription>
+                    Choose a property to generate or view detailed reports
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="relative w-full max-w-sm mb-6">
+                    <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder="Search properties..."
+                      className="pl-10"
+                    />
+                  </div>
+
+                  {properties?.length > 0 ? (
+                    <div className="border rounded-md overflow-hidden">
+                      <div className="divide-y">
+                        {properties.map((property: any) => (
+                          <div
+                            key={property.id}
+                            className="flex items-center p-4 hover:bg-gray-50 cursor-pointer"
+                            onClick={() => navigate(`/reports/${property.id}`)}
+                          >
+                            <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center mr-4">
+                              <FileTextIcon className="h-5 w-5 text-primary" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-darkText truncate">
+                                {property.name}
+                              </p>
+                              <p className="text-sm text-gray-500 truncate">
+                                {property.address}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-sm font-mono text-darkText">
+                                ${property.purchasePrice?.toLocaleString()}
+                              </p>
+                              {property.financingComplete && (
+                                <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                                  Ready for report
+                                </span>
+                              )}
+                            </div>
+                            <ChevronRightIcon className="h-4 w-4 text-gray-400 ml-4" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center p-8 border rounded-md">
+                      <FileTextIcon className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                      <h3 className="text-sm font-medium text-gray-900">No properties available</h3>
+                      <p className="mt-1 text-sm text-gray-500">
+                        Create a property analysis first to generate reports.
+                      </p>
+                      <div className="mt-6">
+                        <Link href="/analysis">
+                          <Button>
+                            <PlusCircleIcon className="mr-2 h-4 w-4" />
+                            New Analysis
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // Single property report view
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
