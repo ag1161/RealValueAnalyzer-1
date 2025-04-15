@@ -19,7 +19,8 @@ function Router() {
       <Route path="/auth" component={AuthPage} />
       <Route path="/test-auth" component={TestAuth} />
       <Route path="/forgot-password" component={ForgotPasswordPage} />
-      <ProtectedRoute path="/dashboard" component={DashboardPage} />
+      {/* Make dashboard a regular route without protection for debugging */}
+      <Route path="/dashboard" component={DashboardPage} />
       <ProtectedRoute path="/analysis/:id?" component={AnalysisPage} />
       <ProtectedRoute path="/reports/:id?" component={ReportsPage} />
       <ProtectedRoute path="/portfolio" component={PortfolioPage} />
