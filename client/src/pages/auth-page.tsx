@@ -85,23 +85,36 @@ export default function AuthPage() {
       if (!res.ok) {
         // Try to get the actual error text from the response
         let errorMessage = "Login failed";
+        let responseClone = res.clone(); // Clone the response so we can try different parsing methods
         
         try {
-          // Try to parse as JSON first
+          // First attempt to parse as JSON
           const errorData = await res.json().catch(() => null);
           if (errorData && errorData.message) {
             errorMessage = errorData.message;
+          } else if (errorData && typeof errorData === 'string') {
+            errorMessage = errorData;
           } else {
-            // If no JSON with message, try to get the text
-            const errorText = await res.text().catch(() => "");
+            // Fall back to text if JSON parsing didn't yield a message
+            const errorText = await responseClone.text().catch(() => "");
             if (errorText && errorText.length < 100) {
               errorMessage = errorText;
             }
           }
         } catch (e) {
           console.error("Error parsing error response:", e);
+          // Last resort - try to get the text
+          try {
+            const errorText = await responseClone.text().catch(() => "");
+            if (errorText && errorText.length < 100) {
+              errorMessage = errorText;
+            }
+          } catch (textError) {
+            console.error("Failed to parse response as text:", textError);
+          }
         }
         
+        console.log("Login error details:", errorMessage);
         throw new Error(errorMessage);
       }
       
@@ -122,23 +135,36 @@ export default function AuthPage() {
       if (!res.ok) {
         // Try to get the actual error text from the response
         let errorMessage = "Registration failed";
+        let responseClone = res.clone(); // Clone the response so we can try different parsing methods
         
         try {
-          // Try to parse as JSON first
+          // First attempt to parse as JSON
           const errorData = await res.json().catch(() => null);
           if (errorData && errorData.message) {
             errorMessage = errorData.message;
+          } else if (errorData && typeof errorData === 'string') {
+            errorMessage = errorData;
           } else {
-            // If no JSON with message, try to get the text
-            const errorText = await res.text().catch(() => "");
+            // Fall back to text if JSON parsing didn't yield a message
+            const errorText = await responseClone.text().catch(() => "");
             if (errorText && errorText.length < 100) {
               errorMessage = errorText;
             }
           }
         } catch (e) {
           console.error("Error parsing error response:", e);
+          // Last resort - try to get the text
+          try {
+            const errorText = await responseClone.text().catch(() => "");
+            if (errorText && errorText.length < 100) {
+              errorMessage = errorText;
+            }
+          } catch (textError) {
+            console.error("Failed to parse response as text:", textError);
+          }
         }
         
+        console.log("Registration error details:", errorMessage);
         throw new Error(errorMessage);
       }
       
