@@ -2,7 +2,7 @@ import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 
 interface PropertyData {
-  id: string;
+  id: string | undefined;
   name: string;
   address: string;
   propertyType: string;

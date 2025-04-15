@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useParams, useLocation } from "wouter";
+import { useParams, useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/ui/header";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NOISummary } from "@/components/dashboard/noi-summary";
 import { generatePDF } from "@/lib/jsPDFSetup";
@@ -18,6 +19,9 @@ import {
   BarChart2Icon,
   PieChartIcon,
   DollarSignIcon,
+  ChevronRightIcon,
+  PlusCircleIcon,
+  SearchIcon,
   PrinterIcon
 } from "lucide-react";
 import { Loader2 } from "lucide-react";
@@ -32,37 +36,66 @@ export default function ReportsPage() {
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
 
   // Fetch properties list when no specific property ID is provided
-  const { data: properties, isLoading: isLoadingProperties } = useQuery({
+  const { data: properties = [], isLoading: isLoadingProperties } = useQuery<any[]>({
     queryKey: ["/api/properties"],
     enabled: !propertyId,
   });
 
   // Fetch property data
-  const { data: propertyData, isLoading: isLoadingProperty } = useQuery({
+  const { data: propertyData = {
+    name: "Property",
+    address: "",
+    propertyType: "",
+    purchasePrice: 0,
+    numUnits: 0,
+    squareFootage: 0,
+    yearBuilt: 0
+  }, isLoading: isLoadingProperty } = useQuery<any>({
     queryKey: [`/api/properties/${propertyId}`],
     enabled: !!propertyId,
   });
 
   // Fetch income data
-  const { data: incomeData, isLoading: isLoadingIncome } = useQuery({
+  const { data: incomeData = {
+    rentalIncome: 0,
+    otherIncomeTotal: 0,
+    vacancyLoss: 0,
+    effectiveGrossIncome: 0,
+    units: []
+  }, isLoading: isLoadingIncome } = useQuery<any>({
     queryKey: [`/api/properties/${propertyId}/income`],
     enabled: !!propertyId,
   });
 
   // Fetch expense data
-  const { data: expenseData, isLoading: isLoadingExpenses } = useQuery({
+  const { data: expenseData = {
+    operatingExpenses: [],
+    totalOperatingExpenses: 0
+  }, isLoading: isLoadingExpenses } = useQuery<any>({
     queryKey: [`/api/properties/${propertyId}/expenses`],
     enabled: !!propertyId,
   });
 
   // Fetch financing data
-  const { data: financingData, isLoading: isLoadingFinancing } = useQuery({
+  const { data: financingData = {
+    loanAmount: 0,
+    interestRate: 0,
+    loanTerm: 0,
+    monthlyPayment: 0,
+    amortizationPeriod: 0
+  }, isLoading: isLoadingFinancing } = useQuery<any>({
     queryKey: [`/api/properties/${propertyId}/financing`],
     enabled: !!propertyId,
   });
 
   // Fetch results data
-  const { data: resultsData, isLoading: isLoadingResults } = useQuery({
+  const { data: resultsData = {
+    netOperatingIncome: 0,
+    capRate: 0,
+    cashOnCashReturn: 0,
+    annualCashFlow: 0,
+    debtServiceCoverageRatio: 0
+  }, isLoading: isLoadingResults } = useQuery<any>({
     queryKey: [`/api/properties/${propertyId}/results`],
     enabled: !!propertyId,
   });
@@ -74,13 +107,13 @@ export default function ReportsPage() {
   };
 
   const handleGenerateReport = () => {
-    if (isLoading) return;
+    if (isLoading || !propertyId) return;
     
     setIsGeneratingReport(true);
     try {
       // Prepare data for PDF generation
       const property = {
-        id: propertyId,
+        id: propertyId || "",
         name: propertyData.name,
         address: propertyData.address,
         propertyType: propertyData.propertyType,
@@ -146,7 +179,11 @@ export default function ReportsPage() {
   };
 
   const handleBackToAnalysis = () => {
-    navigate(`/analysis/${propertyId}`);
+    if (propertyId) {
+      navigate(`/analysis/${propertyId}`);
+    } else {
+      navigate('/analysis');
+    }
   };
 
   if (isLoading) {

@@ -38,13 +38,23 @@ export default function PortfolioPage() {
   });
 
   // Fetch user's property list
-  const { data: properties, isLoading } = useQuery({
+  const { data: properties = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/properties"],
     enabled: !!user,
   });
 
   // Fetch portfolio stats
-  const { data: portfolioStats, isLoading: isLoadingStats } = useQuery({
+  const { data: portfolioStats = {
+    totalValue: 0,
+    propertyCount: 0,
+    avgCapRate: 0,
+    totalCashFlow: 0
+  }, isLoading: isLoadingStats } = useQuery<{
+    totalValue: number;
+    propertyCount: number;
+    avgCapRate: number;
+    totalCashFlow: number;
+  }>({
     queryKey: ["/api/portfolio/stats"],
     enabled: !!user,
   });
