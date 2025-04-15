@@ -284,9 +284,7 @@ export default function AuthPage() {
       });
       
       // Set user data in query client cache to force update
-      if (queryClient) {
-        queryClient.setQueryData(["/api/user"], userData);
-      }
+      localQueryClient.setQueryData(["/api/user"], userData);
       
       // Add a small delay for the toast to be visible, then navigate
       setTimeout(() => {
