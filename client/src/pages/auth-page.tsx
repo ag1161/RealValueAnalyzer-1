@@ -19,7 +19,7 @@ import { z } from "zod";
 import { Link } from "wouter";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { insertUserSchema } from "@shared/schema";
+import { insertUserSchema, InsertUser } from "@shared/schema";
 import { PublicHeader } from "@/components/ui/public-header";
 import { PublicFooter } from "@/components/ui/public-footer";
 
@@ -46,6 +46,7 @@ const registerSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 type RegisterFormValues = z.infer<typeof registerSchema>;
+type LoginData = { username: string; password: string };
 
 export default function AuthPage() {
   // Component state
@@ -58,12 +59,56 @@ export default function AuthPage() {
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Try to get auth context directly to avoid errors
+  // Try to use the useAuth hook directly, and provide fallbacks if it fails
+  let authData;
+  try {
+    authData = useAuth();
+  } catch (e) {
+    console.warn("Auth context not available, using fallbacks");
+  }
+  
+  // Get values from auth context or use safe fallbacks
   const context = useContext(AuthContext);
-  const user = context?.user || null;
-  const isLoading = context?.isLoading || false;
-  const loginMutation = context?.loginMutation;
-  const registerMutation = context?.registerMutation;
+  const user = authData?.user || context?.user || null;
+  const isLoading = authData?.isLoading || context?.isLoading || false;
+  
+  // Create basic mutations that will directly call API if context is not available
+  const loginMutation = authData?.loginMutation || {
+    mutateAsync: async (data: LoginData) => {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include"
+      });
+      
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || "Login failed");
+      }
+      
+      return res.json();
+    }
+  };
+  
+  const registerMutation = authData?.registerMutation || {
+    mutateAsync: async (data: InsertUser) => {
+      console.log("Using fallback register mutation with data:", data);
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include"
+      });
+      
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || "Registration failed");
+      }
+      
+      return res.json();
+    }
+  };
 
   // Redirect to dashboard if already logged in
   useEffect(() => {
