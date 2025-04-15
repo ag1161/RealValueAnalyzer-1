@@ -551,13 +551,15 @@ export default function AuthPage() {
         </div>
 
         {/* Hero Section */}
-        <div className="hidden lg:flex flex-1 bg-gradient-to-r from-primary to-darkText">
-          <div className="flex flex-col justify-center px-12 text-white">
+        <div className="hidden lg:flex flex-1 bg-gradient-to-r from-primary to-darkText relative">
+          {/* Dark overlay for better text contrast */}
+          <div className="absolute inset-0 bg-black/40"></div>
+          <div className="relative z-10 flex flex-col justify-center px-12 text-white">
             <div className="max-w-xl">
-              <h1 className="text-4xl font-bold font-poppins mb-6">
+              <h1 className="text-4xl font-bold font-poppins mb-6 drop-shadow-lg text-white">
                 Make Better Real Estate Investment Decisions
               </h1>
-              <p className="text-xl mb-8">
+              <p className="text-xl mb-8 text-white drop-shadow-md font-medium">
                 Our powerful calculator helps you analyze properties, calculate returns, 
                 and generate professional reports to make data-driven investment decisions.
               </p>
@@ -575,8 +577,8 @@ export default function AuthPage() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-1">Accurate NOI Calculator</h3>
-                    <p className="text-white/80 text-sm">
+                    <h3 className="font-semibold mb-1 text-white drop-shadow-md">Accurate NOI Calculator</h3>
+                    <p className="text-white text-sm drop-shadow-md font-medium">
                       Calculate Net Operating Income with precision to make informed investment decisions.
                     </p>
                   </div>
@@ -590,8 +592,8 @@ export default function AuthPage() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-1">Comprehensive Analysis</h3>
-                    <p className="text-white/80 text-sm">
+                    <h3 className="font-semibold mb-1 text-white drop-shadow-md">Comprehensive Analysis</h3>
+                    <p className="text-white text-sm drop-shadow-md font-medium">
                       Get detailed insights on cap rate, cash-on-cash return, and other key metrics.
                     </p>
                   </div>
@@ -608,8 +610,8 @@ export default function AuthPage() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-1">Professional Reports</h3>
-                    <p className="text-white/80 text-sm">
+                    <h3 className="font-semibold mb-1 text-white drop-shadow-md">Professional Reports</h3>
+                    <p className="text-white text-sm drop-shadow-md font-medium">
                       Generate detailed PDF reports to share with partners, lenders, or your team.
                     </p>
                   </div>
@@ -629,8 +631,8 @@ export default function AuthPage() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-1">Portfolio Management</h3>
-                    <p className="text-white/80 text-sm">
+                    <h3 className="font-semibold mb-1 text-white drop-shadow-md">Portfolio Management</h3>
+                    <p className="text-white text-sm drop-shadow-md font-medium">
                       Track all your properties and investments in one place with a robust dashboard.
                     </p>
                   </div>
