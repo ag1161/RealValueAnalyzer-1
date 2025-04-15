@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -104,50 +105,33 @@ export default function AuthPage() {
     },
   });
 
+  // Access auth context
+  const { loginMutation, registerMutation } = useAuth();
+  
   // Handle login form submission
   const onLoginSubmit = async (data: LoginFormValues) => {
     try {
       setIsLoginPending(true);
       console.log("Logging in user:", data.username);
       
-      const response = await fetch('/api/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: data.username,
-          password: data.password,
-        }),
-        credentials: 'include'
+      // Use the loginMutation from useAuth
+      await loginMutation.mutateAsync({
+        username: data.username,
+        password: data.password
       });
       
-      const responseText = await response.text();
-      
-      if (response.ok) {
-        console.log("Login successful");
-        toast({
-          title: "Logged in successfully",
-          description: `Welcome back, ${data.username}!`,
-        });
-        navigate("/dashboard");
-      } else {
-        console.error("Login failed:", response.status, responseText);
-        throw new Error(responseText || `Error ${response.status}: ${response.statusText}`);
-      }
+      // If successful, navigate to dashboard
+      navigate("/dashboard");
     } catch (error) {
       console.error("Login error:", error);
-      toast({
-        title: "Login failed",
-        description: error instanceof Error ? error.message : "An unexpected error occurred",
-        variant: "destructive",
-      });
+      // The error toast is already handled in the mutation's onError
     } finally {
       setIsLoginPending(false);
     }
   };
 
   // Handle registration form submission
+  
   const onRegisterSubmit = async (data: RegisterFormValues) => {
     try {
       setIsRegisterPending(true);
@@ -171,66 +155,15 @@ export default function AuthPage() {
         email: data.email,
         password: data.password
       };
-      console.log("Sending registration payload:", {
-        username: payload.username,
-        email: payload.email,
-        hasPassword: !!payload.password
-      });
       
-      try {
-        // Use the standard apiRequest function from queryClient
-        const response = await fetch('/api/register', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
-          credentials: 'include'
-        });
-        
-        console.log("Registration response status:", response.status);
-        const responseText = await response.text();
-        
-        let responseData;
-        try {
-          // Try to parse as JSON if possible
-          responseData = JSON.parse(responseText);
-          console.log("Registration response data:", responseData);
-        } catch (e) {
-          // If not JSON, use the text
-          console.log("Registration response text:", responseText);
-        }
-        
-        if (response.ok) {
-          console.log("Registration successful");
-          toast({
-            title: "Registration successful",
-            description: `Welcome, ${data.username}!`,
-          });
-          navigate("/dashboard");
-        } else {
-          console.error("Registration failed:", response.status, responseText);
-          toast({
-            title: "Registration failed",
-            description: responseText || `Error ${response.status}: ${response.statusText}`,
-            variant: "destructive",
-          });
-        }
-      } catch (fetchError) {
-        console.error("Fetch error during registration:", fetchError);
-        toast({
-          title: "Connection error",
-          description: "Could not connect to the server. Please try again.",
-          variant: "destructive",
-        });
-      }
+      // Use the registerMutation from useAuth
+      await registerMutation.mutateAsync(payload);
+      
+      // If successful, navigate to dashboard
+      navigate("/dashboard");
     } catch (error) {
       console.error("Registration error:", error);
-      toast({
-        title: "Registration failed",
-        description: error instanceof Error ? error.message : "An unexpected error occurred",
-        variant: "destructive",
-      });
+      // The error toast is already handled in the mutation's onError
     } finally {
       setIsRegisterPending(false);
     }
