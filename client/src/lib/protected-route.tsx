@@ -1,6 +1,7 @@
-import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
+import { useContext } from "react";
+import { AuthContext } from "@/hooks/use-auth";
 
 export function ProtectedRoute({
   path,
@@ -9,7 +10,20 @@ export function ProtectedRoute({
   path: string;
   component: () => React.JSX.Element;
 }) {
-  const { user, isLoading } = useAuth();
+  // Use context directly to avoid the error in useAuth
+  const context = useContext(AuthContext);
+  
+  if (!context) {
+    // Fallback to redirect if no context is available
+    console.warn("Auth context not available, redirecting to auth page");
+    return (
+      <Route path={path}>
+        <Redirect to="/auth" />
+      </Route>
+    );
+  }
+  
+  const { user, isLoading } = context;
 
   if (isLoading) {
     return (
