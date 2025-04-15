@@ -18,7 +18,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link } from "wouter";
 import { Loader2, Eye, EyeOff } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { insertUserSchema } from "@shared/schema";
 import { PublicHeader } from "@/components/ui/public-header";
@@ -49,39 +48,25 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function AuthPage() {
+  // Component state
   const [activeTab, setActiveTab] = useState<string>("login");
   const [location, navigate] = useLocation();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
   const [isLoginPending, setIsLoginPending] = useState(false);
   const [isRegisterPending, setIsRegisterPending] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Check if user is already logged in
+  // Get auth context
+  const { user, isLoading, loginMutation, registerMutation } = useAuth();
+
+  // Redirect to dashboard if already logged in
   useEffect(() => {
-    // Check for active session
-    const checkSession = async () => {
-      try {
-        setIsLoading(true);
-        const response = await fetch('/api/user', {
-          credentials: 'include'
-        });
-        
-        if (response.ok) {
-          // User is logged in, redirect to dashboard
-          navigate("/dashboard");
-        }
-      } catch (error) {
-        console.error('Failed to check session:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    
-    checkSession();
-  }, [navigate]);
+    if (user) {
+      navigate("/dashboard");
+    }
+  }, [user, navigate]);
 
   // Login form setup
   const loginForm = useForm<LoginFormValues>({
@@ -105,9 +90,6 @@ export default function AuthPage() {
     },
   });
 
-  // Access auth context
-  const { loginMutation, registerMutation } = useAuth();
-  
   // Handle login form submission
   const onLoginSubmit = async (data: LoginFormValues) => {
     try {
@@ -120,18 +102,16 @@ export default function AuthPage() {
         password: data.password
       });
       
-      // If successful, navigate to dashboard
-      navigate("/dashboard");
+      // Navigation handled by useEffect that watches user state
     } catch (error) {
       console.error("Login error:", error);
-      // The error toast is already handled in the mutation's onError
+      // Error toast handled by loginMutation.onError
     } finally {
       setIsLoginPending(false);
     }
   };
 
   // Handle registration form submission
-  
   const onRegisterSubmit = async (data: RegisterFormValues) => {
     try {
       setIsRegisterPending(true);
@@ -159,16 +139,16 @@ export default function AuthPage() {
       // Use the registerMutation from useAuth
       await registerMutation.mutateAsync(payload);
       
-      // If successful, navigate to dashboard
-      navigate("/dashboard");
+      // Navigation handled by useEffect that watches user state
     } catch (error) {
       console.error("Registration error:", error);
-      // The error toast is already handled in the mutation's onError
+      // Error toast handled by registerMutation.onError
     } finally {
       setIsRegisterPending(false);
     }
   };
 
+  // Show loading state while checking auth
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
@@ -489,6 +469,22 @@ export default function AuthPage() {
                     </p>
                   </div>
                 </div>
+                
+                <div className="flex items-start space-x-3">
+                  <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-pie-chart">
+                      <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                      <path d="M22 12A10 10 0 0 0 12 2v10z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1">Comprehensive Analysis</h3>
+                    <p className="text-white/80 text-sm">
+                      Get detailed insights on cap rate, cash-on-cash return, and other key metrics.
+                    </p>
+                  </div>
+                </div>
+                
                 <div className="flex items-start space-x-3">
                   <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-text">
@@ -502,38 +498,28 @@ export default function AuthPage() {
                   <div>
                     <h3 className="font-semibold mb-1">Professional Reports</h3>
                     <p className="text-white/80 text-sm">
-                      Generate detailed PDF reports to share with partners or lenders.
+                      Generate detailed PDF reports to share with partners, lenders, or your team.
                     </p>
                   </div>
                 </div>
+                
                 <div className="flex items-start space-x-3">
                   <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-bar-chart">
-                      <line x1="12" x2="12" y1="20" y2="10" />
-                      <line x1="18" x2="18" y1="20" y2="4" />
-                      <line x1="6" x2="6" y1="20" y2="16" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1">Visual Analytics</h3>
-                    <p className="text-white/80 text-sm">
-                      Interactive charts and visualizations to understand your investments better.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-warehouse">
-                      <path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z" />
-                      <path d="M6 18h12" />
-                      <path d="M6 14h12" />
-                      <rect width="12" height="12" x="6" y="10" />
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-building">
+                      <rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
+                      <path d="M9 22v-4h6v4" />
+                      <path d="M8 6h.01" />
+                      <path d="M16 6h.01" />
+                      <path d="M8 10h.01" />
+                      <path d="M16 10h.01" />
+                      <path d="M8 14h.01" />
+                      <path d="M16 14h.01" />
                     </svg>
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">Portfolio Management</h3>
                     <p className="text-white/80 text-sm">
-                      Track multiple properties in one place with our intuitive dashboard.
+                      Track all your properties and investments in one place with a robust dashboard.
                     </p>
                   </div>
                 </div>
