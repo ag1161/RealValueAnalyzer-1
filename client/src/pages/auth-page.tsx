@@ -83,8 +83,26 @@ export default function AuthPage() {
       });
       
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "Login failed");
+        // Try to get the actual error text from the response
+        let errorMessage = "Login failed";
+        
+        try {
+          // Try to parse as JSON first
+          const errorData = await res.json().catch(() => null);
+          if (errorData && errorData.message) {
+            errorMessage = errorData.message;
+          } else {
+            // If no JSON with message, try to get the text
+            const errorText = await res.text().catch(() => "");
+            if (errorText && errorText.length < 100) {
+              errorMessage = errorText;
+            }
+          }
+        } catch (e) {
+          console.error("Error parsing error response:", e);
+        }
+        
+        throw new Error(errorMessage);
       }
       
       return res.json();
@@ -102,8 +120,26 @@ export default function AuthPage() {
       });
       
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "Registration failed");
+        // Try to get the actual error text from the response
+        let errorMessage = "Registration failed";
+        
+        try {
+          // Try to parse as JSON first
+          const errorData = await res.json().catch(() => null);
+          if (errorData && errorData.message) {
+            errorMessage = errorData.message;
+          } else {
+            // If no JSON with message, try to get the text
+            const errorText = await res.text().catch(() => "");
+            if (errorText && errorText.length < 100) {
+              errorMessage = errorText;
+            }
+          }
+        } catch (e) {
+          console.error("Error parsing error response:", e);
+        }
+        
+        throw new Error(errorMessage);
       }
       
       return res.json();
