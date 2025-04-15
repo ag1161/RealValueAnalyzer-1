@@ -69,7 +69,7 @@ export default function AnalysisPageNew() {
     loanAmount: 400000,
     interestRate: 5.5,
     loanTerm: 30,
-    monthlyPayment: 2271.16,
+    monthlyPayment: 2271.16
   });
   
   // Calculated results
@@ -754,6 +754,34 @@ export default function AnalysisPageNew() {
                         <div>
                           <div className="text-sm text-gray-500">Total Investment</div>
                           <div className="font-mono font-semibold">{formatCurrency(formData.purchasePrice + formData.closingCosts + formData.renovationBudget)}</div>
+                        </div>
+                      </div>
+                    </Card>
+                    
+                    <Card className="bg-indigo-50 p-4">
+                      <CardTitle className="text-sm text-gray-600 mb-4">Financing Details</CardTitle>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                          <div className="text-sm text-gray-500">Down Payment</div>
+                          <div className="font-mono font-semibold">{formatCurrency(formData.downPayment)}</div>
+                          <div className="text-xs text-gray-500">
+                            ({((formData.downPayment / formData.purchasePrice) * 100).toFixed(1)}%)
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-sm text-gray-500">Loan Amount</div>
+                          <div className="font-mono font-semibold">{formatCurrency(formData.loanAmount)}</div>
+                        </div>
+                        <div>
+                          <div className="text-sm text-gray-500">Interest Rate</div>
+                          <div className="font-mono font-semibold">{formData.interestRate}%</div>
+                        </div>
+                        <div>
+                          <div className="text-sm text-gray-500">Monthly Payment</div>
+                          <div className="font-mono font-semibold">{formatCurrency(formData.monthlyPayment)}</div>
+                          <div className="text-xs text-gray-500">
+                            {formData.interestRate}% for {formData.loanTerm} years
+                          </div>
                         </div>
                       </div>
                     </Card>
