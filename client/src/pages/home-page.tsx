@@ -4,6 +4,7 @@ import { PublicFooter } from "@/components/ui/public-footer";
 import { Hero } from "@/components/landing/hero";
 import { Features } from "@/components/landing/features";
 import { HowItWorks } from "@/components/landing/how-it-works";
+import { VideoShowcase } from "@/components/landing/video-showcase";
 import { Testimonials } from "@/components/landing/testimonials";
 import { Pricing } from "@/components/landing/pricing";
 import { FinalCTA } from "@/components/landing/final-cta";
@@ -16,6 +17,7 @@ export default function HomePage() {
         <Hero />
         <Features />
         <HowItWorks />
+        <VideoShowcase />
         <Testimonials />
         <Pricing />
         <FinalCTA />
