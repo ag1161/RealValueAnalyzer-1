@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, AuthContext } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -58,8 +58,12 @@ export default function AuthPage() {
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Get auth context
-  const { user, isLoading, loginMutation, registerMutation } = useAuth();
+  // Try to get auth context directly to avoid errors
+  const context = useContext(AuthContext);
+  const user = context?.user || null;
+  const isLoading = context?.isLoading || false;
+  const loginMutation = context?.loginMutation;
+  const registerMutation = context?.registerMutation;
 
   // Redirect to dashboard if already logged in
   useEffect(() => {

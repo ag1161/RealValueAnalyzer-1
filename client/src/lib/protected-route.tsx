@@ -1,6 +1,8 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
+import { useContext } from "react";
+import { AuthContext } from "@/hooks/use-auth";
 
 export function ProtectedRoute({
   path,
@@ -9,7 +11,20 @@ export function ProtectedRoute({
   path: string;
   component: () => React.JSX.Element;
 }) {
-  const { user, isLoading } = useAuth();
+  // Try to use context directly to avoid throwing an error
+  const context = useContext(AuthContext);
+  
+  if (!context) {
+    return (
+      <Route path={path}>
+        <div className="flex items-center justify-center min-h-screen bg-background">
+          <p className="text-red-500">Authentication error. Please refresh the page.</p>
+        </div>
+      </Route>
+    );
+  }
+  
+  const { user, isLoading } = context;
 
   if (isLoading) {
     return (
