@@ -6,7 +6,7 @@ import AuthPage from "@/pages/auth-page";
 import TestAuth from "@/pages/test-auth";
 import ForgotPasswordPage from "@/pages/forgot-password";
 import DashboardPage from "@/pages/dashboard-page-new";
-import AnalysisPage from "@/pages/analysis-page";
+import AnalysisPage from "@/pages/analysis-page-new";
 import ReportsPage from "@/pages/reports-page";
 import PortfolioPage from "@/pages/portfolio-page";
 import SettingsPage from "@/pages/settings-page";
@@ -21,7 +21,7 @@ function Router() {
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       {/* Make dashboard a regular route without protection for debugging */}
       <Route path="/dashboard" component={DashboardPage} />
-      <ProtectedRoute path="/analysis/:id?" component={AnalysisPage} />
+      <Route path="/analysis/:id?" component={AnalysisPage} />
       <ProtectedRoute path="/reports/:id?" component={ReportsPage} />
       <ProtectedRoute path="/portfolio" component={PortfolioPage} />
       <ProtectedRoute path="/settings" component={SettingsPage} />
