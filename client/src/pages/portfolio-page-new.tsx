@@ -1,13 +1,115 @@
 import React from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Building2, PieChart, TrendingUp, DollarSign, Percent, PlusCircle } from "lucide-react";
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { 
+  ArrowLeft, 
+  Building2, 
+  PieChart, 
+  TrendingUp, 
+  DollarSign, 
+  Percent, 
+  PlusCircle,
+  Edit,
+  FileText,
+  MoreHorizontal,
+  Trash
+} from "lucide-react";
+
+// Sample property data
+const sampleProperties = [
+  {
+    id: 1,
+    name: "Maple Street Apartments",
+    address: "25 Centre St, London",
+    type: "multi-family",
+    units: 4,
+    purchasePrice: 500000,
+    monthlyIncome: 6000,
+    monthlyExpenses: 2850,
+    noi: 37800,
+    capRate: 7.56,
+    cashFlow: 1000,
+    cashOnCash: 12.0,
+    lastUpdated: "2025-04-01"
+  },
+  {
+    id: 2,
+    name: "Downtown Commercial",
+    address: "101 Richmond St, London",
+    type: "commercial",
+    units: 2,
+    purchasePrice: 750000,
+    monthlyIncome: 8500,
+    monthlyExpenses: 3200,
+    noi: 63600,
+    capRate: 8.48,
+    cashFlow: 2800,
+    cashOnCash: 16.8,
+    lastUpdated: "2025-04-10"
+  },
+  {
+    id: 3,
+    name: "Oxford Street Duplex",
+    address: "45 Oxford St, London",
+    type: "multi-family",
+    units: 2,
+    purchasePrice: 425000,
+    monthlyIncome: 3600,
+    monthlyExpenses: 1900,
+    noi: 20400,
+    capRate: 4.8,
+    cashFlow: 500,
+    cashOnCash: 6.0,
+    lastUpdated: "2025-03-15"
+  }
+];
+
+// Calculate portfolio metrics
+const portfolioMetrics = {
+  totalValue: sampleProperties.reduce((sum, property) => sum + property.purchasePrice, 0),
+  propertyCount: sampleProperties.length,
+  avgCapRate: sampleProperties.reduce((sum, property) => sum + property.capRate, 0) / sampleProperties.length,
+  totalMonthlyIncome: sampleProperties.reduce((sum, property) => sum + property.monthlyIncome, 0),
+  totalMonthlyExpenses: sampleProperties.reduce((sum, property) => sum + property.monthlyExpenses, 0),
+  totalMonthlyCashFlow: sampleProperties.reduce((sum, property) => sum + property.cashFlow, 0),
+  totalAnnualCashFlow: sampleProperties.reduce((sum, property) => sum + (property.cashFlow * 12), 0),
+  totalUnits: sampleProperties.reduce((sum, property) => sum + property.units, 0),
+  avgCashOnCash: sampleProperties.reduce((sum, property) => sum + property.cashOnCash, 0) / sampleProperties.length,
+  avgPricePerUnit: sampleProperties.reduce((sum, property) => sum + property.purchasePrice, 0) / 
+                   sampleProperties.reduce((sum, property) => sum + property.units, 0)
+};
+
+// Format currency
+const formatCurrency = (value) => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(value);
+};
 
 // Simple portfolio page that doesn't rely on auth context
 export default function PortfolioPageNew() {
   return (
-    <div className="min-h-screen bg-background p-8">
+    <div className="min-h-screen bg-background p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center mb-6">
           <Link href="/dashboard">
@@ -36,84 +138,141 @@ export default function PortfolioPageNew() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card className="p-4">
             <CardTitle className="text-sm text-gray-600">Total Portfolio Value</CardTitle>
-            <div className="text-3xl font-mono font-semibold">$0</div>
-            <div className="text-sm text-gray-500 mt-1">0 properties</div>
+            <div className="text-3xl font-mono font-semibold">{formatCurrency(portfolioMetrics.totalValue)}</div>
+            <div className="text-sm text-gray-500 mt-1">{portfolioMetrics.propertyCount} properties</div>
           </Card>
           
           <Card className="p-4">
             <CardTitle className="text-sm text-gray-600">Average Cap Rate</CardTitle>
-            <div className="text-3xl font-mono font-semibold">0.0%</div>
+            <div className="text-3xl font-mono font-semibold">{portfolioMetrics.avgCapRate.toFixed(2)}%</div>
             <div className="text-sm text-gray-500 mt-1">Target: 7.0%</div>
           </Card>
           
           <Card className="p-4">
             <CardTitle className="text-sm text-gray-600">Monthly Cash Flow</CardTitle>
-            <div className="text-3xl font-mono font-semibold">$0</div>
-            <div className="text-sm text-gray-500 mt-1">$0 annually</div>
+            <div className="text-3xl font-mono font-semibold">{formatCurrency(portfolioMetrics.totalMonthlyCashFlow)}</div>
+            <div className="text-sm text-gray-500 mt-1">{formatCurrency(portfolioMetrics.totalAnnualCashFlow)} annually</div>
           </Card>
         </div>
         
-        <Card className="mb-8">
+        <Card className="mb-8 overflow-hidden">
           <CardHeader>
-            <CardTitle>Portfolio Allocation</CardTitle>
-            <CardDescription>Breakdown of your investment properties by type</CardDescription>
+            <CardTitle>Your Property Portfolio</CardTitle>
+            <CardDescription>Manage and compare all your investment properties</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="flex flex-col md:flex-row items-center justify-center gap-6 py-8">
-              <div className="rounded-full bg-gray-100 p-8 flex items-center justify-center">
-                <PieChart className="h-24 w-24 text-gray-400" />
-              </div>
-              <div className="space-y-4 text-center md:text-left">
-                <h3 className="text-lg font-medium">No properties in portfolio</h3>
-                <p className="text-gray-500 max-w-md">
-                  Add properties to your portfolio to see allocation charts and performance metrics.
-                </p>
-                <Link href="/analysis">
-                  <Button>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Property
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </CardContent>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableCaption>List of all properties in your portfolio</TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Property Name</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Units</TableHead>
+                  <TableHead>Purchase Price</TableHead>
+                  <TableHead>Monthly Income</TableHead>
+                  <TableHead>Monthly Expenses</TableHead>
+                  <TableHead>NOI</TableHead>
+                  <TableHead>Cap Rate</TableHead>
+                  <TableHead>Cash Flow</TableHead>
+                  <TableHead>COC Return</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sampleProperties.map((property) => (
+                  <TableRow key={property.id}>
+                    <TableCell className="font-medium">{property.name}</TableCell>
+                    <TableCell>
+                      <span className="capitalize">{property.type}</span>
+                    </TableCell>
+                    <TableCell>{property.units}</TableCell>
+                    <TableCell className="font-mono">{formatCurrency(property.purchasePrice)}</TableCell>
+                    <TableCell className="font-mono">{formatCurrency(property.monthlyIncome)}</TableCell>
+                    <TableCell className="font-mono">{formatCurrency(property.monthlyExpenses)}</TableCell>
+                    <TableCell className="font-mono">{formatCurrency(property.noi)}</TableCell>
+                    <TableCell className="font-mono">{property.capRate.toFixed(2)}%</TableCell>
+                    <TableCell className="font-mono">
+                      <span className={property.cashFlow >= 0 ? "text-green-600" : "text-red-600"}>
+                        {formatCurrency(property.cashFlow)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="font-mono">
+                      <span className={property.cashOnCash >= 8 ? "text-green-600" : property.cashOnCash >= 5 ? "text-yellow-600" : "text-red-600"}>
+                        {property.cashOnCash.toFixed(1)}%
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Button variant="ghost" size="icon" asChild>
+                          <Link href={`/analysis/${property.id}`}>
+                            <Edit className="h-4 w-4" />
+                            <span className="sr-only">Edit</span>
+                          </Link>
+                        </Button>
+                        <Button variant="ghost" size="icon" asChild>
+                          <Link href={`/reports/${property.id}`}>
+                            <FileText className="h-4 w-4" />
+                            <span className="sr-only">Report</span>
+                          </Link>
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </Card>
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           <Card>
             <CardHeader>
-              <CardTitle>Performance Metrics</CardTitle>
+              <CardTitle>Portfolio Metrics</CardTitle>
               <CardDescription>Key investment indicators across your portfolio</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="flex justify-between items-center p-2 border-b">
                   <div className="flex items-center">
-                    <TrendingUp className="h-5 w-5 text-primary mr-2" />
-                    <span>Return on Investment</span>
+                    <Building2 className="h-5 w-5 text-primary mr-2" />
+                    <span>Total Properties</span>
                   </div>
-                  <span className="font-mono">0.0%</span>
+                  <span className="font-mono">{portfolioMetrics.propertyCount}</span>
+                </div>
+                <div className="flex justify-between items-center p-2 border-b">
+                  <div className="flex items-center">
+                    <Building2 className="h-5 w-5 text-primary mr-2" />
+                    <span>Total Units</span>
+                  </div>
+                  <span className="font-mono">{portfolioMetrics.totalUnits}</span>
+                </div>
+                <div className="flex justify-between items-center p-2 border-b">
+                  <div className="flex items-center">
+                    <TrendingUp className="h-5 w-5 text-primary mr-2" />
+                    <span>Average Cap Rate</span>
+                  </div>
+                  <span className="font-mono">{portfolioMetrics.avgCapRate.toFixed(2)}%</span>
                 </div>
                 <div className="flex justify-between items-center p-2 border-b">
                   <div className="flex items-center">
                     <Percent className="h-5 w-5 text-primary mr-2" />
                     <span>Average Cash on Cash</span>
                   </div>
-                  <span className="font-mono">0.0%</span>
+                  <span className="font-mono">{portfolioMetrics.avgCashOnCash.toFixed(2)}%</span>
                 </div>
                 <div className="flex justify-between items-center p-2 border-b">
                   <div className="flex items-center">
                     <DollarSign className="h-5 w-5 text-primary mr-2" />
                     <span>Average Price Per Unit</span>
                   </div>
-                  <span className="font-mono">$0</span>
+                  <span className="font-mono">{formatCurrency(portfolioMetrics.avgPricePerUnit)}</span>
                 </div>
                 <div className="flex justify-between items-center p-2">
                   <div className="flex items-center">
-                    <Building2 className="h-5 w-5 text-primary mr-2" />
-                    <span>Total Units</span>
+                    <DollarSign className="h-5 w-5 text-primary mr-2" />
+                    <span>Total Monthly Cash Flow</span>
                   </div>
-                  <span className="font-mono">0</span>
+                  <span className="font-mono">{formatCurrency(portfolioMetrics.totalMonthlyCashFlow)}</span>
                 </div>
               </div>
             </CardContent>
@@ -121,23 +280,41 @@ export default function PortfolioPageNew() {
           
           <Card>
             <CardHeader>
-              <CardTitle>Property Comparison</CardTitle>
-              <CardDescription>Compare your properties against each other</CardDescription>
+              <CardTitle>Property Type Allocation</CardTitle>
+              <CardDescription>Breakdown of your investment properties by type</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-10">
-                <Building2 className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900">No properties to compare</h3>
-                <p className="mt-1 text-gray-500 max-w-md mx-auto">
-                  Add at least two properties to see comparison charts and metrics.
-                </p>
-                <div className="mt-6">
-                  <Link href="/analysis">
-                    <Button>
-                      <PlusCircle className="mr-2 h-4 w-4" />
-                      Add Property
-                    </Button>
-                  </Link>
+              <div className="h-[250px] flex items-center justify-center">
+                <div className="grid grid-cols-2 gap-6 w-full">
+                  <div className="space-y-2">
+                    <div className="flex items-center">
+                      <div className="w-4 h-4 rounded-full bg-blue-500 mr-2"></div>
+                      <span>Multi-Family</span>
+                      <span className="ml-auto font-mono">67%</span>
+                    </div>
+                    <div className="flex items-center">
+                      <div className="w-4 h-4 rounded-full bg-green-500 mr-2"></div>
+                      <span>Commercial</span>
+                      <span className="ml-auto font-mono">33%</span>
+                    </div>
+                    <div className="flex items-center">
+                      <div className="w-4 h-4 rounded-full bg-purple-500 mr-2"></div>
+                      <span>Single Family</span>
+                      <span className="ml-auto font-mono">0%</span>
+                    </div>
+                    <div className="flex items-center">
+                      <div className="w-4 h-4 rounded-full bg-yellow-500 mr-2"></div>
+                      <span>Mixed Use</span>
+                      <span className="ml-auto font-mono">0%</span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-center">
+                    <div className="relative h-32 w-32">
+                      <div className="absolute inset-0 rounded-full border-8 border-blue-500"></div>
+                      <div className="absolute top-0 right-0 bottom-0 left-0 rounded-full border-8 border-transparent border-t-green-500 border-r-green-500" style={{ transform: 'rotate(-120deg)' }}></div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </CardContent>
