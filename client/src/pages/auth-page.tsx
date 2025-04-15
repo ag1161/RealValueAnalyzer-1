@@ -32,6 +32,7 @@ const loginSchema = z.object({
 
 const registerSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
+  email: z.string().email("Please enter a valid email address"),
   password: z
     .string()
     .min(6, "Password must be at least 6 characters")
@@ -95,6 +96,7 @@ export default function AuthPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       username: "",
+      email: "",
       password: "",
       confirmPassword: "",
       terms: false,
@@ -166,6 +168,7 @@ export default function AuthPage() {
       // Create payload with only the necessary fields
       const payload = {
         username: data.username,
+        email: data.email,
         password: data.password
       };
       console.log("Sending registration payload:", payload);
@@ -339,6 +342,21 @@ export default function AuthPage() {
                         {registerForm.formState.errors.username && (
                           <p className="text-sm text-red-500">
                             {registerForm.formState.errors.username.message}
+                          </p>
+                        )}
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="register-email">Email Address</Label>
+                        <Input
+                          id="register-email"
+                          type="email"
+                          placeholder="Enter your email"
+                          {...registerForm.register("email")}
+                        />
+                        {registerForm.formState.errors.email && (
+                          <p className="text-sm text-red-500">
+                            {registerForm.formState.errors.email.message}
                           </p>
                         )}
                       </div>
