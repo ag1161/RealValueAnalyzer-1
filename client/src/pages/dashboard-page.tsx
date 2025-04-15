@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 
 export default function DashboardPage() {
   const [, navigate] = useLocation();
+  // Get user from useAuth hook
   const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 

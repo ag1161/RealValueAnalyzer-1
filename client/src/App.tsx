@@ -6,6 +6,7 @@ import AuthPage from "@/pages/auth-page";
 import TestAuth from "@/pages/test-auth";
 import ForgotPasswordPage from "@/pages/forgot-password";
 import DashboardPage from "@/pages/dashboard-page";
+import SimpleDashboardPage from "@/pages/simple-dashboard";
 import AnalysisPage from "@/pages/analysis-page";
 import ReportsPage from "@/pages/reports-page";
 import PortfolioPage from "@/pages/portfolio-page";
