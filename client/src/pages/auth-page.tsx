@@ -148,12 +148,22 @@ export default function AuthPage() {
       setIsLoginPending(true);
       console.log("Logging in user:", data.username);
       
-      // Use the loginMutation from useAuth
-      const userData = await loginMutation.mutateAsync({
-        username: data.username,
-        password: data.password
+      // Use direct fetch API for login
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: data.username,
+          password: data.password
+        }),
+        credentials: "include"
       });
       
+      if (!res.ok) {
+        throw new Error("Login failed");
+      }
+      
+      const userData = await res.json();
       console.log("Login successful!", userData);
       
       // Update query client cache
@@ -165,8 +175,8 @@ export default function AuthPage() {
         description: "You are now logged in. Redirecting to dashboard...",
       });
       
-      // Navigate immediately, no need for setTimeout
-      navigate("/dashboard");
+      // Force hard navigation to dashboard
+      window.location.href = "/dashboard";
     } catch (error) {
       console.error("Login error:", error);
       
@@ -208,8 +218,19 @@ export default function AuthPage() {
         password: data.password
       };
       
-      // Use the registerMutation from useAuth
-      const userData = await registerMutation.mutateAsync(payload);
+      // Use direct fetch for registration
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials: "include"
+      });
+      
+      if (!res.ok) {
+        throw new Error("Registration failed");
+      }
+      
+      const userData = await res.json();
       console.log("Registration successful!", userData);
       
       // Show success message
@@ -221,8 +242,8 @@ export default function AuthPage() {
       // Set user data in query client cache to force update
       localQueryClient.setQueryData(["/api/user"], userData);
       
-      // Navigate immediately to dashboard
-      navigate("/dashboard");
+      // Force hard navigation to dashboard
+      window.location.href = "/dashboard";
     } catch (error) {
       console.error("Registration error:", error);
       
