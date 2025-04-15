@@ -16,7 +16,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link } from "wouter";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { insertUserSchema } from "@shared/schema";
@@ -56,6 +56,9 @@ export default function AuthPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isLoginPending, setIsLoginPending] = useState(false);
   const [isRegisterPending, setIsRegisterPending] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Check if user is already logged in
   useEffect(() => {
@@ -261,12 +264,25 @@ export default function AuthPage() {
 
                       <div className="space-y-2">
                         <Label htmlFor="login-password">Password</Label>
-                        <Input
-                          id="login-password"
-                          type="password"
-                          placeholder="Enter your password"
-                          {...loginForm.register("password")}
-                        />
+                        <div className="relative">
+                          <Input
+                            id="login-password"
+                            type={showLoginPassword ? "text" : "password"}
+                            placeholder="Enter your password"
+                            {...loginForm.register("password")}
+                          />
+                          <button
+                            type="button"
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            onClick={() => setShowLoginPassword(!showLoginPassword)}
+                          >
+                            {showLoginPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
                         {loginForm.formState.errors.password && (
                           <p className="text-sm text-red-500">
                             {loginForm.formState.errors.password.message}
@@ -284,7 +300,7 @@ export default function AuthPage() {
                             Remember me
                           </Label>
                         </div>
-                        <Link href="/" className="text-sm text-explicit-primary hover:underline">
+                        <Link href="/forgot-password" className="text-sm text-explicit-primary hover:underline">
                           Forgot password?
                         </Link>
                       </div>
@@ -363,12 +379,25 @@ export default function AuthPage() {
 
                       <div className="space-y-2">
                         <Label htmlFor="register-password">Password</Label>
-                        <Input
-                          id="register-password"
-                          type="password"
-                          placeholder="Create a password"
-                          {...registerForm.register("password")}
-                        />
+                        <div className="relative">
+                          <Input
+                            id="register-password"
+                            type={showRegisterPassword ? "text" : "password"}
+                            placeholder="Create a password"
+                            {...registerForm.register("password")}
+                          />
+                          <button
+                            type="button"
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+                          >
+                            {showRegisterPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
                         {registerForm.formState.errors.password && (
                           <p className="text-sm text-red-500">
                             {registerForm.formState.errors.password.message}
@@ -380,12 +409,25 @@ export default function AuthPage() {
                         <Label htmlFor="register-confirm-password">
                           Confirm Password
                         </Label>
-                        <Input
-                          id="register-confirm-password"
-                          type="password"
-                          placeholder="Confirm your password"
-                          {...registerForm.register("confirmPassword")}
-                        />
+                        <div className="relative">
+                          <Input
+                            id="register-confirm-password"
+                            type={showConfirmPassword ? "text" : "password"}
+                            placeholder="Confirm your password"
+                            {...registerForm.register("confirmPassword")}
+                          />
+                          <button
+                            type="button"
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          >
+                            {showConfirmPassword ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
                         {registerForm.formState.errors.confirmPassword && (
                           <p className="text-sm text-red-500">
                             {registerForm.formState.errors.confirmPassword.message}
