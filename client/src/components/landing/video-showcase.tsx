@@ -8,10 +8,10 @@ export function VideoShowcase() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold font-poppins text-gray-900 sm:text-4xl">
-            See Our Tool in Action
+            Learn About Real Estate Investment
           </h2>
           <p className="mt-4 text-xl text-gray-600 max-w-3xl mx-auto">
-            Watch how our platform helps real estate investors make smarter decisions through comprehensive analysis.
+            Watch this informative real estate investment guide featuring top tips and strategies from industry experts.
           </p>
         </div>
         
@@ -25,8 +25,8 @@ export function VideoShowcase() {
           <div className="aspect-w-16 aspect-h-9">
             <iframe 
               className="w-full h-full"
-              src="https://www.youtube.com/embed/NpEaa2P7qZI?rel=0" 
-              title="Real Estate Investment Analysis Tool Demo"
+              src="https://www.youtube.com/embed/tKpmbX-Xlus?rel=0" 
+              title="Real Estate Investment Guide by Graham Stephan"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
               allowFullScreen
               onLoad={() => setVideoLoaded(true)}
@@ -36,8 +36,8 @@ export function VideoShowcase() {
         
         <div className="mt-10 text-center">
           <p className="text-gray-700 mb-6">
-            Our platform provides comprehensive tools for analyzing real estate investments,
-            from cash flow calculations to market comparisons and investment reports.
+            Apply these expert tips with our platform's comprehensive analysis tools to make
+            better informed real estate investment decisions and maximize your returns.
           </p>
           <a 
             href="/auth" 
