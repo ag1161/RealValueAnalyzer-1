@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { insertUserSchema, InsertUser } from "@shared/schema";
 import { PublicHeader } from "@/components/ui/public-header";
 import { PublicFooter } from "@/components/ui/public-footer";
+import { queryClient } from "@/lib/queryClient";
 
 // Form validation schemas
 const loginSchema = z.object({
@@ -58,6 +59,7 @@ export default function AuthPage() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const localQueryClient = useQueryClient();
 
   // Try to use the useAuth hook directly, and provide fallbacks if it fails
   let authData;
@@ -215,15 +217,21 @@ export default function AuthPage() {
       
       console.log("Login successful!", userData);
       
-      // Force navigation since user state may not update correctly
+      // Show success message
       toast({
         title: "Login Successful!",
         description: "Welcome back! Redirecting to dashboard...",
       });
       
+      // Set user data in query client cache to force update
+      if (queryClient) {
+        queryClient.setQueryData(["/api/user"], userData);
+      }
+      
       // Add a small delay for the toast to be visible, then navigate
       setTimeout(() => {
-        navigate("/dashboard");
+        // Force reload of the dashboard to ensure latest data
+        window.location.href = "/dashboard";
       }, 1500);
     } catch (error) {
       console.error("Login error:", error);
@@ -270,15 +278,21 @@ export default function AuthPage() {
       const userData = await registerMutation.mutateAsync(payload);
       console.log("Registration successful!", userData);
       
-      // Force navigation since user state may not update correctly
+      // Show success message
       toast({
         title: "Registration Successful!",
         description: "Your account has been created. Redirecting to dashboard...",
       });
       
+      // Set user data in query client cache to force update
+      if (queryClient) {
+        queryClient.setQueryData(["/api/user"], userData);
+      }
+      
       // Add a small delay for the toast to be visible, then navigate
       setTimeout(() => {
-        navigate("/dashboard");
+        // Force reload of the dashboard to ensure latest data
+        window.location.href = "/dashboard";
       }, 1500);
     } catch (error) {
       console.error("Registration error:", error);
