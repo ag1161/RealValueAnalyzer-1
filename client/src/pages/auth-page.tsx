@@ -146,15 +146,34 @@ export default function AuthPage() {
       console.log("Logging in user:", data.username);
       
       // Use the loginMutation from useAuth
-      await loginMutation.mutateAsync({
+      const userData = await loginMutation.mutateAsync({
         username: data.username,
         password: data.password
       });
       
-      // Navigation handled by useEffect that watches user state
+      console.log("Login successful!", userData);
+      
+      // Force navigation since user state may not update correctly
+      toast({
+        title: "Login Successful!",
+        description: "Welcome back! Redirecting to dashboard...",
+      });
+      
+      // Add a small delay for the toast to be visible, then navigate
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 1500);
     } catch (error) {
       console.error("Login error:", error);
-      // Error toast handled by loginMutation.onError
+      
+      // Show a clear error message to the user
+      toast({
+        title: "Login failed",
+        description: error instanceof Error 
+          ? error.message 
+          : "Invalid username or password. Please try again.",
+        variant: "destructive"
+      });
     } finally {
       setIsLoginPending(false);
     }
@@ -186,12 +205,30 @@ export default function AuthPage() {
       };
       
       // Use the registerMutation from useAuth
-      await registerMutation.mutateAsync(payload);
+      const userData = await registerMutation.mutateAsync(payload);
+      console.log("Registration successful!", userData);
       
-      // Navigation handled by useEffect that watches user state
+      // Force navigation since user state may not update correctly
+      toast({
+        title: "Registration Successful!",
+        description: "Your account has been created. Redirecting to dashboard...",
+      });
+      
+      // Add a small delay for the toast to be visible, then navigate
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 1500);
     } catch (error) {
       console.error("Registration error:", error);
-      // Error toast handled by registerMutation.onError
+      
+      // Show a clear error message to the user
+      toast({
+        title: "Registration failed",
+        description: error instanceof Error 
+          ? error.message 
+          : "Could not create account. The username might be taken already.",
+        variant: "destructive"
+      });
     } finally {
       setIsRegisterPending(false);
     }
