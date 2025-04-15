@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Building, BarChart3, FileText, ExternalLink } from "lucide-react";
+import { ArrowLeft, Building, BarChart3, FileText, ExternalLink, MapPin, Search } from "lucide-react";
 import { PropertyMap } from "@/components/map/property-map";
+import { PropertySearchMap } from "@/components/map/property-search-map";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 // Sample property data (same as in portfolio-page-new.tsx)
 const sampleProperties = [
@@ -69,6 +71,9 @@ export default function PropertyDetailsPage() {
   const [, params] = useRoute<{ id: string }>("/property/:id");
   const propertyId = params?.id ? parseInt(params.id) : null;
   
+  // State for map tabs
+  const [activeMapTab, setActiveMapTab] = useState<string>("property-map");
+  
   // Find the property
   const property = sampleProperties.find(prop => prop.id === propertyId);
   
@@ -132,7 +137,34 @@ export default function PropertyDetailsPage() {
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="md:col-span-2">
-            <PropertyMap address={property.address} />
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle>Property Location</CardTitle>
+                <CardDescription>View and search for properties</CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Tabs value={activeMapTab} onValueChange={setActiveMapTab} className="w-full">
+                  <TabsList className="grid grid-cols-2 m-4">
+                    <TabsTrigger value="property-map" className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4" />
+                      <span>Property Map</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="search-map" className="flex items-center gap-2">
+                      <Search className="h-4 w-4" />
+                      <span>Search Map</span>
+                    </TabsTrigger>
+                  </TabsList>
+                  
+                  <TabsContent value="property-map" className="mt-0">
+                    <PropertyMap address={property.address} />
+                  </TabsContent>
+                  
+                  <TabsContent value="search-map" className="mt-0">
+                    <PropertySearchMap initialAddress={property.address} />
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
           </div>
           
           <Card>
