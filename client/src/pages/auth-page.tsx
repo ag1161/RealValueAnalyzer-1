@@ -149,18 +149,24 @@ export default function AuthPage() {
       console.log("Logging in user:", data.username);
       
       // Use the loginMutation from useAuth
-      await loginMutation.mutateAsync({
+      const userData = await loginMutation.mutateAsync({
         username: data.username,
         password: data.password
       });
       
-      console.log("Login successful!");
+      console.log("Login successful!", userData);
       
-      // Add a small delay for the toast to be visible, then navigate
-      setTimeout(() => {
-        // Force reload of the dashboard to ensure latest data
-        window.location.href = "/dashboard";
-      }, 1500);
+      // Update query client cache
+      localQueryClient.setQueryData(["/api/user"], userData);
+      
+      // Show success message
+      toast({
+        title: "Login Successful!",
+        description: "You are now logged in. Redirecting to dashboard...",
+      });
+      
+      // Navigate immediately, no need for setTimeout
+      navigate("/dashboard");
     } catch (error) {
       console.error("Login error:", error);
       
@@ -215,11 +221,8 @@ export default function AuthPage() {
       // Set user data in query client cache to force update
       localQueryClient.setQueryData(["/api/user"], userData);
       
-      // Add a small delay for the toast to be visible, then navigate
-      setTimeout(() => {
-        // Force reload of the dashboard to ensure latest data
-        window.location.href = "/dashboard";
-      }, 1500);
+      // Navigate immediately to dashboard
+      navigate("/dashboard");
     } catch (error) {
       console.error("Registration error:", error);
       
