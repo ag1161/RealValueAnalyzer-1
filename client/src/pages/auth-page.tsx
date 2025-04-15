@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { insertUserSchema, InsertUser } from "@shared/schema";
 import { PublicHeader } from "@/components/ui/public-header";
 import { PublicFooter } from "@/components/ui/public-footer";
+import { useQueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 
 // Form validation schemas
@@ -224,9 +225,7 @@ export default function AuthPage() {
       });
       
       // Set user data in query client cache to force update
-      if (queryClient) {
-        queryClient.setQueryData(["/api/user"], userData);
-      }
+      localQueryClient.setQueryData(["/api/user"], userData);
       
       // Add a small delay for the toast to be visible, then navigate
       setTimeout(() => {
