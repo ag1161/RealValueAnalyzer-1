@@ -2,6 +2,14 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 
 export function Hero() {
+  const scrollToHowItWorks = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const howItWorksSection = document.getElementById('how-it-works');
+    if (howItWorksSection) {
+      howItWorksSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="bg-gradient-to-br from-blue-900 via-blue-700 to-blue-600">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-white">
@@ -18,11 +26,12 @@ export function Hero() {
                 Try Free Demo
               </button>
             </Link>
-            <Link href="#how-it-works" className="inline-block">
-              <button className="h-11 rounded-md px-8 inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-50 border border-gray-200 text-gray-900 font-medium text-sm transition-colors">
-                See How It Works
-              </button>
-            </Link>
+            <button 
+              onClick={scrollToHowItWorks}
+              className="h-11 rounded-md px-8 inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-50 border border-gray-200 text-gray-900 font-medium text-sm transition-colors"
+            >
+              See How It Works
+            </button>
           </div>
         </div>
       </div>
