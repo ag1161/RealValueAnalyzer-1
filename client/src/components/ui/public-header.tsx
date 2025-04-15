@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LineChart, Building, Calculator, User } from "lucide-react";
 
 export function PublicHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -23,48 +23,63 @@ export function PublicHeader() {
   };
 
   return (
-    <nav className="bg-white shadow-sm sticky top-0 z-50">
+    <nav className="bg-white/90 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
-          <div className="flex">
+          <div className="flex items-center">
             <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="text-blue-600 font-poppins font-bold text-xl cursor-pointer">
+              <Link href="/" className="text-primary font-poppins font-bold text-xl cursor-pointer">
                 REI<span className="text-teal-500">Analysis</span>
               </Link>
             </div>
-            <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
-              <Link href="/" className="border-blue-600 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+            <div className="hidden sm:ml-8 sm:flex sm:space-x-8">
+              <Link href="/" className="text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 border-primary text-sm font-medium transition-colors">
                 Home
               </Link>
               <a 
                 href="#features" 
                 onClick={(e) => scrollToSection('features', e)}
-                className="border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer"
+                className="text-gray-600 hover:text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-gray-300 text-sm font-medium cursor-pointer transition-colors"
               >
+                <LineChart className="mr-1.5 h-4 w-4" />
                 Features
+              </a>
+              <a 
+                href="#howItWorks" 
+                onClick={(e) => scrollToSection('how-it-works', e)}
+                className="text-gray-600 hover:text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-gray-300 text-sm font-medium cursor-pointer transition-colors"
+              >
+                <Calculator className="mr-1.5 h-4 w-4" />
+                How It Works
               </a>
               <a 
                 href="#pricing" 
                 onClick={(e) => scrollToSection('pricing', e)}
-                className="border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium cursor-pointer"
+                className="text-gray-600 hover:text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-gray-300 text-sm font-medium cursor-pointer transition-colors"
               >
+                <Building className="mr-1.5 h-4 w-4" />
                 Pricing
               </a>
             </div>
           </div>
+          
           <div className="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-4">
-            <Link href="/auth" className="text-gray-600 hover:text-gray-800 px-3 py-2 text-sm font-medium">
+            <Link href="/auth" className="text-gray-600 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors">
               Log in
             </Link>
-            <Link href="/auth" className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-              Sign up Free
+            <Link href="/auth">
+              <Button className="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-lg text-sm font-medium transition-all hover:shadow-md">
+                <User className="mr-1.5 h-4 w-4" />
+                Sign up Free
+              </Button>
             </Link>
           </div>
-          <div className="-mr-2 flex items-center sm:hidden">
+          
+          <div className="flex items-center sm:hidden">
             <Button
               variant="ghost"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none"
+              className="inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-gray-900 hover:bg-gray-100 focus:outline-none"
             >
               <span className="sr-only">Open main menu</span>
               {isMenuOpen ? (
@@ -79,38 +94,63 @@ export function PublicHeader() {
 
       {/* Mobile menu */}
       {isMenuOpen && (
-        <div className="sm:hidden bg-white border-b border-gray-200">
+        <div className="sm:hidden bg-white border-b border-gray-100 shadow-lg rounded-b-xl">
           <div className="pt-2 pb-3 space-y-1">
-            <Link href="/" className="bg-blue-50 border-blue-600 text-blue-600 block pl-3 pr-4 py-2 border-l-4 text-base font-medium" onClick={() => setIsMenuOpen(false)}>
+            <Link 
+              href="/" 
+              className="flex items-center pl-4 pr-4 py-2 text-base font-medium text-primary border-l-4 border-primary bg-primary/5" 
+              onClick={() => setIsMenuOpen(false)}
+            >
               Home
             </Link>
             <a 
               href="#features" 
-              className="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+              className="flex items-center pl-4 pr-4 py-2 text-base font-medium text-gray-600 hover:text-gray-900 border-l-4 border-transparent hover:border-gray-300 hover:bg-gray-50"
               onClick={(e) => {
                 setIsMenuOpen(false);
                 scrollToSection('features', e);
               }}
             >
+              <LineChart className="mr-2 h-5 w-5" />
               Features
             </a>
             <a 
+              href="#howItWorks" 
+              className="flex items-center pl-4 pr-4 py-2 text-base font-medium text-gray-600 hover:text-gray-900 border-l-4 border-transparent hover:border-gray-300 hover:bg-gray-50"
+              onClick={(e) => {
+                setIsMenuOpen(false);
+                scrollToSection('how-it-works', e);
+              }}
+            >
+              <Calculator className="mr-2 h-5 w-5" />
+              How It Works
+            </a>
+            <a 
               href="#pricing" 
-              className="border-transparent text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800 block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
+              className="flex items-center pl-4 pr-4 py-2 text-base font-medium text-gray-600 hover:text-gray-900 border-l-4 border-transparent hover:border-gray-300 hover:bg-gray-50"
               onClick={(e) => {
                 setIsMenuOpen(false);
                 scrollToSection('pricing', e);
               }}
             >
+              <Building className="mr-2 h-5 w-5" />
               Pricing
             </a>
           </div>
-          <div className="pt-4 pb-3 border-t border-gray-200">
-            <div className="mt-3 space-y-1 px-4">
-              <Link href="/auth" className="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100" onClick={() => setIsMenuOpen(false)}>
+          <div className="pt-4 pb-5 border-t border-gray-200">
+            <div className="flex flex-col space-y-3 px-5">
+              <Link 
+                href="/auth" 
+                className="block px-4 py-2 text-base font-medium text-center text-gray-600 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 rounded-lg" 
+                onClick={() => setIsMenuOpen(false)}
+              >
                 Log in
               </Link>
-              <Link href="/auth" className="block w-full text-center bg-blue-600 text-white px-4 py-2 rounded-md text-base font-medium hover:bg-blue-700" onClick={() => setIsMenuOpen(false)}>
+              <Link 
+                href="/auth" 
+                className="block px-4 py-2 text-base font-medium text-center text-white bg-primary hover:bg-primary/90 rounded-lg shadow-sm" 
+                onClick={() => setIsMenuOpen(false)}
+              >
                 Sign up Free
               </Link>
             </div>

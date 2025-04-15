@@ -22,7 +22,8 @@ import {
   Star,
   CreditCard,
   Settings,
-  UserPlus
+  UserPlus,
+  Calculator
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";

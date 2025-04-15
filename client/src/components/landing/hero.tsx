@@ -17,7 +17,7 @@ export function Hero() {
       <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-primary/30 blur-[100px]"></div>
       <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-blue-500/30 blur-[100px]"></div>
       
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-28 md:py-32 lg:py-40">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-20 lg:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="max-w-xl">
             <h1 className="text-4xl font-bold font-poppins sm:text-5xl sm:tracking-tight lg:text-6xl text-white leading-tight">
