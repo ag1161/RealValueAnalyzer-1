@@ -154,8 +154,6 @@ export default function AuthPage() {
     try {
       setIsRegisterPending(true);
       console.log("Registering user:", data.username);
-      console.log("Form data:", data);
-      console.log("Form validation state:", registerForm.formState);
       
       // Check if terms are accepted
       if (!data.terms) {
@@ -174,25 +172,58 @@ export default function AuthPage() {
         email: data.email,
         password: data.password
       };
-      console.log("Sending registration payload:", payload);
+      console.log("Sending registration payload:", {
+        username: payload.username,
+        email: payload.email,
+        hasPassword: !!payload.password
+      });
       
-      // Use the standard apiRequest function from queryClient
-      const response = await apiRequest('POST', '/api/register', payload);
-      
-      console.log("Response status:", response.status);
-      const responseText = await response.text();
-      console.log("Response text:", responseText);
-      
-      if (response.ok) {
-        console.log("Registration successful");
-        toast({
-          title: "Registration successful",
-          description: `Welcome, ${data.username}!`,
+      try {
+        // Use the standard apiRequest function from queryClient
+        const response = await fetch('/api/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+          credentials: 'include'
         });
-        navigate("/dashboard");
-      } else {
-        console.error("Registration failed:", response.status, responseText);
-        throw new Error(responseText || `Error ${response.status}: ${response.statusText}`);
+        
+        console.log("Registration response status:", response.status);
+        const responseText = await response.text();
+        
+        let responseData;
+        try {
+          // Try to parse as JSON if possible
+          responseData = JSON.parse(responseText);
+          console.log("Registration response data:", responseData);
+        } catch (e) {
+          // If not JSON, use the text
+          console.log("Registration response text:", responseText);
+        }
+        
+        if (response.ok) {
+          console.log("Registration successful");
+          toast({
+            title: "Registration successful",
+            description: `Welcome, ${data.username}!`,
+          });
+          navigate("/dashboard");
+        } else {
+          console.error("Registration failed:", response.status, responseText);
+          toast({
+            title: "Registration failed",
+            description: responseText || `Error ${response.status}: ${response.statusText}`,
+            variant: "destructive",
+          });
+        }
+      } catch (fetchError) {
+        console.error("Fetch error during registration:", fetchError);
+        toast({
+          title: "Connection error",
+          description: "Could not connect to the server. Please try again.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error("Registration error:", error);

@@ -5,7 +5,9 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
-import { User as SelectUser } from "@shared/schema";
+import { db } from "./db";
+import { users, User as SelectUser } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 declare global {
   namespace Express {
@@ -74,21 +76,48 @@ export function setupAuth(app: Express) {
 
   app.post("/api/register", async (req, res, next) => {
     try {
+      console.log("Register request received:", { 
+        username: req.body.username,
+        email: req.body.email,
+        // Don't log password for security reasons
+        hasPassword: !!req.body.password
+      });
+      
       const existingUser = await storage.getUserByUsername(req.body.username);
       if (existingUser) {
+        console.log("Registration failed: Username already exists");
         return res.status(400).send("Username already exists");
       }
 
-      const user = await storage.createUser({
-        ...req.body,
-        password: await hashPassword(req.body.password),
-      });
+      // Check for existing email
+      const existingEmail = await db.select().from(users).where(eq(users.email, req.body.email));
+      if (existingEmail.length > 0) {
+        console.log("Registration failed: Email already exists");
+        return res.status(400).send("Email address already exists");
+      }
 
-      req.login(user, (err) => {
-        if (err) return next(err);
-        res.status(201).json(user);
-      });
+      try {
+        const user = await storage.createUser({
+          ...req.body,
+          password: await hashPassword(req.body.password),
+        });
+        
+        console.log("User created successfully:", { id: user.id, username: user.username });
+
+        req.login(user, (err) => {
+          if (err) {
+            console.error("Login after registration failed:", err);
+            return next(err);
+          }
+          console.log("User logged in automatically after registration");
+          res.status(201).json(user);
+        });
+      } catch (dbError: any) {
+        console.error("Database error during user creation:", dbError);
+        return res.status(500).send(`Database error: ${dbError.message || "Unknown database error"}`);
+      }
     } catch (error) {
+      console.error("Unexpected error during registration:", error);
       next(error);
     }
   });
