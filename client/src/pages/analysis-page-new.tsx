@@ -103,24 +103,25 @@ export default function AnalysisPageNew() {
     monthlyCashFlow: (calculations.netOperatingIncome - (formData.monthlyPayment * 12)) / 12
   };
   
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: name.includes('Rate') || name === 'interestRate' ? parseFloat(value) : 
+      [name]: name === 'propertyName' || name === 'propertyAddress' || name === 'propertyType' ? value :
+              name.includes('Rate') || name === 'interestRate' ? parseFloat(value) : 
               name.includes('year') ? parseInt(value) :
-              !isNaN(value) ? parseFloat(value) : value
+              !isNaN(Number(value)) ? parseFloat(value) : value
     });
   };
 
-  const handleSelectChange = (name, value) => {
+  const handleSelectChange = (name: string, value: string) => {
     setFormData({
       ...formData,
       [name]: value
     });
   };
   
-  const handleTabChange = (value) => {
+  const handleTabChange = (value: string) => {
     setActiveTab(value);
   };
   
@@ -129,7 +130,7 @@ export default function AnalysisPageNew() {
     alert('Analysis saved successfully!');
   };
   
-  const formatCurrency = (value) => {
+  const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
