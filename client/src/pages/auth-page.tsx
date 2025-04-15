@@ -38,9 +38,7 @@ const registerSchema = z.object({
     .min(6, "Password must be at least 6 characters")
     .max(100, "Password is too long"),
   confirmPassword: z.string(),
-  terms: z.boolean().refine((val) => val, {
-    message: "You must agree to the terms and conditions",
-  }),
+  terms: z.boolean().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
@@ -154,9 +152,10 @@ export default function AuthPage() {
     try {
       setIsRegisterPending(true);
       console.log("Registering user:", data.username);
+      console.log("Terms accepted:", data.terms);
       
       // Check if terms are accepted
-      if (!data.terms) {
+      if (data.terms !== true) {
         toast({
           title: "Terms Required",
           description: "You must agree to the terms and conditions",
