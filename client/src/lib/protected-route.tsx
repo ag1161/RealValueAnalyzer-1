@@ -1,4 +1,3 @@
-import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
 import { useContext } from "react";
@@ -15,6 +14,7 @@ export function ProtectedRoute({
   const context = useContext(AuthContext);
   
   if (!context) {
+    console.log("No auth context found");
     return (
       <Route path={path}>
         <div className="flex items-center justify-center min-h-screen bg-background">
@@ -25,6 +25,7 @@ export function ProtectedRoute({
   }
   
   const { user, isLoading } = context;
+  console.log("Auth context found:", { user, isLoading });
 
   if (isLoading) {
     return (
@@ -37,6 +38,7 @@ export function ProtectedRoute({
   }
 
   if (!user) {
+    console.log("No user found, redirecting to /auth");
     return (
       <Route path={path}>
         <Redirect to="/auth" />
@@ -44,5 +46,6 @@ export function ProtectedRoute({
     );
   }
 
+  console.log("User authenticated, rendering component");
   return <Route path={path} component={Component} />;
 }
