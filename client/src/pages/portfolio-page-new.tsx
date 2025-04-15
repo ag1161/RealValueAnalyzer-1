@@ -235,7 +235,11 @@ export default function PortfolioPageNew() {
               <TableBody>
                 {filteredProperties.map((property) => (
                   <TableRow key={property.id}>
-                    <TableCell className="font-medium">{property.name}</TableCell>
+                    <TableCell className="font-medium">
+                      <Link href={`/property/${property.id}`} className="text-primary hover:underline">
+                        {property.name}
+                      </Link>
+                    </TableCell>
                     <TableCell>{property.address}</TableCell>
                     <TableCell>
                       <span className="capitalize">{property.type}</span>

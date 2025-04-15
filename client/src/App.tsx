@@ -9,6 +9,7 @@ import DashboardPage from "@/pages/dashboard-page-new";
 import AnalysisPage from "@/pages/analysis-page-new";
 import ReportsPage from "@/pages/reports-page-new";
 import PortfolioPage from "@/pages/portfolio-page-new";
+import PropertyDetailsPage from "@/pages/property-details-page";
 import SettingsPage from "@/pages/settings-page";
 import { ProtectedRoute } from "./lib/protected-route";
 
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/analysis/:id?" component={AnalysisPage} />
       <Route path="/reports/:id?" component={ReportsPage} />
       <Route path="/portfolio" component={PortfolioPage} />
+      <Route path="/property/:id" component={PropertyDetailsPage} />
       <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>
