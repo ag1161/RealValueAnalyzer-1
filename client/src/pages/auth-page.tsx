@@ -116,7 +116,18 @@ export default function AuthPage() {
   // Redirect to dashboard if already logged in
   useEffect(() => {
     if (user) {
+      // Try both programmatic navigation and hard redirect for maximum compatibility
       navigate("/dashboard");
+      
+      // If navigate doesn't work, force a hard redirect after a short delay
+      const redirectTimer = setTimeout(() => {
+        if (window.location.pathname === "/auth") {
+          console.log("Forcing hard redirect to dashboard");
+          window.location.replace("/dashboard");
+        }
+      }, 300);
+      
+      return () => clearTimeout(redirectTimer);
     }
   }, [user, navigate]);
 
@@ -175,8 +186,13 @@ export default function AuthPage() {
         description: "You are now logged in. Redirecting to dashboard...",
       });
       
-      // Force hard navigation to dashboard
-      window.location.href = "/dashboard";
+      // Force hard navigation to dashboard - using replace instead of href
+      window.location.replace("/dashboard");
+      
+      // As a fallback, also try programmatic navigation after a short delay
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 100);
     } catch (error) {
       console.error("Login error:", error);
       
@@ -242,8 +258,13 @@ export default function AuthPage() {
       // Set user data in query client cache to force update
       localQueryClient.setQueryData(["/api/user"], userData);
       
-      // Force hard navigation to dashboard
-      window.location.href = "/dashboard";
+      // Force hard navigation to dashboard - using replace instead of href
+      window.location.replace("/dashboard");
+      
+      // As a fallback, also try programmatic navigation after a short delay
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 100);
     } catch (error) {
       console.error("Registration error:", error);
       
