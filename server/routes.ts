@@ -792,6 +792,133 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ received: true });
   });
 
+  // Real Estate API Endpoints
+  app.post("/api/real-estate/set-api-key", requireAuth, async (req, res) => {
+    try {
+      const { apiKey } = req.body;
+      
+      if (!apiKey) {
+        return res.status(400).json({ message: "API key is required" });
+      }
+      
+      // Set the API key in the singleton instance
+      realEstateApi.setApiKey(apiKey);
+      
+      res.json({ success: true, message: "API key set successfully" });
+    } catch (error) {
+      console.error("Error setting API key:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to set API key" 
+      });
+    }
+  });
+  
+  app.get("/api/real-estate/property", requireAuth, async (req, res) => {
+    try {
+      const { address } = req.query;
+      
+      if (!address || typeof address !== 'string') {
+        return res.status(400).json({ message: "Property address is required" });
+      }
+      
+      const propertyDetails = await realEstateApi.getPropertyDetails(address);
+      
+      if (!propertyDetails) {
+        return res.status(404).json({ message: "Property not found" });
+      }
+      
+      res.json(propertyDetails);
+    } catch (error) {
+      console.error("Error fetching property details:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch property details" 
+      });
+    }
+  });
+  
+  app.get("/api/real-estate/rental-estimate", requireAuth, async (req, res) => {
+    try {
+      const { address, bedrooms, bathrooms, propertyType, squareFootage } = req.query;
+      
+      if (!address || typeof address !== 'string') {
+        return res.status(400).json({ message: "Property address is required" });
+      }
+      
+      const bedroomsNum = bedrooms ? parseInt(bedrooms as string) : 0;
+      const bathroomsNum = bathrooms ? parseInt(bathrooms as string) : 0;
+      const squareFootageNum = squareFootage ? parseInt(squareFootage as string) : 0;
+      const propertyTypeStr = propertyType as string || 'residential';
+      
+      const rentalEstimate = await realEstateApi.getRentalEstimate(
+        address, 
+        bedroomsNum, 
+        bathroomsNum, 
+        propertyTypeStr, 
+        squareFootageNum
+      );
+      
+      if (rentalEstimate === null) {
+        return res.status(404).json({ message: "Rental estimate not available" });
+      }
+      
+      res.json({ rentalEstimate });
+    } catch (error) {
+      console.error("Error fetching rental estimate:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch rental estimate" 
+      });
+    }
+  });
+  
+  app.get("/api/real-estate/market-data", requireAuth, async (req, res) => {
+    try {
+      const { zipCode } = req.query;
+      
+      if (!zipCode || typeof zipCode !== 'string') {
+        return res.status(400).json({ message: "Zip code is required" });
+      }
+      
+      const marketData = await realEstateApi.getMarketData(zipCode);
+      
+      if (!marketData) {
+        return res.status(404).json({ message: "Market data not available" });
+      }
+      
+      res.json(marketData);
+    } catch (error) {
+      console.error("Error fetching market data:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch market data" 
+      });
+    }
+  });
+  
+  app.get("/api/real-estate/comparable-properties", requireAuth, async (req, res) => {
+    try {
+      const { address, radius, limit } = req.query;
+      
+      if (!address || typeof address !== 'string') {
+        return res.status(400).json({ message: "Property address is required" });
+      }
+      
+      const radiusNum = radius ? parseFloat(radius as string) : 1;
+      const limitNum = limit ? parseInt(limit as string) : 5;
+      
+      const comparableProperties = await realEstateApi.getComparableProperties(
+        address,
+        radiusNum,
+        limitNum
+      );
+      
+      res.json(comparableProperties);
+    } catch (error) {
+      console.error("Error fetching comparable properties:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch comparable properties" 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
