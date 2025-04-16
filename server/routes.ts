@@ -4,6 +4,15 @@ import { storage } from "./storage";
 import { setupAuth } from "./auth";
 import { z } from "zod";
 import { propertySchema, unitTypeSchema, otherIncomeSchema, expenseSchema, financingSchema } from "@shared/schema";
+import Stripe from "stripe";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  console.warn('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+
+const stripe = process.env.STRIPE_SECRET_KEY 
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-03-31.basil" }) 
+  : null;
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes
@@ -460,6 +469,135 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(500).json({ message: "Error fetching dashboard stats" });
     }
+  });
+
+  // Subscription Plans API
+  app.get("/api/subscription-plans", async (req, res) => {
+    try {
+      const plans = await storage.getSubscriptionPlans();
+      res.json(plans);
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching subscription plans" });
+    }
+  });
+
+  // User Subscription API
+  app.get("/api/user/subscription", requireAuth, async (req, res) => {
+    try {
+      const user = await storage.getUser(req.user!.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Return subscription data
+      res.json({
+        plan: user.subscriptionPlan,
+        status: user.subscriptionStatus,
+        startDate: user.subscriptionStartDate,
+        endDate: user.subscriptionEndDate,
+        billingCycle: user.billingCycle
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching subscription data" });
+    }
+  });
+
+  // Stripe Payment Intent API
+  app.post("/api/create-payment-intent", requireAuth, async (req, res) => {
+    try {
+      if (!stripe) {
+        return res.status(500).json({ message: "Stripe is not configured" });
+      }
+
+      const { planId, billingCycle } = req.body;
+      
+      // Get the plan
+      const plan = await storage.getSubscriptionPlanById(planId);
+      if (!plan) {
+        return res.status(404).json({ message: "Plan not found" });
+      }
+      
+      // Determine the amount based on billing cycle
+      const amount = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
+      
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(parseFloat(amount.toString()) * 100), // Convert to cents
+        currency: "usd",
+        metadata: {
+          userId: req.user!.id.toString(),
+          planId: planId.toString(),
+          billingCycle
+        }
+      });
+      
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error) {
+      res.status(500).json({ message: "Error creating payment intent" });
+    }
+  });
+
+  // Webhook to handle successful payments
+  app.post("/api/webhook", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ message: "Stripe is not configured" });
+    }
+
+    const sig = req.headers['stripe-signature'] as string;
+    let event;
+
+    try {
+      // Verify the event came from Stripe
+      event = stripe.webhooks.constructEvent(
+        req.body,
+        sig,
+        process.env.STRIPE_WEBHOOK_SECRET || ''
+      );
+    } catch (err) {
+      return res.status(400).send(`Webhook Error: ${err instanceof Error ? err.message : "Unknown error"}`);
+    }
+
+    // Handle payment intent succeeded event
+    if (event.type === 'payment_intent.succeeded') {
+      const paymentIntent = event.data.object;
+      
+      const userId = parseInt(paymentIntent.metadata.userId);
+      const planId = parseInt(paymentIntent.metadata.planId);
+      const billingCycle = paymentIntent.metadata.billingCycle;
+      
+      try {
+        // Get the plan
+        const plan = await storage.getSubscriptionPlanById(planId);
+        if (!plan) {
+          return res.status(404).json({ message: "Plan not found" });
+        }
+        
+        // Calculate subscription end date based on billing cycle
+        const startDate = new Date();
+        const endDate = new Date(startDate);
+        
+        if (billingCycle === 'annual') {
+          endDate.setFullYear(endDate.getFullYear() + 1);
+        } else {
+          endDate.setMonth(endDate.getMonth() + 1);
+        }
+        
+        // Update user subscription
+        await storage.updateUserSubscription(userId, {
+          subscriptionPlan: plan.name.toLowerCase(),
+          subscriptionStatus: 'active',
+          subscriptionStartDate: startDate,
+          subscriptionEndDate: endDate,
+          billingCycle
+        });
+        
+        return res.json({ received: true });
+      } catch (error) {
+        console.error('Error updating subscription:', error);
+        return res.status(500).json({ message: "Error updating subscription" });
+      }
+    }
+
+    res.json({ received: true });
   });
 
   const httpServer = createServer(app);

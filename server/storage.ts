@@ -72,11 +72,41 @@ interface FinancingData {
   monthlyPayment: number;
 }
 
+// Subscription plan interface
+interface SubscriptionPlanData {
+  id: number;
+  name: string;
+  description: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  features: string[];
+  propertyLimit: number;
+  stripePriceId?: string;
+  stripeAnnualPriceId?: string;
+  isActive: boolean;
+}
+
+// Subscription update interface
+interface UserSubscriptionUpdate {
+  subscriptionPlan: string;
+  subscriptionStatus: string;
+  subscriptionStartDate: Date;
+  subscriptionEndDate: Date;
+  billingCycle: string;
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+}
+
 export interface IStorage {
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUserSubscription(userId: number, subscription: UserSubscriptionUpdate): Promise<User>;
+  
+  // Subscription operations
+  getSubscriptionPlans(): Promise<SubscriptionPlanData[]>;
+  getSubscriptionPlanById(id: number): Promise<SubscriptionPlanData | undefined>;
   
   // Property operations
   createProperty(property: Omit<PropertyData, 'id' | 'createdAt' | 'updatedAt'>): Promise<PropertyData>;
@@ -171,9 +201,84 @@ export class MemStorage implements IStorage {
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.userId++;
-    const user: User = { ...insertUser, id };
+    const now = new Date();
+    const user: User = { 
+      ...insertUser, 
+      id,
+      createdAt: now,
+      subscriptionPlan: 'free',
+      subscriptionStatus: 'active',
+      subscriptionStartDate: null,
+      subscriptionEndDate: null,
+      billingCycle: 'monthly',
+      stripeCustomerId: null,
+      stripeSubscriptionId: null
+    };
     this.users.set(id, user);
     return user;
+  }
+  
+  async updateUserSubscription(userId: number, subscription: UserSubscriptionUpdate): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) {
+      throw new Error(`User with id ${userId} not found`);
+    }
+    
+    const updatedUser: User = {
+      ...user,
+      subscriptionPlan: subscription.subscriptionPlan,
+      subscriptionStatus: subscription.subscriptionStatus,
+      subscriptionStartDate: subscription.subscriptionStartDate,
+      subscriptionEndDate: subscription.subscriptionEndDate,
+      billingCycle: subscription.billingCycle,
+      stripeCustomerId: subscription.stripeCustomerId || null,
+      stripeSubscriptionId: subscription.stripeSubscriptionId || null
+    };
+    
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+  
+  // Subscription operations
+  private subscriptionPlans: Map<number, SubscriptionPlanData> = new Map([
+    [1, {
+      id: 1,
+      name: 'Free',
+      description: 'Basic features for new investors',
+      monthlyPrice: 0,
+      annualPrice: 0,
+      features: ['1 property analysis', 'Basic calculations', 'Standard reports'],
+      propertyLimit: 1,
+      isActive: true
+    }],
+    [2, {
+      id: 2,
+      name: 'Professional',
+      description: 'For active real estate investors',
+      monthlyPrice: 29.99,
+      annualPrice: 287.90,
+      features: ['10 property analyses', 'Advanced calculations', 'PDF reports', 'Portfolio tracking', 'Email support'],
+      propertyLimit: 10,
+      isActive: true
+    }],
+    [3, {
+      id: 3,
+      name: 'Enterprise',
+      description: 'For professional investors',
+      monthlyPrice: 49.99,
+      annualPrice: 479.90,
+      features: ['Unlimited property analyses', 'Advanced calculations', 'PDF & Excel reports', 'Portfolio tracking & comparison', 'Priority support'],
+      propertyLimit: 99999,
+      isActive: true
+    }]
+  ]);
+  
+  async getSubscriptionPlans(): Promise<SubscriptionPlanData[]> {
+    return Array.from(this.subscriptionPlans.values()).filter(plan => plan.isActive);
+  }
+
+  async getSubscriptionPlanById(id: number): Promise<SubscriptionPlanData | undefined> {
+    return this.subscriptionPlans.get(id);
   }
   
   // Property operations
@@ -448,6 +553,37 @@ export class DatabaseStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async updateUserSubscription(userId: number, subscription: UserSubscriptionUpdate): Promise<User> {
+    const [updatedUser] = await db.update(users)
+      .set({
+        subscriptionPlan: subscription.subscriptionPlan,
+        subscriptionStatus: subscription.subscriptionStatus,
+        subscriptionStartDate: subscription.subscriptionStartDate,
+        subscriptionEndDate: subscription.subscriptionEndDate,
+        billingCycle: subscription.billingCycle,
+        stripeCustomerId: subscription.stripeCustomerId,
+        stripeSubscriptionId: subscription.stripeSubscriptionId
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    if (!updatedUser) {
+      throw new Error(`User with id ${userId} not found`);
+    }
+    
+    return updatedUser;
+  }
+
+  // Subscription operations
+  async getSubscriptionPlans(): Promise<SubscriptionPlanData[]> {
+    return await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.isActive, true));
+  }
+
+  async getSubscriptionPlanById(id: number): Promise<SubscriptionPlanData | undefined> {
+    const [plan] = await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.id, id));
+    return plan;
   }
 
   // Property operations
