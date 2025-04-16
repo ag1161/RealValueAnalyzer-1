@@ -1,7 +1,8 @@
-import { users, properties, unitTypes, otherIncomes, expenses, financing, 
+import { users, properties, unitTypes, otherIncomes, expenses, financing, subscriptionPlans,
   type User, type InsertUser, type Property, type InsertProperty, 
   type UnitType, type InsertUnitType, type OtherIncome, type InsertOtherIncome,
-  type Expense, type InsertExpense, type Financing, type InsertFinancing
+  type Expense, type InsertExpense, type Financing, type InsertFinancing,
+  type SubscriptionPlan
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";

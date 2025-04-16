@@ -481,6 +481,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Activate free subscription
+  app.post("/api/activate-free-subscription", requireAuth, async (req, res) => {
+    try {
+      const { planId } = req.body;
+      console.log("Activating free subscription:", { planId, userId: req.user!.id });
+      
+      // Get the plan to verify it's free
+      const plan = await storage.getSubscriptionPlanById(planId);
+      if (!plan) {
+        return res.status(404).json({ message: "Plan not found" });
+      }
+      
+      // Parse price to verify it's free (0 or less)
+      const monthlyPrice = typeof plan.monthlyPrice === 'string' 
+        ? parseFloat(plan.monthlyPrice) 
+        : plan.monthlyPrice;
+      
+      if (monthlyPrice > 0) {
+        return res.status(400).json({ message: "Not a free plan" });
+      }
+      
+      // Calculate subscription end date (1 month for free tier)
+      const startDate = new Date();
+      const endDate = new Date(startDate);
+      endDate.setMonth(endDate.getMonth() + 1);
+      
+      // Update user subscription
+      await storage.updateUserSubscription(req.user!.id, {
+        subscriptionPlan: plan.name.toLowerCase(),
+        subscriptionStatus: 'active',
+        subscriptionStartDate: startDate,
+        subscriptionEndDate: endDate,
+        billingCycle: 'monthly'
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error activating free subscription:", error);
+      res.status(500).json({ message: "Error activating free subscription" });
+    }
+  });
+  
   // Get a specific subscription plan by ID
   app.get("/api/subscription-plans/:id", async (req, res) => {
     try {
@@ -523,15 +565,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { planId, billingCycle } = req.body;
+      console.log("Create payment intent request:", { planId, billingCycle });
       
       // Get the plan
       const plan = await storage.getSubscriptionPlanById(planId);
       if (!plan) {
         return res.status(404).json({ message: "Plan not found" });
       }
+      console.log("Retrieved plan:", plan);
       
       // Determine the amount based on billing cycle
       const amount = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
+      console.log("Amount to charge:", amount);
       
       const paymentIntent = await stripe.paymentIntents.create({
         amount: Math.round(parseFloat(amount.toString()) * 100), // Convert to cents
@@ -544,8 +589,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       res.json({ clientSecret: paymentIntent.client_secret });
-    } catch (error) {
-      res.status(500).json({ message: "Error creating payment intent" });
+    } catch (error: any) {
+      console.error("Error creating payment intent:", error.message);
+      res.status(500).json({ message: `Error creating payment intent: ${error.message}` });
     }
   });
 

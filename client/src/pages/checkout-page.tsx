@@ -113,10 +113,37 @@ export default function CheckoutPage({ planId = '1', billingCycle = 'monthly' }:
       .then((data) => {
         const plan = data.find((p: any) => p.id.toString() === planId);
         if (plan) {
+          const price = billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
+          const parsedPrice = typeof price === 'string' ? parseFloat(price) : price;
           setPlanDetails({
             name: plan.name,
-            price: billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice
+            price: parsedPrice
           });
+          
+          // If it's a free plan, activate it directly instead of creating a payment intent
+          if (parsedPrice <= 0) {
+            return apiRequest("POST", "/api/activate-free-subscription", { 
+              planId: parseInt(planId)
+            })
+              .then(res => {
+                // Redirect to dashboard and return a dummy response that the chain expects
+                setIsLoading(false);
+                setLocation('/dashboard');
+                return { 
+                  json: () => ({ clientSecret: "free_subscription" }) 
+                } as Response;
+              })
+              .catch(error => {
+                console.error("Error activating free subscription:", error);
+                toast({
+                  title: "Error",
+                  description: "Failed to activate free plan. Please try again.",
+                  variant: "destructive",
+                });
+                setIsLoading(false);
+                throw error;
+              });
+          }
           
           // Create PaymentIntent after fetching plan details
           return apiRequest("POST", "/api/create-payment-intent", { 
