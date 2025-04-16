@@ -1,66 +1,87 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Check, X } from "lucide-react";
+import { Check, X, Briefcase, CheckCircle, Star, BuildingIcon, Users, Crown, Clock, FileCheck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
+// Pricing plan data with feature icons
 const plans = [
   {
     name: "Free",
     price: "0",
     description: "Basic tools for single property analysis",
     features: [
-      { name: "Up to 3 property analyses", included: true },
-      { name: "Basic NOI calculation", included: true },
-      { name: "Simple PDF reports", included: true },
-      { name: "Standard customer support", included: true },
-      { name: "Portfolio management", included: false },
-      { name: "Advanced financial metrics", included: false },
-      { name: "Custom branding on reports", included: false },
-      { name: "Team collaboration", included: false },
+      { name: "Up to 3 property analyses", included: true, icon: BuildingIcon },
+      { name: "Basic NOI calculation", included: true, icon: CheckCircle },
+      { name: "Simple PDF reports", included: true, icon: FileCheck },
+      { name: "Standard customer support", included: true, icon: Clock },
+      { name: "Portfolio management", included: false, icon: Briefcase },
+      { name: "Advanced financial metrics", included: false, icon: Crown },
+      { name: "Custom branding on reports", included: false, icon: Star },
+      { name: "Team collaboration", included: false, icon: Users },
     ],
     cta: "Sign Up Free",
     popular: false,
+    bgColor: "bg-white",
+    hoverColor: "hover:bg-gray-50",
   },
   {
     name: "Pro",
     price: "29",
     description: "Advanced tools for serious investors",
     features: [
-      { name: "Unlimited property analyses", included: true },
-      { name: "Advanced NOI calculation", included: true },
-      { name: "Comprehensive PDF reports", included: true },
-      { name: "Priority customer support", included: true },
-      { name: "Portfolio management", included: true },
-      { name: "Advanced financial metrics", included: true },
-      { name: "Custom branding on reports", included: false },
-      { name: "Team collaboration", included: false },
+      { name: "Unlimited property analyses", included: true, icon: BuildingIcon },
+      { name: "Advanced NOI calculation", included: true, icon: CheckCircle },
+      { name: "Comprehensive PDF reports", included: true, icon: FileCheck },
+      { name: "Priority customer support", included: true, icon: Clock },
+      { name: "Portfolio management", included: true, icon: Briefcase },
+      { name: "Advanced financial metrics", included: true, icon: Crown },
+      { name: "Custom branding on reports", included: false, icon: Star },
+      { name: "Team collaboration", included: false, icon: Users },
     ],
     cta: "Get Started",
     popular: true,
+    bgColor: "bg-primary",
+    hoverColor: "hover:bg-primary/90",
   },
   {
     name: "Enterprise",
     price: "99",
     description: "Complete solution for teams and companies",
     features: [
-      { name: "Unlimited property analyses", included: true },
-      { name: "Advanced NOI calculation", included: true },
-      { name: "White-label PDF reports", included: true },
-      { name: "24/7 dedicated support", included: true },
-      { name: "Portfolio management", included: true },
-      { name: "Advanced financial metrics", included: true },
-      { name: "Custom branding on reports", included: true },
-      { name: "Team collaboration", included: true },
+      { name: "Unlimited property analyses", included: true, icon: BuildingIcon },
+      { name: "Advanced NOI calculation", included: true, icon: CheckCircle },
+      { name: "White-label PDF reports", included: true, icon: FileCheck },
+      { name: "24/7 dedicated support", included: true, icon: Clock },
+      { name: "Portfolio management", included: true, icon: Briefcase },
+      { name: "Advanced financial metrics", included: true, icon: Crown },
+      { name: "Custom branding on reports", included: true, icon: Star },
+      { name: "Team collaboration", included: true, icon: Users },
     ],
     cta: "Contact Sales",
     popular: false,
+    bgColor: "bg-white",
+    hoverColor: "hover:bg-gray-50",
   },
 ];
 
 export function Pricing() {
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  
+  // Calculate annual price with 20% discount
+  const getPrice = (basePrice: string, cycle: 'monthly' | 'annual') => {
+    const price = parseInt(basePrice);
+    if (cycle === 'annual') {
+      return (price * 12 * 0.8).toFixed(0); // 20% discount
+    }
+    return basePrice;
+  };
+  
   return (
     <section id="pricing" className="py-24 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12">
           <h2 className="text-3xl font-bold font-poppins text-gray-900 sm:text-4xl">
             Simple, Transparent Pricing
           </h2>
@@ -68,14 +89,46 @@ export function Pricing() {
             Choose the right plan for your investment strategy. No hidden fees or long-term contracts.
           </p>
         </div>
+        
+        {/* Billing toggle */}
+        <div className="flex justify-center mb-12">
+          <div className="bg-white p-1 rounded-full border border-gray-200 inline-flex">
+            <button
+              onClick={() => setBillingCycle('monthly')}
+              className={`py-2 px-6 rounded-full text-sm font-medium transition-colors ${
+                billingCycle === 'monthly' 
+                  ? 'bg-primary text-white shadow-sm' 
+                  : 'text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setBillingCycle('annual')}
+              className={`py-2 px-6 rounded-full text-sm font-medium transition-colors ${
+                billingCycle === 'annual' 
+                  ? 'bg-primary text-white shadow-sm' 
+                  : 'text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              Annual
+            </button>
+          </div>
+          {billingCycle === 'annual' && (
+            <Badge variant="outline" className="ml-2 bg-green-50 text-green-700 border-green-200">
+              Save 20%
+            </Badge>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {plans.map((plan) => (
             <div 
               key={plan.name}
-              className={`bg-white rounded-xl overflow-hidden border transition-shadow hover:shadow-lg ${
-                plan.popular ? 'relative shadow-md border-primary' : 'border-gray-200'
-              }`}
+              className={`bg-white rounded-xl overflow-hidden border transition-all duration-300 hover:shadow-lg cursor-pointer ${
+                plan.popular ? 'relative shadow-md border-primary transform hover:-translate-y-1' : 'border-gray-200 hover:-translate-y-1'
+              } ${selectedPlan === plan.name ? 'ring-2 ring-primary ring-offset-2' : ''}`}
+              onClick={() => setSelectedPlan(plan.name)}
             >
               {plan.popular && (
                 <div className="absolute top-0 right-0">
@@ -88,18 +141,63 @@ export function Pricing() {
               <div className="p-8">
                 <h3 className="text-xl font-bold font-poppins text-gray-900">{plan.name}</h3>
                 <div className="mt-4 flex items-baseline">
-                  <span className="text-4xl font-bold font-poppins">${plan.price}</span>
-                  <span className="ml-1 text-xl text-gray-500">/month</span>
+                  <span className="text-4xl font-bold font-poppins">
+                    ${getPrice(plan.price, billingCycle)}
+                  </span>
+                  <span className="ml-1 text-xl text-gray-500">
+                    {billingCycle === 'monthly' ? '/month' : '/year'}
+                  </span>
                 </div>
+                {billingCycle === 'annual' && plan.price !== '0' && (
+                  <div className="mt-1">
+                    <span className="text-sm text-green-600 font-medium">Save ${(parseInt(plan.price) * 12 * 0.2).toFixed(0)} per year</span>
+                  </div>
+                )}
                 <p className="mt-2 text-gray-600">{plan.description}</p>
 
-                <Link href="/auth">
-                  <Button 
-                    className={`mt-6 w-full ${plan.popular ? 'bg-primary hover:bg-primary/90 text-white' : 'bg-white text-gray-900 hover:bg-gray-50 border border-gray-300'}`}
-                  >
-                    {plan.cta}
-                  </Button>
-                </Link>
+                <Button 
+                  className={`mt-6 w-full relative overflow-hidden transition-all duration-300 ${
+                    plan.popular 
+                      ? 'bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/30' 
+                      : 'bg-white text-gray-900 hover:bg-gray-50 border border-gray-300 hover:border-primary hover:text-primary'
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation(); // Prevent triggering the parent div's onClick
+                    setSelectedPlan(plan.name);
+                    
+                    // Add ripple effect
+                    const button = e.currentTarget;
+                    const circle = document.createElement('span');
+                    const diameter = Math.max(button.clientWidth, button.clientHeight);
+                    
+                    circle.style.width = circle.style.height = `${diameter}px`;
+                    circle.style.position = 'absolute';
+                    circle.style.borderRadius = '50%';
+                    circle.style.transform = 'translate(-50%, -50%)';
+                    circle.style.backgroundColor = plan.popular ? 'rgba(255, 255, 255, 0.3)' : 'rgba(46, 91, 255, 0.2)';
+                    circle.style.left = `${e.clientX - button.getBoundingClientRect().left}px`;
+                    circle.style.top = `${e.clientY - button.getBoundingClientRect().top}px`;
+                    circle.style.animation = 'ripple 600ms linear';
+                    
+                    button.appendChild(circle);
+                    
+                    setTimeout(() => {
+                      circle.remove();
+                      window.location.href = '/auth';
+                    }, 500);
+                  }}
+                >
+                  {selectedPlan === plan.name ? `Continue with ${plan.name}` : plan.cta}
+                </Button>
+                
+                <style jsx>{`
+                  @keyframes ripple {
+                    to {
+                      opacity: 0;
+                      transform: translate(-50%, -50%) scale(3);
+                    }
+                  }
+                `}</style>
               </div>
               
               <div className="px-8 pb-8">
