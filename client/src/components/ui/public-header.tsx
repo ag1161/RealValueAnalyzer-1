@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LineChart, Building, Calculator, User, FileText } from "lucide-react";
+import { Menu, X, LineChart, Building, Calculator, User } from "lucide-react";
 
 export function PublicHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -67,13 +67,7 @@ export function PublicHeader() {
                 <Building className="mr-1.5 h-4 w-4" />
                 Pricing
               </a>
-              <Link
-                href="/documentation"
-                className="text-gray-600 hover:text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-gray-300 text-sm font-medium transition-colors"
-              >
-                <FileText className="mr-1.5 h-4 w-4" />
-                Documentation
-              </Link>
+
             </div>
           </div>
           
@@ -150,14 +144,7 @@ export function PublicHeader() {
               <Building className="mr-2 h-5 w-5" />
               Pricing
             </a>
-            <Link
-              href="/documentation"
-              className="flex items-center pl-4 pr-4 py-2 text-base font-medium text-gray-600 hover:text-gray-900 border-l-4 border-transparent hover:border-gray-300 hover:bg-gray-50"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              <FileText className="mr-2 h-5 w-5" />
-              Documentation
-            </Link>
+
           </div>
           <div className="pt-4 pb-5 border-t border-gray-200">
             <div className="flex flex-col space-y-3 px-5">
