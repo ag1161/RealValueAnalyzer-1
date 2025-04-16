@@ -5,8 +5,6 @@ import {
   Instagram, 
   Linkedin, 
   Mail, 
-  Phone, 
-  MapPin,
   ArrowRight,
   Building,
   Calculator,
@@ -133,14 +131,6 @@ export function PublicFooter() {
               <div className="flex items-center text-gray-400 text-sm">
                 <Mail className="h-4 w-4 mr-2" />
                 <span>info@reianalysis.com</span>
-              </div>
-              <div className="flex items-center text-gray-400 text-sm">
-                <Phone className="h-4 w-4 mr-2" />
-                <span>+1 (555) 123-4567</span>
-              </div>
-              <div className="flex items-center text-gray-400 text-sm">
-                <MapPin className="h-4 w-4 mr-2" />
-                <span>123 Investment Ave, New York, NY</span>
               </div>
             </div>
           </div>
