@@ -27,8 +27,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   };
   
-  // Phone Verification Endpoints
-  app.post("/api/verify-phone", requireAuth, async (req, res) => {
+  // Account Verification Endpoints
+  app.post("/api/verify", requireAuth, async (req, res) => {
     try {
       const { verificationCode } = req.body;
       
@@ -41,10 +41,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "User not authenticated" });
       }
       
-      // Check if user has a phone number
-      if (!user.phoneNumber) {
-        return res.status(400).json({ message: "No phone number associated with account" });
-      }
+      // Phone number is optional, so no need to check if it exists
       
       // Check verification code (stored in database)
       if (user.verificationCode !== verificationCode) {
@@ -73,7 +70,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         return res.json({ 
           success: true, 
-          message: "Phone verification successful" 
+          message: "Account verification successful" 
         });
       });
       

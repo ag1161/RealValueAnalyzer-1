@@ -61,7 +61,7 @@ export default function VerificationPage() {
     setIsSubmitting(true);
     
     try {
-      const response = await fetch('/api/verify-phone', {
+      const response = await fetch('/api/verify', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
