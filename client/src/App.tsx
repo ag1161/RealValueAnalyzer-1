@@ -14,6 +14,7 @@ import SettingsPage from "@/pages/settings-page";
 import CheckoutPage from "@/pages/checkout-page";
 import VerificationPage from "@/pages/verification-page";
 import MarketDataPage from "@/pages/market-data-page";
+import DocumentationPage from "@/pages/documentation-page";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/test-auth" component={TestAuth} />
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/verify" component={VerificationPage} />
+      <Route path="/documentation" component={DocumentationPage} />
       <Route path="/checkout/:planId?/:billingCycle?">
         {(params: any) => <CheckoutPage 
           planId={params.params?.planId} 
