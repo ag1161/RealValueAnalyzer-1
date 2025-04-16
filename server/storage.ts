@@ -111,6 +111,21 @@ export interface IStorage {
   getSubscriptionPlans(): Promise<SubscriptionPlanData[]>;
   getSubscriptionPlanById(id: number): Promise<SubscriptionPlanData | undefined>;
   
+  // Notification operations
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotificationsByUserId(userId: number): Promise<Notification[]>;
+  getUnreadNotificationsCount(userId: number): Promise<number>;
+  markNotificationAsRead(id: number): Promise<Notification>;
+  markAllNotificationsAsRead(userId: number): Promise<void>;
+  deleteNotification(id: number): Promise<void>;
+  
+  // Alert operations
+  createPropertyAlert(alert: InsertPropertyAlert): Promise<PropertyAlert>;
+  getPropertyAlertsByUserId(userId: number): Promise<PropertyAlert[]>;
+  getPropertyAlertById(id: number): Promise<PropertyAlert | undefined>;
+  updatePropertyAlert(id: number, updates: Partial<PropertyAlert>): Promise<PropertyAlert>;
+  deletePropertyAlert(id: number): Promise<void>;
+  
   // Property operations
   createProperty(property: Omit<PropertyData, 'id' | 'createdAt' | 'updatedAt'>): Promise<PropertyData>;
   getPropertyById(id: number): Promise<PropertyData | undefined>;
@@ -169,6 +184,8 @@ export class MemStorage implements IStorage {
   private otherIncomes: Map<number, OtherIncomeData>;
   private expenses: Map<number, ExpenseData>;
   private financings: Map<number, FinancingData>;
+  private notifications: Map<number, Notification>;
+  private propertyAlerts: Map<number, PropertyAlert>;
   
   sessionStore: session.Store;
   private userId: number = 1;
@@ -177,6 +194,8 @@ export class MemStorage implements IStorage {
   private incomeId: number = 1;
   private expenseId: number = 1;
   private financingId: number = 1;
+  private notificationId: number = 1;
+  private alertId: number = 1;
 
   constructor() {
     this.users = new Map();
@@ -185,6 +204,8 @@ export class MemStorage implements IStorage {
     this.otherIncomes = new Map();
     this.expenses = new Map();
     this.financings = new Map();
+    this.notifications = new Map();
+    this.propertyAlerts = new Map();
     
     this.sessionStore = new MemoryStore({
       checkPeriod: 86400000 // 24 hours
@@ -316,6 +337,103 @@ export class MemStorage implements IStorage {
 
   async getSubscriptionPlanById(id: number): Promise<SubscriptionPlanData | undefined> {
     return this.subscriptionPlans.get(id);
+  }
+  
+  // Notification operations
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const id = this.notificationId++;
+    const newNotification: Notification = { ...notification, id, createdAt: new Date() };
+    this.notifications.set(id, newNotification);
+    return newNotification;
+  }
+  
+  async getNotificationsByUserId(userId: number): Promise<Notification[]> {
+    return Array.from(this.notifications.values())
+      .filter(notification => notification.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+  
+  async getUnreadNotificationsCount(userId: number): Promise<number> {
+    return Array.from(this.notifications.values())
+      .filter(notification => notification.userId === userId && !notification.read)
+      .length;
+  }
+  
+  async markNotificationAsRead(id: number): Promise<Notification> {
+    const notification = this.notifications.get(id);
+    if (!notification) {
+      throw new Error(`Notification with id ${id} not found`);
+    }
+    
+    const updatedNotification: Notification = { ...notification, read: true };
+    this.notifications.set(id, updatedNotification);
+    return updatedNotification;
+  }
+  
+  async markAllNotificationsAsRead(userId: number): Promise<void> {
+    const userNotifications = Array.from(this.notifications.values())
+      .filter(notification => notification.userId === userId);
+    
+    for (const notification of userNotifications) {
+      if (!notification.read) {
+        const updatedNotification: Notification = { ...notification, read: true };
+        this.notifications.set(notification.id, updatedNotification);
+      }
+    }
+  }
+  
+  async deleteNotification(id: number): Promise<void> {
+    if (!this.notifications.has(id)) {
+      throw new Error(`Notification with id ${id} not found`);
+    }
+    this.notifications.delete(id);
+  }
+  
+  // Property Alert operations
+  async createPropertyAlert(alert: InsertPropertyAlert): Promise<PropertyAlert> {
+    const id = this.alertId++;
+    const now = new Date();
+    const newAlert: PropertyAlert = { 
+      ...alert, 
+      id, 
+      createdAt: now,
+      updatedAt: now
+    };
+    this.propertyAlerts.set(id, newAlert);
+    return newAlert;
+  }
+  
+  async getPropertyAlertsByUserId(userId: number): Promise<PropertyAlert[]> {
+    return Array.from(this.propertyAlerts.values())
+      .filter(alert => alert.userId === userId)
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+  }
+  
+  async getPropertyAlertById(id: number): Promise<PropertyAlert | undefined> {
+    return this.propertyAlerts.get(id);
+  }
+  
+  async updatePropertyAlert(id: number, updates: Partial<PropertyAlert>): Promise<PropertyAlert> {
+    const alert = this.propertyAlerts.get(id);
+    if (!alert) {
+      throw new Error(`Property alert with id ${id} not found`);
+    }
+    
+    const updatedAlert: PropertyAlert = {
+      ...alert,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.propertyAlerts.set(id, updatedAlert);
+    return updatedAlert;
+  }
+  
+  async deletePropertyAlert(id: number): Promise<void> {
+    if (!this.propertyAlerts.has(id)) {
+      throw new Error(`Property alert with id ${id} not found`);
+    }
+    this.propertyAlerts.delete(id);
   }
   
   // Property operations
@@ -653,7 +771,98 @@ export class DatabaseStorage implements IStorage {
     const [plan] = await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.id, id));
     return plan;
   }
-
+  
+  // Notification operations
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db.insert(notifications).values(notification).returning();
+    return newNotification;
+  }
+  
+  async getNotificationsByUserId(userId: number): Promise<Notification[]> {
+    return await db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+  
+  async getUnreadNotificationsCount(userId: number): Promise<number> {
+    const result = await db.select({ count: count() })
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.read, false)));
+    return result[0].count;
+  }
+  
+  async markNotificationAsRead(id: number): Promise<Notification> {
+    const [updatedNotification] = await db.update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.id, id))
+      .returning();
+      
+    if (!updatedNotification) {
+      throw new Error(`Notification with id ${id} not found`);
+    }
+    
+    return updatedNotification;
+  }
+  
+  async markAllNotificationsAsRead(userId: number): Promise<void> {
+    await db.update(notifications)
+      .set({ read: true })
+      .where(and(eq(notifications.userId, userId), eq(notifications.read, false)));
+  }
+  
+  async deleteNotification(id: number): Promise<void> {
+    const result = await db.delete(notifications)
+      .where(eq(notifications.id, id))
+      .returning();
+      
+    if (result.length === 0) {
+      throw new Error(`Notification with id ${id} not found`);
+    }
+  }
+  
+  // Property Alert operations
+  async createPropertyAlert(alert: InsertPropertyAlert): Promise<PropertyAlert> {
+    const [newAlert] = await db.insert(propertyAlerts).values(alert).returning();
+    return newAlert;
+  }
+  
+  async getPropertyAlertsByUserId(userId: number): Promise<PropertyAlert[]> {
+    return await db.select().from(propertyAlerts)
+      .where(eq(propertyAlerts.userId, userId))
+      .orderBy(desc(propertyAlerts.updatedAt));
+  }
+  
+  async getPropertyAlertById(id: number): Promise<PropertyAlert | undefined> {
+    const [alert] = await db.select().from(propertyAlerts).where(eq(propertyAlerts.id, id));
+    return alert;
+  }
+  
+  async updatePropertyAlert(id: number, updates: Partial<PropertyAlert>): Promise<PropertyAlert> {
+    const [updatedAlert] = await db.update(propertyAlerts)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(propertyAlerts.id, id))
+      .returning();
+      
+    if (!updatedAlert) {
+      throw new Error(`Property alert with id ${id} not found`);
+    }
+    
+    return updatedAlert;
+  }
+  
+  async deletePropertyAlert(id: number): Promise<void> {
+    const result = await db.delete(propertyAlerts)
+      .where(eq(propertyAlerts.id, id))
+      .returning();
+      
+    if (result.length === 0) {
+      throw new Error(`Property alert with id ${id} not found`);
+    }
+  }
+  
   // Property operations
   async createProperty(property: Omit<PropertyData, 'id' | 'createdAt' | 'updatedAt'>): Promise<PropertyData> {
     const [newProperty] = await db.insert(properties).values({

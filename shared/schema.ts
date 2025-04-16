@@ -245,3 +245,98 @@ export const financingSchema = z.object({
   closingCosts: z.number().min(0),
   monthlyPayment: z.number().positive("Monthly payment must be positive"),
 });
+
+// Notifications and alerts tables
+
+// Property Alerts table
+export const propertyAlerts = pgTable("property_alerts", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // price_drop, cap_rate_increase, cash_flow_threshold, market_conditions, roi_target
+  propertyId: integer("property_id").references(() => properties.id),
+  zipCode: text("zip_code"),
+  city: text("city"),
+  state: text("state"),
+  threshold: numeric("threshold", { precision: 10, scale: 2 }).notNull(),
+  percentageChange: real("percentage_change"),
+  isActive: boolean("is_active").default(true).notNull(),
+  notificationMethod: text("notification_method").notNull().default('email'), // email, sms, both
+  frequency: text("frequency").notNull().default('immediate'), // immediate, daily, weekly
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const propertyAlertsRelations = relations(propertyAlerts, ({ one }) => ({
+  user: one(users, {
+    fields: [propertyAlerts.userId],
+    references: [users.id],
+  }),
+  property: one(properties, {
+    fields: [propertyAlerts.propertyId],
+    references: [properties.id],
+  }),
+}));
+
+export const insertPropertyAlertSchema = createInsertSchema(propertyAlerts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertPropertyAlert = z.infer<typeof insertPropertyAlertSchema>;
+export type PropertyAlert = typeof propertyAlerts.$inferSelect;
+
+// Notifications table
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  type: text("type").notNull(), // price_drop, cap_rate_increase, cash_flow_threshold, market_conditions, roi_target, system
+  read: boolean("read").default(false).notNull(),
+  alertId: integer("alert_id").references(() => propertyAlerts.id, { onDelete: "set null" }),
+  propertyId: integer("property_id").references(() => properties.id, { onDelete: "set null" }),
+  actionUrl: text("action_url"),
+  actionText: text("action_text"),
+  metadata: json("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+  alert: one(propertyAlerts, {
+    fields: [notifications.alertId],
+    references: [propertyAlerts.id],
+  }),
+  property: one(properties, {
+    fields: [notifications.propertyId],
+    references: [properties.id],
+  }),
+}));
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;
+
+// Zod validation schemas for alerts and notifications
+export const propertyAlertSchema = z.object({
+  name: z.string().min(2, "Alert name must be at least 2 characters"),
+  type: z.enum(["price_drop", "cap_rate_increase", "cash_flow_threshold", "market_conditions", "roi_target"]),
+  propertyId: z.number().optional(),
+  zipCode: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  threshold: z.number().min(0),
+  percentageChange: z.number().min(0).max(100).optional(),
+  isActive: z.boolean().default(true),
+  notificationMethod: z.enum(["email", "sms", "both"]),
+  frequency: z.enum(["immediate", "daily", "weekly"]),
+});
