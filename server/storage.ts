@@ -104,6 +104,8 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserSubscription(userId: number, subscription: UserSubscriptionUpdate): Promise<User>;
+  updateVerificationCode(userId: number, code: string, expiry: Date): Promise<User>;
+  updateUserVerification(userId: number, isVerified: boolean): Promise<User>;
   
   // Subscription operations
   getSubscriptionPlans(): Promise<SubscriptionPlanData[]>;
@@ -213,7 +215,10 @@ export class MemStorage implements IStorage {
       subscriptionEndDate: null,
       billingCycle: 'monthly',
       stripeCustomerId: null,
-      stripeSubscriptionId: null
+      stripeSubscriptionId: null,
+      isVerified: false,
+      verificationCode: null,
+      verificationCodeExpiry: null
     };
     this.users.set(id, user);
     return user;
@@ -234,6 +239,37 @@ export class MemStorage implements IStorage {
       billingCycle: subscription.billingCycle,
       stripeCustomerId: subscription.stripeCustomerId || null,
       stripeSubscriptionId: subscription.stripeSubscriptionId || null
+    };
+    
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+  
+  async updateVerificationCode(userId: number, code: string, expiry: Date): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) {
+      throw new Error(`User with id ${userId} not found`);
+    }
+    
+    const updatedUser: User = {
+      ...user,
+      verificationCode: code,
+      verificationCodeExpiry: expiry
+    };
+    
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+  
+  async updateUserVerification(userId: number, isVerified: boolean): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) {
+      throw new Error(`User with id ${userId} not found`);
+    }
+    
+    const updatedUser: User = {
+      ...user,
+      isVerified
     };
     
     this.users.set(userId, updatedUser);
@@ -566,6 +602,37 @@ export class DatabaseStorage implements IStorage {
         billingCycle: subscription.billingCycle,
         stripeCustomerId: subscription.stripeCustomerId,
         stripeSubscriptionId: subscription.stripeSubscriptionId
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    if (!updatedUser) {
+      throw new Error(`User with id ${userId} not found`);
+    }
+    
+    return updatedUser;
+  }
+  
+  async updateVerificationCode(userId: number, code: string, expiry: Date): Promise<User> {
+    const [updatedUser] = await db.update(users)
+      .set({
+        verificationCode: code,
+        verificationCodeExpiry: expiry
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    if (!updatedUser) {
+      throw new Error(`User with id ${userId} not found`);
+    }
+    
+    return updatedUser;
+  }
+  
+  async updateUserVerification(userId: number, isVerified: boolean): Promise<User> {
+    const [updatedUser] = await db.update(users)
+      .set({
+        isVerified
       })
       .where(eq(users.id, userId))
       .returning();

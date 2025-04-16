@@ -26,6 +26,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     next();
   };
+  
+  // Phone Verification Endpoints
+  app.post("/api/verify-phone", requireAuth, async (req, res) => {
+    try {
+      const { verificationCode } = req.body;
+      
+      if (!verificationCode) {
+        return res.status(400).json({ message: "Verification code is required" });
+      }
+      
+      const user = req.user;
+      if (!user) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+      
+      // Check if user has a phone number
+      if (!user.phoneNumber) {
+        return res.status(400).json({ message: "No phone number associated with account" });
+      }
+      
+      // Check verification code (stored in database)
+      if (user.verificationCode !== verificationCode) {
+        return res.status(400).json({ message: "Invalid verification code" });
+      }
+      
+      // Check if code is expired (assume 30 minutes expiry)
+      const now = new Date();
+      if (user.verificationCodeExpiry) {
+        const codeExpiry = new Date(user.verificationCodeExpiry);
+        
+        if (now > codeExpiry) {
+          return res.status(400).json({ message: "Verification code has expired" });
+        }
+      } else {
+        return res.status(400).json({ message: "Verification code has expired or is invalid" });
+      }
+      
+      // Update user as verified
+      const updatedUser = await storage.updateUserVerification(user.id, true);
+      
+      // Update session
+      req.login(updatedUser, (err: any) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to update session" });
+        }
+        return res.json({ 
+          success: true, 
+          message: "Phone verification successful" 
+        });
+      });
+      
+    } catch (error) {
+      console.error("Verification error:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Verification failed" 
+      });
+    }
+  });
+  
+  app.post("/api/resend-verification", requireAuth, async (req, res) => {
+    try {
+      const user = req.user;
+      if (!user) {
+        return res.status(401).json({ message: "User not authenticated" });
+      }
+      
+      // Generate new verification code
+      const newCode = generateVerificationCode();
+      
+      // Set expiry time (30 minutes from now)
+      const expiryTime = new Date();
+      expiryTime.setMinutes(expiryTime.getMinutes() + 30);
+      
+      // Update user with new code
+      const updatedUser = await storage.updateVerificationCode(user.id, newCode, expiryTime);
+      
+      // Send email with new code
+      const emailSent = await sendVerificationEmail(user.email, newCode);
+      
+      if (!emailSent) {
+        return res.status(500).json({ message: "Failed to send verification email" });
+      }
+      
+      // Update session
+      req.login(updatedUser, (err: any) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to update session" });
+        }
+        return res.json({ 
+          success: true, 
+          message: "Verification code sent successfully" 
+        });
+      });
+      
+    } catch (error) {
+      console.error("Resend verification error:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to resend verification code" 
+      });
+    }
+  });
 
   // Properties API
   app.get("/api/properties", requireAuth, async (req, res) => {
