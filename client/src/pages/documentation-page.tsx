@@ -1,23 +1,25 @@
 import React from 'react';
-import { Layout } from '@/components/layout';
 import { PageHeader } from '@/components/ui/page-header';
-import { useAuth } from '@/hooks/use-auth';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PublicHeader } from '@/components/ui/public-header';
+import { PublicFooter } from '@/components/ui/public-footer';
 
 export default function DocumentationPage() {
-  const { user } = useAuth();
 
   return (
-    <Layout>
-      <PageHeader
-        title="REIAnalysis Documentation"
-        description="Everything you need to know about using our platform"
-        showBackButton={true}
-      />
-
-      <div className="container mx-auto px-4 py-6">
+    <div className="min-h-screen bg-background flex flex-col">
+      <PublicHeader />
+      <main className="flex-grow py-8">
+        <div className="container mx-auto px-4">
+          <PageHeader
+            title="REIAnalysis Documentation"
+            description="Everything you need to know about using our platform"
+            showBackButton={true}
+          />
+          
+          <div className="mt-6">
         <Tabs defaultValue="overview" className="w-full">
           <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -506,7 +508,10 @@ export default function DocumentationPage() {
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
-    </Layout>
+          </div>
+        </div>
+      </main>
+      <PublicFooter />
+    </div>
   );
 }
