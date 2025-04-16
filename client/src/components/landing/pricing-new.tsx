@@ -65,7 +65,18 @@ export function PricingNew() {
   const { toast } = useToast();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-  const { user } = useAuth();
+  
+  // Use optional chaining with the auth hook to make it work even if AuthProvider isn't available
+  const auth = (() => {
+    try {
+      return useAuth();
+    } catch (error) {
+      // Return a default object if AuthProvider is not available
+      return { user: null };
+    }
+  })();
+  
+  const { user } = auth;
   const [, setLocation] = useLocation();
   
   // Calculate annual price with 20% discount
@@ -175,34 +186,52 @@ export function PricingNew() {
           </div>
         </div>
         
-        {/* Billing toggle */}
-        <div className="flex justify-center mb-12">
-          <div className="bg-white p-1 rounded-full border border-gray-200 inline-flex">
-            <button
-              onClick={() => setBillingCycle('monthly')}
-              className={`py-2 px-6 rounded-full text-sm font-medium transition-colors ${
-                billingCycle === 'monthly' 
-                  ? 'bg-primary text-white shadow-sm' 
-                  : 'text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBillingCycle('annual')}
-              className={`py-2 px-6 rounded-full text-sm font-medium transition-colors ${
-                billingCycle === 'annual' 
-                  ? 'bg-primary text-white shadow-sm' 
-                  : 'text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              Annual
-            </button>
+        {/* Billing cycle toggle with savings highlight */}
+        <div className="flex flex-col items-center mb-12">
+          <div className="mb-3 text-center">
+            <p className="text-base text-gray-600 mb-2">Choose your billing cycle:</p>
+            <div className="inline-flex items-center">
+              <span className="text-sm font-medium mr-3">Pay Monthly</span>
+              <div className="bg-white p-1 rounded-full border border-gray-200 inline-flex shadow-sm">
+                <button
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`py-2 px-6 rounded-full text-sm font-medium transition-colors ${
+                    billingCycle === 'monthly' 
+                      ? 'bg-primary text-white shadow-sm' 
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  onClick={() => setBillingCycle('annual')}
+                  className={`py-2 px-6 rounded-full text-sm font-medium transition-colors ${
+                    billingCycle === 'annual' 
+                      ? 'bg-primary text-white shadow-sm' 
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  Annual
+                </button>
+              </div>
+              <span className="text-sm font-medium ml-3">Pay Yearly</span>
+            </div>
           </div>
-          {billingCycle === 'annual' && (
-            <Badge variant="outline" className="ml-2 bg-green-50 text-green-700 border-green-200">
-              Save 20%
-            </Badge>
+          
+          {billingCycle === 'annual' ? (
+            <div className="bg-green-50 text-green-700 border border-green-200 rounded-lg px-4 py-2 flex items-center shadow-sm">
+              <svg className="h-5 w-5 mr-2 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              <span className="font-medium">Save 20% with annual billing</span>
+            </div>
+          ) : (
+            <div className="bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-4 py-2 flex items-center shadow-sm opacity-80 hover:opacity-100 transition-opacity cursor-pointer" onClick={() => setBillingCycle('annual')}>
+              <svg className="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span className="font-medium">Switch to annual billing and save 20%</span>
+            </div>
           )}
         </div>
 
@@ -234,8 +263,14 @@ export function PricingNew() {
                   </span>
                 </div>
                 {billingCycle === 'annual' && plan.price !== '0' && (
-                  <div className="mt-1">
+                  <div className="mt-1 flex items-center">
                     <span className="text-sm text-green-600 font-medium">Save ${(parseInt(plan.price) * 12 * 0.2).toFixed(0)} per year</span>
+                    <div className="ml-2 bg-green-100 text-green-700 text-xs px-1.5 py-0.5 rounded">20% off</div>
+                  </div>
+                )}
+                {billingCycle === 'monthly' && plan.price !== '0' && (
+                  <div className="mt-1 text-sm text-gray-500">
+                    <span>Annual billing available</span>
                   </div>
                 )}
                 <p className="mt-2 text-gray-600">{plan.description}</p>

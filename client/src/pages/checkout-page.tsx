@@ -218,6 +218,14 @@ export default function CheckoutPage({ planId = '1', billingCycle = 'monthly' }:
             <p className="text-xl font-semibold">
               ${planDetails.price.toFixed(2)} {billingCycle === 'annual' ? '/year' : '/month'}
             </p>
+            {billingCycle === 'annual' && planDetails.price > 0 && (
+              <div className="mt-1 flex items-center justify-end">
+                <span className="text-sm text-green-600 font-medium">20% savings applied</span>
+                <div className="ml-2 bg-green-100 text-green-700 text-xs px-1.5 py-0.5 rounded">
+                  Save ${(planDetails.price * 0.2).toFixed(2)}
+                </div>
+              </div>
+            )}
           </div>
         </CardFooter>
       </Card>
