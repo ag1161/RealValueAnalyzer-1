@@ -504,6 +504,92 @@ export default function DocumentationPage() {
                       </table>
                     </div>
                     <p className="text-sm text-gray-600 mt-2">*One-time purchase</p>
+
+                    <h2 className="text-2xl font-bold text-primary mt-12 mb-4">Our Competitive Advantage</h2>
+                    <p className="text-gray-700 mb-6">
+                      What sets REIAnalysis apart from competitors is our commitment to leveraging cutting-edge technology
+                      and providing superior user experience tailored to real estate investors' needs.
+                    </p>
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="border rounded-lg p-5 bg-white shadow-sm">
+                        <h3 className="text-xl font-bold text-primary mb-3">AI-Driven Insights</h3>
+                        <p className="text-gray-700 mb-3">
+                          While competitors offer basic calculations, REIAnalysis delivers advanced predictive analytics for property values, 
+                          rental income, and market trends using AI that analyzes historical data and real-time conditions.
+                        </p>
+                        <ul className="list-disc pl-5 space-y-1 text-gray-700">
+                          <li>Automated deal sourcing for undervalued properties</li>
+                          <li>Natural language processing for plain-language property queries</li>
+                          <li>Social media sentiment analysis to identify emerging trends</li>
+                        </ul>
+                      </div>
+
+                      <div className="border rounded-lg p-5 bg-white shadow-sm">
+                        <h3 className="text-xl font-bold text-primary mb-3">Proactive Notifications</h3>
+                        <p className="text-gray-700 mb-3">
+                          Unlike RealData and PropAnalyzer, REIAnalysis offers customizable real-time alerts for market shifts and investment opportunities, 
+                          enabling investors to act quickly in fast-moving markets.
+                        </p>
+                        <ul className="list-disc pl-5 space-y-1 text-gray-700">
+                          <li>Price drop alerts for target properties</li>
+                          <li>Notifications when properties meet your investment criteria</li>
+                          <li>Market condition alerts based on your portfolio</li>
+                        </ul>
+                      </div>
+
+                      <div className="border rounded-lg p-5 bg-white shadow-sm">
+                        <h3 className="text-xl font-bold text-primary mb-3">Real-Time Dashboard</h3>
+                        <p className="text-gray-700 mb-3">
+                          Our comprehensive dashboard provides real-time updates on portfolio performance, market trends, 
+                          and investment opportunities all in one place.
+                        </p>
+                        <ul className="list-disc pl-5 space-y-1 text-gray-700">
+                          <li>Visual heat maps for market hot spots</li>
+                          <li>Centralized KPI tracking (cash flow, ROI, cap rate, DSCR)</li>
+                          <li>Portfolio-wide performance metrics</li>
+                        </ul>
+                      </div>
+
+                      <div className="border rounded-lg p-5 bg-white shadow-sm">
+                        <h3 className="text-xl font-bold text-primary mb-3">Education & Community</h3>
+                        <p className="text-gray-700 mb-3">
+                          REIAnalysis goes beyond just analysis by supporting users' learning and networking needs with 
+                          educational resources and community features.
+                        </p>
+                        <ul className="list-disc pl-5 space-y-1 text-gray-700">
+                          <li>Tutorials and webinars on investment strategies</li>
+                          <li>Knowledge base with regularly updated articles</li>
+                          <li>Investor forum for strategy discussions and networking</li>
+                        </ul>
+                      </div>
+
+                      <div className="border rounded-lg p-5 bg-white shadow-sm">
+                        <h3 className="text-xl font-bold text-primary mb-3">Exclusive Data Partnerships</h3>
+                        <p className="text-gray-700 mb-3">
+                          Access to unique or proprietary data through partnerships with leading real estate data providers
+                          gives our users insights not available on competing platforms.
+                        </p>
+                        <ul className="list-disc pl-5 space-y-1 text-gray-700">
+                          <li>Detailed property listings and sales data</li>
+                          <li>Localized market trend forecasts</li>
+                          <li>Demographic and neighborhood analyses</li>
+                        </ul>
+                      </div>
+
+                      <div className="border rounded-lg p-5 bg-white shadow-sm">
+                        <h3 className="text-xl font-bold text-primary mb-3">Seamless Integration</h3>
+                        <p className="text-gray-700 mb-3">
+                          REIAnalysis integrates with popular CRMs, accounting software, and property management platforms
+                          to streamline workflows for investors.
+                        </p>
+                        <ul className="list-disc pl-5 space-y-1 text-gray-700">
+                          <li>CRM integration for lead management</li>
+                          <li>Accounting software integration for financial tracking</li>
+                          <li>Property management platform integration for expense tracking</li>
+                        </ul>
+                      </div>
+                    </div>
               </CardContent>
             </Card>
           </TabsContent>
