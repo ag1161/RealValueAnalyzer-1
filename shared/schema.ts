@@ -10,6 +10,14 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // Subscription fields
+  subscriptionPlan: text("subscription_plan").default('free'),
+  subscriptionStatus: text("subscription_status").default('active'),
+  subscriptionStartDate: timestamp("subscription_start_date"),
+  subscriptionEndDate: timestamp("subscription_end_date"),
+  billingCycle: text("billing_cycle").default('monthly'),
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -192,6 +200,27 @@ export const otherIncomeSchema = z.object({
   monthlyAmount: z.number().positive("Monthly amount must be positive"),
   notes: z.string().optional(),
 });
+
+// Subscription plans table
+export const subscriptionPlans = pgTable("subscription_plans", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  monthlyPrice: numeric("monthly_price", { precision: 10, scale: 2 }).notNull(),
+  annualPrice: numeric("annual_price", { precision: 10, scale: 2 }).notNull(),
+  features: text("features").array().notNull(),
+  propertyLimit: integer("property_limit").notNull(),
+  stripePriceId: text("stripe_price_id"),
+  stripeAnnualPriceId: text("stripe_annual_price_id"),
+  isActive: boolean("is_active").default(true),
+});
+
+export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).omit({
+  id: true,
+});
+
+export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 
 export const expenseSchema = z.object({
   category: z.string().min(1, "Category is required"),
