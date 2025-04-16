@@ -25,11 +25,18 @@ export function PublicFooter() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-16">
           <div>
-            <Link href="/">
+            <a 
+              href="#" 
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-block"
+            >
               <div className="text-xl font-bold font-poppins cursor-pointer">
                 REI<span className="text-teal-500">Analysis</span>
               </div>
-            </Link>
+            </a>
             <p className="mt-4 text-gray-400 text-sm">
               Empowering real estate investors with professional analysis tools to make data-driven investment decisions.
             </p>

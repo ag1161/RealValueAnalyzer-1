@@ -28,9 +28,16 @@ export function PublicHeader() {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="text-primary font-poppins font-bold text-xl cursor-pointer">
+              <a 
+                href="#" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="text-primary font-poppins font-bold text-xl cursor-pointer"
+              >
                 REI<span className="text-teal-500">Analysis</span>
-              </Link>
+              </a>
             </div>
             <div className="hidden sm:ml-8 sm:flex sm:space-x-8">
               <Link href="/" className="text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 border-primary text-sm font-medium transition-colors">
