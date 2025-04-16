@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
 import { z } from "zod";
-import { propertySchema, unitTypeSchema, otherIncomeSchema, expenseSchema, financingSchema } from "@shared/schema";
+import { propertySchema, unitTypeSchema, otherIncomeSchema, expenseSchema, financingSchema, propertyAlertSchema } from "@shared/schema";
 import Stripe from "stripe";
 import { generateVerificationCode, sendVerificationEmail } from "./email";
 import { realEstateApi } from "./realEstateApi";
@@ -915,6 +915,160 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error fetching comparable properties:", error);
       res.status(500).json({ 
         message: error instanceof Error ? error.message : "Failed to fetch comparable properties" 
+      });
+    }
+  });
+
+  // Notification System API
+  
+  // Property Alert Routes
+  app.get("/api/property-alerts", requireAuth, async (req, res) => {
+    try {
+      const alerts = await storage.getPropertyAlertsByUserId(req.user!.id);
+      res.json(alerts);
+    } catch (error) {
+      console.error("Error fetching property alerts:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch property alerts" 
+      });
+    }
+  });
+
+  app.get("/api/property-alerts/:id", requireAuth, async (req, res) => {
+    try {
+      const alertId = parseInt(req.params.id);
+      const alert = await storage.getPropertyAlertById(alertId);
+      
+      if (!alert || alert.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Property alert not found" });
+      }
+      
+      res.json(alert);
+    } catch (error) {
+      console.error("Error fetching property alert:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch property alert" 
+      });
+    }
+  });
+
+  app.post("/api/property-alerts", requireAuth, async (req, res) => {
+    try {
+      const validatedData = propertyAlertSchema.parse(req.body);
+      
+      const alert = await storage.createPropertyAlert({
+        ...validatedData,
+        userId: req.user!.id,
+      });
+      
+      res.status(201).json(alert);
+    } catch (error) {
+      console.error("Error creating property alert:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Failed to create property alert" 
+      });
+    }
+  });
+
+  app.put("/api/property-alerts/:id", requireAuth, async (req, res) => {
+    try {
+      const alertId = parseInt(req.params.id);
+      const alert = await storage.getPropertyAlertById(alertId);
+      
+      if (!alert || alert.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Property alert not found" });
+      }
+      
+      const validatedData = propertyAlertSchema.parse(req.body);
+      
+      const updatedAlert = await storage.updatePropertyAlert(alertId, validatedData);
+      res.json(updatedAlert);
+    } catch (error) {
+      console.error("Error updating property alert:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Failed to update property alert" 
+      });
+    }
+  });
+
+  app.delete("/api/property-alerts/:id", requireAuth, async (req, res) => {
+    try {
+      const alertId = parseInt(req.params.id);
+      const alert = await storage.getPropertyAlertById(alertId);
+      
+      if (!alert || alert.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Property alert not found" });
+      }
+      
+      await storage.deletePropertyAlert(alertId);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting property alert:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to delete property alert" 
+      });
+    }
+  });
+
+  // Notification Routes
+  app.get("/api/notifications", requireAuth, async (req, res) => {
+    try {
+      const notifications = await storage.getNotificationsByUserId(req.user!.id);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch notifications" 
+      });
+    }
+  });
+
+  app.get("/api/notifications/unread-count", requireAuth, async (req, res) => {
+    try {
+      const count = await storage.getUnreadNotificationsCount(req.user!.id);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching unread notification count:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch unread notification count" 
+      });
+    }
+  });
+
+  app.post("/api/notifications/:id/mark-read", requireAuth, async (req, res) => {
+    try {
+      const notificationId = parseInt(req.params.id);
+      const notification = await storage.markNotificationAsRead(notificationId);
+      res.json(notification);
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to mark notification as read" 
+      });
+    }
+  });
+
+  app.post("/api/notifications/mark-all-read", requireAuth, async (req, res) => {
+    try {
+      await storage.markAllNotificationsAsRead(req.user!.id);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to mark all notifications as read" 
+      });
+    }
+  });
+
+  app.delete("/api/notifications/:id", requireAuth, async (req, res) => {
+    try {
+      const notificationId = parseInt(req.params.id);
+      await storage.deleteNotification(notificationId);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to delete notification" 
       });
     }
   });
