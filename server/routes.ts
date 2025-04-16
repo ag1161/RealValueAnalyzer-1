@@ -6,6 +6,7 @@ import { z } from "zod";
 import { propertySchema, unitTypeSchema, otherIncomeSchema, expenseSchema, financingSchema } from "@shared/schema";
 import Stripe from "stripe";
 import { generateVerificationCode, sendVerificationEmail } from "./email";
+import { realEstateApi } from "./realEstateApi";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   console.warn('Missing required Stripe secret: STRIPE_SECRET_KEY');
