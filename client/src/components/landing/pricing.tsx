@@ -1,130 +1,144 @@
 import { Link } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckIcon, XIcon } from "lucide-react";
+import { Check, X } from "lucide-react";
 
-const pricingPlans = [
+const plans = [
   {
-    title: "Basic",
-    price: "Free",
-    period: "",
-    description: "Perfect for beginning investors",
+    name: "Free",
+    price: "0",
+    description: "Basic tools for single property analysis",
     features: [
-      { name: "Basic NOI calculator", included: true },
-      { name: "1 property analysis", included: true },
-      { name: "Standard reporting", included: true },
-      { name: "Advanced financial projections", included: false },
-      { name: "Portfolio tracking", included: false },
+      { name: "Up to 3 property analyses", included: true },
+      { name: "Basic NOI calculation", included: true },
+      { name: "Simple PDF reports", included: true },
+      { name: "Standard customer support", included: true },
+      { name: "Portfolio management", included: false },
+      { name: "Advanced financial metrics", included: false },
+      { name: "Custom branding on reports", included: false },
+      { name: "Team collaboration", included: false },
     ],
-    cta: "Try Free",
-    ctaLink: "/auth",
-    popular: false
+    cta: "Sign Up Free",
+    popular: false,
   },
   {
-    title: "Pro",
-    price: "$39",
-    period: "/mo",
-    description: "For serious real estate investors",
+    name: "Pro",
+    price: "29",
+    description: "Advanced tools for serious investors",
     features: [
-      { name: "Advanced NOI calculator", included: true },
-      { name: "Up to 25 property analyses", included: true },
-      { name: "Professional PDF reports", included: true },
-      { name: "Advanced financial projections", included: true },
-      { name: "Portfolio tracking", included: true },
-    ],
-    cta: "Start 14-Day Trial",
-    ctaLink: "/auth",
-    popular: true
-  },
-  {
-    title: "Enterprise",
-    price: "$99",
-    period: "/mo",
-    description: "For professional firms & teams",
-    features: [
-      { name: "Everything in Pro, plus:", included: true },
       { name: "Unlimited property analyses", included: true },
-      { name: "Team collaboration tools", included: true },
-      { name: "White-labeled reports", included: true },
-      { name: "Priority support", included: true },
+      { name: "Advanced NOI calculation", included: true },
+      { name: "Comprehensive PDF reports", included: true },
+      { name: "Priority customer support", included: true },
+      { name: "Portfolio management", included: true },
+      { name: "Advanced financial metrics", included: true },
+      { name: "Custom branding on reports", included: false },
+      { name: "Team collaboration", included: false },
+    ],
+    cta: "Get Started",
+    popular: true,
+  },
+  {
+    name: "Enterprise",
+    price: "99",
+    description: "Complete solution for teams and companies",
+    features: [
+      { name: "Unlimited property analyses", included: true },
+      { name: "Advanced NOI calculation", included: true },
+      { name: "White-label PDF reports", included: true },
+      { name: "24/7 dedicated support", included: true },
+      { name: "Portfolio management", included: true },
+      { name: "Advanced financial metrics", included: true },
+      { name: "Custom branding on reports", included: true },
+      { name: "Team collaboration", included: true },
     ],
     cta: "Contact Sales",
-    ctaLink: "/auth",
-    popular: false
-  }
+    popular: false,
+  },
 ];
 
 export function Pricing() {
   return (
-    <div id="pricing" className="py-16 bg-background">
+    <section id="pricing" className="py-24 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold font-poppins text-darkText sm:text-4xl">
+          <h2 className="text-3xl font-bold font-poppins text-gray-900 sm:text-4xl">
             Simple, Transparent Pricing
           </h2>
           <p className="mt-4 text-xl text-gray-600 max-w-3xl mx-auto">
-            Choose the plan that works best for your investment needs.
+            Choose the right plan for your investment strategy. No hidden fees or long-term contracts.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          {pricingPlans.map((plan, index) => (
-            <Card 
-              key={index} 
-              className={`border ${plan.popular ? 'border-2 border-blue-600 relative' : 'border-gray-200'}`}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {plans.map((plan) => (
+            <div 
+              key={plan.name}
+              className={`bg-white rounded-xl overflow-hidden border transition-shadow hover:shadow-lg ${
+                plan.popular ? 'relative shadow-md border-primary' : 'border-gray-200'
+              }`}
             >
               {plan.popular && (
-                <div className="absolute top-0 right-0 bg-blue-600 text-white px-4 py-1 text-xs font-medium rounded-bl-lg rounded-tr-lg">
-                  MOST POPULAR
+                <div className="absolute top-0 right-0">
+                  <div className="bg-primary text-white text-xs font-bold uppercase py-1 px-3 rounded-bl-lg">
+                    Most Popular
+                  </div>
                 </div>
               )}
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-medium text-darkText">{plan.title}</CardTitle>
-                <div className="flex items-end gap-1">
-                  <span className="text-4xl font-bold font-poppins text-darkText">{plan.price}</span>
-                  {plan.period && <span className="text-lg font-normal text-gray-500">{plan.period}</span>}
+              
+              <div className="p-8">
+                <h3 className="text-xl font-bold font-poppins text-gray-900">{plan.name}</h3>
+                <div className="mt-4 flex items-baseline">
+                  <span className="text-4xl font-bold font-poppins">${plan.price}</span>
+                  <span className="ml-1 text-xl text-gray-500">/month</span>
                 </div>
-                <CardDescription className="text-sm text-gray-500">
-                  {plan.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-4">
-                <ul className="space-y-3 mb-8">
-                  {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-center">
+                <p className="mt-2 text-gray-600">{plan.description}</p>
+
+                <Link href="/auth">
+                  <Button 
+                    className={`mt-6 w-full ${plan.popular ? 'bg-primary hover:bg-primary/90 text-white' : 'bg-white text-gray-900 hover:bg-gray-50 border border-gray-300'}`}
+                  >
+                    {plan.cta}
+                  </Button>
+                </Link>
+              </div>
+              
+              <div className="px-8 pb-8">
+                <h4 className="text-sm font-medium text-gray-900 mb-4">What's included:</h4>
+                <ul className="space-y-3">
+                  {plan.features.map((feature, index) => (
+                    <li key={index} className="flex items-start">
                       {feature.included ? (
-                        <CheckIcon className="h-5 w-5 text-teal-500 mr-2" />
+                        <Check className="h-5 w-5 text-green-500 flex-shrink-0 mr-3" />
                       ) : (
-                        <XIcon className="h-5 w-5 text-gray-400 mr-2" />
+                        <X className="h-5 w-5 text-gray-400 flex-shrink-0 mr-3" />
                       )}
-                      <span className={feature.included ? "text-gray-600" : "text-gray-400"}>
+                      <span className={`text-sm ${feature.included ? 'text-gray-700' : 'text-gray-500'}`}>
                         {feature.name}
                       </span>
                     </li>
                   ))}
                 </ul>
-              </CardContent>
-              <CardFooter>
-                <Link href={plan.ctaLink}>
-                  {plan.popular ? (
-                    <button className="w-full h-10 px-4 py-2 rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-colors">
-                      {plan.cta}
-                    </button>
-                  ) : plan.title === "Basic" ? (
-                    <button className="w-full h-10 px-4 py-2 rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap bg-gray-200 hover:bg-gray-300 text-gray-900 font-medium text-sm transition-colors">
-                      {plan.cta}
-                    </button>
-                  ) : (
-                    <button className="w-full h-10 px-4 py-2 rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap bg-white hover:bg-gray-50 text-blue-600 border border-blue-600 font-medium text-sm transition-colors">
-                      {plan.cta}
-                    </button>
-                  )}
-                </Link>
-              </CardFooter>
-            </Card>
+              </div>
+            </div>
           ))}
         </div>
+        
+        <div className="mt-16 text-center">
+          <div className="inline-flex items-center p-4 bg-white rounded-lg shadow-sm border border-gray-100">
+            <div className="flex-shrink-0 mr-4 bg-blue-50 h-12 w-12 rounded-full flex items-center justify-center">
+              <svg className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div className="text-left">
+              <h5 className="text-sm font-medium text-gray-900">Need a custom solution?</h5>
+              <p className="text-sm text-gray-600">
+                Contact our sales team at <a href="mailto:sales@reianalysis.com" className="text-primary font-medium">sales@reianalysis.com</a>
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
