@@ -11,6 +11,7 @@ import ReportsPage from "@/pages/reports-page-new";
 import PortfolioPage from "@/pages/portfolio-page-new";
 import PropertyDetailsPage from "@/pages/property-details-page";
 import SettingsPage from "@/pages/settings-page";
+import CheckoutPage from "@/pages/checkout-page";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -27,6 +28,12 @@ function Router() {
       <Route path="/portfolio" component={PortfolioPage} />
       <Route path="/property/:id" component={PropertyDetailsPage} />
       <Route path="/settings" component={SettingsPage} />
+      <Route path="/checkout/:planId?/:billingCycle?">
+        {(params: any) => <CheckoutPage 
+          planId={params.params?.planId} 
+          billingCycle={params.params?.billingCycle} 
+        />}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

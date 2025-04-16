@@ -480,6 +480,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Error fetching subscription plans" });
     }
   });
+  
+  // Get a specific subscription plan by ID
+  app.get("/api/subscription-plans/:id", async (req, res) => {
+    try {
+      const plan = await storage.getSubscriptionPlanById(parseInt(req.params.id));
+      if (!plan) {
+        return res.status(404).json({ message: "Subscription plan not found" });
+      }
+      res.json(plan);
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching subscription plan" });
+    }
+  });
 
   // User Subscription API
   app.get("/api/user/subscription", requireAuth, async (req, res) => {

@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Check, X, Briefcase, CheckCircle, Star, BuildingIcon, Users, Crown, Clock, FileCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
 // Pricing plan data with feature icons
 const plans = [
@@ -63,6 +65,8 @@ export function PricingNew() {
   const { toast } = useToast();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
   
   // Calculate annual price with 20% discount
   const getPrice = (basePrice: string, cycle: 'monthly' | 'annual') => {
@@ -71,6 +75,16 @@ export function PricingNew() {
       return (price * 12 * 0.8).toFixed(0); // 20% discount
     }
     return basePrice;
+  };
+  
+  // Helper to get plan ID from name
+  const getPlanId = (planName: string): string => {
+    switch (planName.toLowerCase()) {
+      case 'free': return '1';
+      case 'pro': return '2';
+      case 'enterprise': return '3';
+      default: return '1';
+    }
   };
   
   // Handle user validation for subscription (for any plan including free)
@@ -94,27 +108,53 @@ export function PricingNew() {
     
     button.appendChild(circle);
     
-    // Customize message based on plan type
-    const toastTitle = planName === "Free" 
-      ? "Registration Required" 
-      : "Sign Up Required";
+    // Choose the correct action based on user authentication status and plan type
+    if (user) {
+      // User is logged in - direct to checkout for paid plans
+      if (planName.toLowerCase() !== 'free') {
+        // For paid plans, redirect to checkout
+        const planId = getPlanId(planName);
+        setTimeout(() => {
+          circle.remove();
+          setLocation(`/checkout/${planId}/${billingCycle}`);
+        }, 600);
+      } else {
+        // For free plan, update subscription directly
+        toast({
+          title: "Free Plan Activated",
+          description: "You've successfully subscribed to the Free plan.",
+          variant: "default",
+        });
+        
+        setTimeout(() => {
+          circle.remove();
+          setLocation('/dashboard');
+        }, 600);
+      }
+    } else {
+      // User is not logged in - redirect to auth page
+      // Customize message based on plan type
+      const toastTitle = planName === "Free" 
+        ? "Registration Required" 
+        : "Sign Up Required";
+        
+      const toastMessage = planName === "Free"
+        ? "Please create an account to get started with the Free plan. All plans require registration."
+        : `Please create an account or log in to subscribe to the ${planName} plan.`;
       
-    const toastMessage = planName === "Free"
-      ? "Please create an account to get started with the Free plan. All plans require registration."
-      : `Please create an account or log in to subscribe to the ${planName} plan.`;
-    
-    // Show signup required toast
-    toast({
-      title: toastTitle,
-      description: toastMessage,
-      variant: "default",
-    });
-    
-    // Remove the ripple and redirect to auth
-    setTimeout(() => {
-      circle.remove();
-      window.location.href = `/auth?plan=${planName}&cycle=${billingCycle}`;
-    }, 1000);
+      // Show signup required toast
+      toast({
+        title: toastTitle,
+        description: toastMessage,
+        variant: "default",
+      });
+      
+      // Remove the ripple and redirect to auth
+      setTimeout(() => {
+        circle.remove();
+        setLocation(`/auth?plan=${planName}&cycle=${billingCycle}`);
+      }, 600);
+    }
   };
   
   return (
