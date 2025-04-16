@@ -19,11 +19,18 @@ import { ProtectedRoute } from "./lib/protected-route";
 function Router() {
   return (
     <Switch>
+      {/* Public routes */}
       <Route path="/" component={HomePage} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/test-auth" component={TestAuth} />
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/verify" component={VerificationPage} />
+      <Route path="/checkout/:planId?/:billingCycle?">
+        {(params: any) => <CheckoutPage 
+          planId={params.params?.planId} 
+          billingCycle={params.params?.billingCycle} 
+        />}
+      </Route>
       
       {/* Protected routes - require authentication and verification */}
       <ProtectedRoute path="/dashboard" component={DashboardPage} requireVerification={true} />
@@ -34,12 +41,7 @@ function Router() {
       <ProtectedRoute path="/market-data" component={MarketDataPage} requireVerification={true} />
       <ProtectedRoute path="/settings" component={SettingsPage} requireVerification={true} />
       
-      <Route path="/checkout/:planId?/:billingCycle?">
-        {(params: any) => <CheckoutPage 
-          planId={params.params?.planId} 
-          billingCycle={params.params?.billingCycle} 
-        />}
-      </Route>
+      {/* 404 catch-all route */}
       <Route component={NotFound} />
     </Switch>
   );
