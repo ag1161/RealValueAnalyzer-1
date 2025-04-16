@@ -190,14 +190,7 @@ export function Pricing() {
                   {selectedPlan === plan.name ? `Continue with ${plan.name}` : plan.cta}
                 </Button>
                 
-                <style jsx>{`
-                  @keyframes ripple {
-                    to {
-                      opacity: 0;
-                      transform: translate(-50%, -50%) scale(3);
-                    }
-                  }
-                `}</style>
+                {/* Keyframes should be in global css */}
               </div>
               
               <div className="px-8 pb-8">

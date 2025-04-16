@@ -23,6 +23,14 @@
   border: 0;
 }
 
+/* Animation for pricing button ripple effect */
+@keyframes ripple {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3);
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
