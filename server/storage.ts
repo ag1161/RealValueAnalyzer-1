@@ -1,14 +1,16 @@
 import { users, properties, unitTypes, otherIncomes, expenses, financing, subscriptionPlans,
+  notifications, propertyAlerts,
   type User, type InsertUser, type Property, type InsertProperty, 
   type UnitType, type InsertUnitType, type OtherIncome, type InsertOtherIncome,
   type Expense, type InsertExpense, type Financing, type InsertFinancing,
-  type SubscriptionPlan
+  type SubscriptionPlan, type Notification, type InsertNotification,
+  type PropertyAlert, type InsertPropertyAlert
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
 import connectPg from "connect-pg-simple";
 import { db, pool } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, count, desc } from "drizzle-orm";
 
 const MemoryStore = createMemoryStore(session);
 const PostgresSessionStore = connectPg(session);
