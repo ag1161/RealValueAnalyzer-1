@@ -9,6 +9,10 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  phoneNumber: text("phone_number"),
+  isVerified: boolean("is_verified").default(false),
+  verificationCode: text("verification_code"),
+  verificationCodeExpiry: timestamp("verification_code_expiry"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   // Subscription fields
   subscriptionPlan: text("subscription_plan").default('free'),
@@ -24,6 +28,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   email: true,
   password: true,
+  phoneNumber: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
