@@ -40,6 +40,7 @@ const registerSchema = z.object({
     .min(6, "Password must be at least 6 characters")
     .max(100, "Password is too long"),
   confirmPassword: z.string(),
+  phoneNumber: z.string().optional(),
   terms: z.boolean().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
@@ -149,6 +150,7 @@ export default function AuthPage() {
       email: "",
       password: "",
       confirmPassword: "",
+      phoneNumber: "",
       terms: false,
     },
   });
@@ -244,7 +246,8 @@ export default function AuthPage() {
       const payload = {
         username: data.username,
         email: data.email,
-        password: data.password
+        password: data.password,
+        phoneNumber: data.phoneNumber || null
       };
       
       // Use direct fetch for registration
@@ -533,6 +536,23 @@ export default function AuthPage() {
                         {registerForm.formState.errors.confirmPassword && (
                           <p className="text-sm text-red-500">
                             {registerForm.formState.errors.confirmPassword.message}
+                          </p>
+                        )}
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="register-phone">
+                          Phone Number <span className="text-gray-400 text-xs">(Optional)</span>
+                        </Label>
+                        <Input
+                          id="register-phone"
+                          type="tel"
+                          placeholder="Enter your phone number"
+                          {...registerForm.register("phoneNumber")}
+                        />
+                        {registerForm.formState.errors.phoneNumber && (
+                          <p className="text-sm text-red-500">
+                            {registerForm.formState.errors.phoneNumber.message}
                           </p>
                         )}
                       </div>
