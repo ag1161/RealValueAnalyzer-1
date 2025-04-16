@@ -73,7 +73,7 @@ export function PricingNew() {
     return basePrice;
   };
   
-  // Handle user validation for subscription
+  // Handle user validation for subscription (for any plan including free)
   const handleSubscribe = (planName: string, event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation(); // Prevent triggering the parent div's onClick
     setSelectedPlan(planName);
@@ -94,10 +94,19 @@ export function PricingNew() {
     
     button.appendChild(circle);
     
+    // Customize message based on plan type
+    const toastTitle = planName === "Free" 
+      ? "Registration Required" 
+      : "Sign Up Required";
+      
+    const toastMessage = planName === "Free"
+      ? "Please create an account to get started with the Free plan. All plans require registration."
+      : `Please create an account or log in to subscribe to the ${planName} plan.`;
+    
     // Show signup required toast
     toast({
-      title: "Sign up required",
-      description: "Please create an account or log in to subscribe to the " + planName + " plan.",
+      title: toastTitle,
+      description: toastMessage,
       variant: "default",
     });
     
@@ -118,6 +127,12 @@ export function PricingNew() {
           <p className="mt-4 text-xl text-gray-600 max-w-3xl mx-auto">
             Choose the right plan for your investment strategy. No hidden fees or long-term contracts.
           </p>
+          <div className="mt-6 bg-blue-50 text-blue-800 px-4 py-3 rounded-lg inline-flex items-center shadow-sm border border-blue-100">
+            <svg className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span className="text-sm font-medium">All plans require registration to ensure a personalized experience.</span>
+          </div>
         </div>
         
         {/* Billing toggle */}
