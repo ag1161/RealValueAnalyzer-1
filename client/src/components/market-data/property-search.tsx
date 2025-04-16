@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, X, Search } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import type { PropertyDetails } from "../../../server/realEstateApi";
+import type { PropertyDetails } from "@/hooks/use-real-estate-api";
 
 interface PropertyDataCardProps {
   property: PropertyDetails;

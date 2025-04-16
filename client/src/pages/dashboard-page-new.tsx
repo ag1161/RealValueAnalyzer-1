@@ -530,6 +530,19 @@ export default function DashboardPage() {
                   </div>
                 </Link>
                 
+                <Link href="/market-data">
+                  <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                    <div className="h-9 w-9 bg-amber-50 rounded-lg flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-amber-600"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium text-gray-900">Market Data</p>
+                      <p className="text-sm text-gray-500">Search properties and trends</p>
+                    </div>
+                    <ArrowRightCircle className="h-5 w-5 text-gray-400" />
+                  </div>
+                </Link>
+                
                 <Link href="/">
                   <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
                     <div className="h-9 w-9 bg-green-50 rounded-lg flex items-center justify-center">

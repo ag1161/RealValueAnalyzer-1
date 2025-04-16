@@ -2,11 +2,53 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import type { 
-  PropertyDetails, 
-  MarketData, 
-  ComparableProperty 
-} from "../../../server/realEstateApi";
+
+// Define types locally to avoid importing from server code
+export interface PropertyDetails {
+  address: string;
+  zipCode: string;
+  city: string;
+  state: string;
+  bedrooms: number;
+  bathrooms: number;
+  propertyType: string;
+  squareFootage: number;
+  lot_size?: number;
+  yearBuilt?: number;
+  lastSoldPrice?: number;
+  lastSoldDate?: string;
+  estimatedValue?: number;
+  rentalEstimate?: number;
+  latitude?: number;
+  longitude?: number;
+}
+
+export interface MarketData {
+  medianSoldPrice: number;
+  medianRentalPrice: number;
+  avgPricePerSqFt: number;
+  avgCapRate: number;
+  marketTrend: 'up' | 'down' | 'stable';
+  daysOnMarket: number;
+  inventoryCount: number;
+  marketHealthIndex: number; // 0-10 scale
+}
+
+export interface ComparableProperty {
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  price: number;
+  bedrooms: number;
+  bathrooms: number;
+  squareFootage: number;
+  yearBuilt?: number;
+  daysOnMarket?: number;
+  pricePerSqFt: number;
+  distanceFromSubject: number; // in miles
+  saleDate?: string;
+}
 
 export function useRealEstateApi() {
   const { toast } = useToast();

@@ -31,6 +31,7 @@ function Router() {
       <ProtectedRoute path="/reports/:id?" component={ReportsPage} requireVerification={true} />
       <ProtectedRoute path="/portfolio" component={PortfolioPage} requireVerification={true} />
       <ProtectedRoute path="/property/:id" component={PropertyDetailsPage} requireVerification={true} />
+      <ProtectedRoute path="/market-data" component={MarketDataPage} requireVerification={true} />
       <ProtectedRoute path="/settings" component={SettingsPage} requireVerification={true} />
       
       <Route path="/checkout/:planId?/:billingCycle?">

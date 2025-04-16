@@ -2,76 +2,87 @@ import { useState } from "react";
 import { useRealEstateApi } from "@/hooks/use-real-estate-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Loader2, Key } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export function RealEstateApiKeySetup() {
   const [apiKey, setApiKey] = useState("");
-  const { apiKeySet, setApiKeyMutation } = useRealEstateApi();
-  
+  const { setApiKeyMutation } = useRealEstateApi();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (apiKey.trim()) {
-      setApiKeyMutation.mutate(apiKey);
+      setApiKeyMutation.mutate(apiKey.trim());
     }
   };
-  
+
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          Real Estate API Setup
-          {(apiKeySet || setApiKeyMutation.isSuccess) && (
-            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Connected</span>
-            </Badge>
-          )}
-        </CardTitle>
-        <CardDescription>
-          Enter your RapidAPI key to access real estate market data. You can get a free API key from the
-          <a 
-            href="https://rapidapi.com/realtymole/api/realty-mole-property-api/" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="text-primary hover:underline ml-1"
-          >
-            Realty Mole Property API
-          </a>.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Input
-              id="apiKey"
-              type="password"
-              placeholder="Enter your RapidAPI key"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              required
-              disabled={apiKeySet || setApiKeyMutation.isSuccess}
-            />
+    <div className="max-w-xl mx-auto">
+      <Card>
+        <CardHeader>
+          <CardTitle>API Key Setup</CardTitle>
+          <CardDescription>
+            To access real estate market data, you need to set up your Realty Mole API key from RapidAPI
+          </CardDescription>
+        </CardHeader>
+        
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-6">
             {setApiKeyMutation.isError && (
-              <div className="text-destructive flex items-center gap-1 text-sm">
-                <AlertCircle className="h-3.5 w-3.5" />
-                <span>Error connecting to API. Please check your key and try again.</span>
-              </div>
+              <Alert variant="destructive">
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>
+                  {setApiKeyMutation.error instanceof Error 
+                    ? setApiKeyMutation.error.message 
+                    : "Failed to set API key. Please try again."}
+                </AlertDescription>
+              </Alert>
             )}
-          </div>
-          <Button 
-            type="submit" 
-            disabled={!apiKey.trim() || setApiKeyMutation.isPending || apiKeySet || setApiKeyMutation.isSuccess}
-            className="w-full"
-          >
-            {setApiKeyMutation.isPending ? "Connecting..." : "Connect API"}
-          </Button>
-        </form>
-      </CardContent>
-      <CardFooter className="text-sm text-muted-foreground">
-        Your API key will be stored securely and only used for real estate data lookups.
-      </CardFooter>
-    </Card>
+            
+            <div className="space-y-2">
+              <Label htmlFor="apiKey">Realty Mole API Key</Label>
+              <Input
+                id="apiKey"
+                placeholder="Enter your Realty Mole API key"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                type="password"
+              />
+            </div>
+            
+            <Button 
+              type="submit" 
+              className="w-full"
+              disabled={!apiKey.trim() || setApiKeyMutation.isPending}
+            >
+              {setApiKeyMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Setting Key...
+                </>
+              ) : (
+                <>
+                  <Key className="h-4 w-4 mr-2" />
+                  Set API Key
+                </>
+              )}
+            </Button>
+          </form>
+        </CardContent>
+        
+        <CardFooter className="flex flex-col items-start border-t px-6 py-4">
+          <h4 className="text-sm font-medium">Where to get an API key:</h4>
+          <ol className="mt-2 text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+            <li>Visit <a href="https://rapidapi.com/realtymole/api/realty-mole-property-api" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">RapidAPI - Realty Mole Property API</a></li>
+            <li>Sign up for a free account if you don't have one</li>
+            <li>Subscribe to a plan (there's a free tier available)</li>
+            <li>Copy your API key from the "X-RapidAPI-Key" field</li>
+            <li>Paste it in the field above</li>
+          </ol>
+        </CardFooter>
+      </Card>
+    </div>
   );
 }
