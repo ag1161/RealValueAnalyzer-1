@@ -2,93 +2,93 @@ import { useState } from "react";
 import { useRealEstateApi } from "@/hooks/use-real-estate-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle, Key, ExternalLink } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { ExternalLink, Lock, AlertCircle, Info } from "lucide-react";
 
 export function ApiKeySetup() {
   const { setApiKeyMutation } = useRealEstateApi();
   const [apiKey, setApiKey] = useState("");
-  const { toast } = useToast();
-
+  
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (apiKey.trim()) {
-      setApiKeyMutation.mutate(apiKey, {
-        onSuccess: () => {
-          toast({
-            title: "API Key Saved",
-            description: "Your Realty Mole API key has been saved successfully.",
-          });
-        },
-        onError: (error) => {
-          toast({
-            title: "Error Saving API Key",
-            description: error.message,
-            variant: "destructive",
-          });
-        }
-      });
+      setApiKeyMutation.mutate(apiKey);
     }
   };
-
+  
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Key className="h-5 w-5 text-primary" />
-          API Key Setup
-        </CardTitle>
-        <CardDescription>
-          Enter your Realty Mole API key to access real estate market data
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Alert className="mb-4">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>API Key Required</AlertTitle>
-          <AlertDescription className="text-sm">
-            <p className="mb-2">
-              To use the market data features, you need a Realty Mole Property API key from RapidAPI.
-            </p>
-            <ol className="list-decimal ml-4 space-y-1 text-sm">
-              <li>Sign up for a free account at <a href="https://rapidapi.com" target="_blank" rel="noopener noreferrer" className="text-primary underline">RapidAPI</a></li>
-              <li>Subscribe to the <a href="https://rapidapi.com/realtymole/api/realty-mole-property-api" target="_blank" rel="noopener noreferrer" className="text-primary underline flex items-center">Realty Mole Property API <ExternalLink className="h-3 w-3 ml-1" /></a></li>
-              <li>Copy your API key from RapidAPI and paste it below</li>
+    <div className="max-w-2xl mx-auto space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Lock className="h-5 w-5 text-primary" />
+            Real Estate API Setup
+          </CardTitle>
+          <CardDescription>
+            Connect to the Realty Mole Property API to access real estate market data
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <Alert className="border-primary/50 bg-primary/5">
+            <Info className="h-4 w-4" />
+            <AlertTitle>API Key Required</AlertTitle>
+            <AlertDescription>
+              This feature requires an API key from Realty Mole Property API. You can get a 
+              free API key with limited monthly requests.
+            </AlertDescription>
+          </Alert>
+          
+          <div className="space-y-3">
+            <h3 className="text-base font-medium">How to get your API key:</h3>
+            <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
+              <li>Go to <a href="https://rapidapi.com/realtymole/api/realty-mole-property-api/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-primary hover:underline">
+                RapidAPI - Realty Mole Property API <ExternalLink className="h-3 w-3 ml-1" />
+              </a></li>
+              <li>Sign up for a RapidAPI account if you don't have one</li>
+              <li>Subscribe to the free Basic plan (up to 10 requests per day)</li>
+              <li>Copy your API key from the Code Snippets section</li>
             </ol>
-          </AlertDescription>
-        </Alert>
-        
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Input
-              id="apiKey"
-              type="password"
-              placeholder="Enter your Realty Mole API key"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              autoComplete="off"
-            />
-            {setApiKeyMutation.isError && (
-              <p className="text-sm text-destructive">{setApiKeyMutation.error.message}</p>
-            )}
           </div>
           
-          <Button 
-            type="submit" 
-            className="w-full"
-            disabled={!apiKey.trim() || setApiKeyMutation.isPending}
-          >
-            {setApiKeyMutation.isPending ? "Saving..." : "Save API Key"}
-          </Button>
-        </form>
-      </CardContent>
-      <CardFooter className="flex justify-between">
-        <p className="text-xs text-muted-foreground">
-          Your API key is stored securely in your browser and is never shared.
-        </p>
-      </CardFooter>
-    </Card>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="api-key" className="text-sm font-medium">
+                Enter your Realty Mole API Key
+              </label>
+              <Input
+                id="api-key"
+                type="password"
+                placeholder="Your API key"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                className="font-mono text-xs"
+              />
+              <p className="text-xs text-muted-foreground">
+                Your API key is stored securely in your browser's local storage.
+              </p>
+            </div>
+            
+            <Button 
+              type="submit" 
+              disabled={!apiKey.trim() || setApiKeyMutation.isPending} 
+              className="w-full sm:w-auto"
+            >
+              {setApiKeyMutation.isPending ? "Verifying..." : "Connect API"}
+            </Button>
+          </form>
+          
+          {setApiKeyMutation.isError && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>
+                {setApiKeyMutation.error?.message || "Failed to verify API key. Please try again."}
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
