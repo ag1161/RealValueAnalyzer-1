@@ -1,5 +1,5 @@
-import React from "react";
-import { Link } from "wouter";
+import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import {
@@ -23,14 +23,163 @@ import {
   CreditCard,
   Settings,
   UserPlus,
-  Calculator
+  Calculator,
+  AlertCircle,
+  CheckCircle2,
+  X
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { queryClient } from "@/lib/queryClient";
+import { Input } from "@/components/ui/input";
+import { toast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
 // A more modern and clean dashboard that doesn't rely on auth context
 export default function DashboardPage() {
+  const [location] = useLocation();
+  const [user, setUser] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showVerification, setShowVerification] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resendDisabled, setResendDisabled] = useState(false);
+  const [countdown, setCountdown] = useState(0);
+
+  // Get the search parameters
+  const searchParams = new URLSearchParams(window.location.search);
+  const needsVerification = searchParams.get('verify') === 'true';
+
+  // Fetch the user information
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const response = await fetch('/api/user', {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+          
+          // Check if user needs verification
+          if (userData.phoneNumber && !userData.isVerified) {
+            setShowVerification(true);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
+    fetchUser();
+  }, []);
+
+  // Handle verification code submission
+  const handleVerifySubmit = async () => {
+    if (!verificationCode || verificationCode.length < 6) {
+      toast({
+        title: "Invalid code",
+        description: "Please enter the 6-digit verification code",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
+    try {
+      const response = await fetch('/api/verify-phone', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ verificationCode }),
+        credentials: 'include'
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Verification successful",
+          description: "Your phone number has been verified",
+          variant: "default"
+        });
+        
+        setShowVerification(false);
+        
+        // Update user data in cache
+        const updatedUser = { ...user, isVerified: true };
+        setUser(updatedUser);
+        queryClient.setQueryData(['/api/user'], updatedUser);
+      } else {
+        const error = await response.json();
+        toast({
+          title: "Verification failed",
+          description: error.message || "Please try again with the correct code",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Verification error",
+        description: "An unexpected error occurred",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  
+  // Handle resend verification code
+  const handleResendCode = async () => {
+    setResendDisabled(true);
+    setCountdown(60);
+    
+    try {
+      const response = await fetch('/api/resend-verification', {
+        method: 'POST',
+        credentials: 'include'
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Verification code sent",
+          description: "A new verification code has been sent to your email",
+          variant: "default"
+        });
+      } else {
+        const error = await response.json();
+        toast({
+          title: "Sending failed",
+          description: error.message || "Failed to send verification code",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred",
+        variant: "destructive"
+      });
+    }
+    
+    // Start countdown timer
+    const timer = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setResendDisabled(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+  
   // Mock data
   const portfolioProgress = 65;
   const currentDate = new Date().toLocaleDateString('en-US', { 
@@ -76,6 +225,76 @@ export default function DashboardPage() {
       </header>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Verification Alert */}
+        {showVerification && (
+          <div className="mb-6">
+            <Alert className="bg-amber-50 border-amber-200">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
+                  <div>
+                    <AlertTitle className="text-amber-800 mb-1">Verification Required</AlertTitle>
+                    <AlertDescription className="text-amber-700">
+                      Please verify your phone number by entering the 6-digit code sent to your email.
+                    </AlertDescription>
+                  </div>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-3 md:min-w-[300px]">
+                  <div className="relative flex-1">
+                    <Input
+                      type="text"
+                      placeholder="Enter 6-digit code"
+                      className="pr-10 bg-white"
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                      maxLength={6}
+                    />
+                    {verificationCode.length === 6 && (
+                      <CheckCircle2 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-500" />
+                    )}
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="default" 
+                      className="flex-1 sm:flex-none bg-amber-600 hover:bg-amber-700"
+                      onClick={handleVerifySubmit}
+                      disabled={isSubmitting || verificationCode.length !== 6}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying...
+                        </>
+                      ) : (
+                        "Verify"
+                      )}
+                    </Button>
+                    
+                    <Button 
+                      variant="outline" 
+                      className="flex-1 sm:flex-none border-amber-600 text-amber-700 hover:bg-amber-50"
+                      onClick={handleResendCode}
+                      disabled={resendDisabled}
+                    >
+                      {resendDisabled ? `Resend (${countdown}s)` : "Resend Code"}
+                    </Button>
+                    
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-amber-700 hover:bg-amber-100 hover:text-amber-800"
+                      onClick={() => setShowVerification(false)}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </Alert>
+          </div>
+        )}
+        
         {/* Welcome section */}
         <div className="mb-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">

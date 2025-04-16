@@ -117,14 +117,24 @@ export default function AuthPage() {
   // Redirect to dashboard if already logged in
   useEffect(() => {
     if (user) {
-      // Try both programmatic navigation and hard redirect for maximum compatibility
-      navigate("/dashboard");
+      // Check if the user needs verification
+      const needsVerification = user.phoneNumber && !user.isVerified;
+      
+      // If verification is needed, redirect to verification page or display message
+      if (needsVerification) {
+        console.log("User needs phone verification, redirecting to verification section");
+        navigate("/dashboard?verify=true");
+      } else {
+        // Regular login flow - redirect to dashboard
+        navigate("/dashboard");
+      }
       
       // If navigate doesn't work, force a hard redirect after a short delay
       const redirectTimer = setTimeout(() => {
         if (window.location.pathname === "/auth") {
           console.log("Forcing hard redirect to dashboard");
-          window.location.replace("/dashboard");
+          const redirectUrl = needsVerification ? "/dashboard?verify=true" : "/dashboard";
+          window.location.replace(redirectUrl);
         }
       }, 300);
       
@@ -266,9 +276,12 @@ export default function AuthPage() {
       console.log("Registration successful!", userData);
       
       // Show success message
+      const hasPhoneNumber = !!userData.phoneNumber;
       toast({
         title: "Registration Successful!",
-        description: "Your account has been created. Redirecting to dashboard...",
+        description: hasPhoneNumber 
+          ? "Your account has been created. Please verify your phone number."
+          : "Your account has been created. Redirecting to dashboard...",
       });
       
       // Set user data in query client cache to force update
