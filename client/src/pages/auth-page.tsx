@@ -293,25 +293,29 @@ export default function AuthPage() {
       // Set user data in query client cache to force update
       localQueryClient.setQueryData(["/api/user"], userData);
       
+      // Determine where to redirect based on verification status
+      const needsVerification = userData.phoneNumber && !userData.isVerified;
+      const redirectUrl = needsVerification ? '/verify' : '/dashboard';
+      
       // Use window.location with full URL path to ensure no path resolution issues
-      const fullDashboardUrl = new URL('/dashboard', window.location.origin).href;
-      console.log("Redirecting to dashboard:", fullDashboardUrl);
+      const fullRedirectUrl = new URL(redirectUrl, window.location.origin).href;
+      console.log(`Redirecting to ${redirectUrl}:`, fullRedirectUrl);
       
       // Try multiple approaches to make the redirect happen
       try {
         // First attempt with href (most reliable)
-        window.location.href = fullDashboardUrl;
+        window.location.href = fullRedirectUrl;
         
         // Add a fallback with timeout
         setTimeout(() => {
-          if (window.location.pathname !== '/dashboard') {
-            console.log("Fallback redirect to dashboard");
-            window.location.href = "/dashboard";
+          if (window.location.pathname !== redirectUrl) {
+            console.log(`Fallback redirect to ${redirectUrl}`);
+            window.location.href = redirectUrl;
           }
         }, 200);
       } catch (err) {
         console.error("Redirect error:", err);
-        navigate("/dashboard");
+        navigate(redirectUrl);
       }
     } catch (error) {
       console.error("Registration error:", error);
