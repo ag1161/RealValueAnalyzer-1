@@ -1,9 +1,9 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
 
-// Define types locally to avoid importing from server code
+// Types from server/realEstateApi.ts
 export interface PropertyDetails {
   address: string;
   zipCode: string;
@@ -50,139 +50,71 @@ export interface ComparableProperty {
   saleDate?: string;
 }
 
+const API_KEY_STORAGE_KEY = 'REALTY_MOLE_API_KEY';
+
 export function useRealEstateApi() {
   const { toast } = useToast();
-  const [apiKeySet, setApiKeySet] = useState<boolean>(false);
+  const [isApiKeySet, setIsApiKeySet] = useState<boolean>(false);
   
-  // Mutation to set the API key
+  // Check if API key is stored in localStorage
+  useEffect(() => {
+    const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+    setIsApiKeySet(!!apiKey);
+  }, []);
+  
+  // Mutation to set API key
   const setApiKeyMutation = useMutation({
     mutationFn: async (apiKey: string) => {
-      const response = await apiRequest("POST", "/api/real-estate/set-api-key", { apiKey });
-      return response.json();
-    },
-    onSuccess: () => {
-      setApiKeySet(true);
-      toast({
-        title: "API Key Set",
-        description: "Your real estate API key has been set successfully.",
-      });
+      // Test the API key with a simple request
+      const res = await apiRequest("POST", "/api/real-estate/test-api-key", { apiKey });
+      const data = await res.json();
+      
+      if (data.success) {
+        localStorage.setItem(API_KEY_STORAGE_KEY, apiKey);
+        setIsApiKeySet(true);
+        return apiKey;
+      } else {
+        throw new Error(data.message || "Invalid API key");
+      }
     },
     onError: (error: Error) => {
       toast({
-        title: "Error Setting API Key",
+        title: "API Key Error",
         description: error.message,
         variant: "destructive",
       });
-    },
+    }
   });
-
-  // Query to get property details
-  const usePropertyDetails = (address: string, enabled: boolean = true) => {
-    return useQuery({
-      queryKey: ["/api/real-estate/property", address],
-      queryFn: async () => {
-        const response = await apiRequest(
-          "GET", 
-          `/api/real-estate/property?address=${encodeURIComponent(address)}`
-        );
-        return response.json() as Promise<PropertyDetails>;
-      },
-      enabled: enabled && (apiKeySet || setApiKeyMutation.isSuccess),
-    });
-  };
   
-  // Query to get rental estimate
-  const useRentalEstimate = (
-    address: string, 
-    bedrooms: number,
-    bathrooms: number,
-    propertyType: string,
-    squareFootage: number,
-    enabled: boolean = true
-  ) => {
-    return useQuery({
-      queryKey: ["/api/real-estate/rental-estimate", address, bedrooms, bathrooms, propertyType, squareFootage],
-      queryFn: async () => {
-        const params = new URLSearchParams({
-          address: address,
-          bedrooms: bedrooms.toString(),
-          bathrooms: bathrooms.toString(),
-          propertyType,
-          squareFootage: squareFootage.toString(),
-        });
-        
-        const response = await apiRequest(
-          "GET", 
-          `/api/real-estate/rental-estimate?${params.toString()}`
-        );
-        
-        return response.json() as Promise<{ rentalEstimate: number }>;
-      },
-      enabled: enabled && (apiKeySet || setApiKeyMutation.isSuccess),
-    });
-  };
-  
-  // Query to get market data
-  const useMarketData = (zipCode: string, enabled: boolean = true) => {
-    return useQuery({
-      queryKey: ["/api/real-estate/market-data", zipCode],
-      queryFn: async () => {
-        const response = await apiRequest(
-          "GET", 
-          `/api/real-estate/market-data?zipCode=${encodeURIComponent(zipCode)}`
-        );
-        
-        return response.json() as Promise<MarketData>;
-      },
-      enabled: enabled && (apiKeySet || setApiKeyMutation.isSuccess),
-    });
-  };
-  
-  // Query to get comparable properties
-  const useComparableProperties = (
-    address: string, 
-    radius: number = 1, 
-    limit: number = 5,
-    enabled: boolean = true
-  ) => {
-    return useQuery({
-      queryKey: ["/api/real-estate/comparable-properties", address, radius, limit],
-      queryFn: async () => {
-        const params = new URLSearchParams({
-          address: address,
-          radius: radius.toString(),
-          limit: limit.toString(),
-        });
-        
-        const response = await apiRequest(
-          "GET", 
-          `/api/real-estate/comparable-properties?${params.toString()}`
-        );
-        
-        return response.json() as Promise<ComparableProperty[]>;
-      },
-      enabled: enabled && (apiKeySet || setApiKeyMutation.isSuccess),
-    });
-  };
-  
-  // Mutation to get property details
+  // Mutation to search for property details
   const getPropertyMutation = useMutation({
-    mutationFn: async (address: string) => {
-      const response = await apiRequest(
-        "GET", 
-        `/api/real-estate/property?address=${encodeURIComponent(address)}`
-      );
-      return response.json() as Promise<PropertyDetails>;
+    mutationFn: async (address: string): Promise<PropertyDetails> => {
+      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+      if (!apiKey) {
+        throw new Error("API key not set. Please set your API key first.");
+      }
+      
+      const res = await apiRequest("POST", "/api/real-estate/property", { 
+        apiKey,
+        address
+      });
+      
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to fetch property details");
+      }
+      
+      return res.json();
     },
     onError: (error: Error) => {
       toast({
-        title: "Error Fetching Property",
+        title: "Property Search Error",
         description: error.message,
         variant: "destructive",
       });
-    },
+    }
   });
-
+  
   // Mutation to get rental estimate
   const getRentalEstimateMutation = useMutation({
     mutationFn: async (params: {
@@ -192,85 +124,97 @@ export function useRealEstateApi() {
       propertyType: string;
       squareFootage: number;
     }) => {
-      const urlParams = new URLSearchParams({
-        address: params.address,
-        bedrooms: params.bedrooms.toString(),
-        bathrooms: params.bathrooms.toString(),
-        propertyType: params.propertyType,
-        squareFootage: params.squareFootage.toString(),
+      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+      if (!apiKey) {
+        throw new Error("API key not set. Please set your API key first.");
+      }
+      
+      const res = await apiRequest("POST", "/api/real-estate/rental-estimate", { 
+        apiKey,
+        ...params
       });
       
-      const response = await apiRequest(
-        "GET", 
-        `/api/real-estate/rental-estimate?${urlParams.toString()}`
-      );
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to fetch rental estimate");
+      }
       
-      return response.json() as Promise<{ rentalEstimate: number }>;
+      return res.json();
     },
     onError: (error: Error) => {
       toast({
-        title: "Error Fetching Rental Estimate",
+        title: "Rental Estimate Error",
         description: error.message,
         variant: "destructive",
       });
-    },
+    }
   });
-
+  
   // Mutation to get market data
   const getMarketDataMutation = useMutation({
-    mutationFn: async (zipCode: string) => {
-      const response = await apiRequest(
-        "GET", 
-        `/api/real-estate/market-data?zipCode=${encodeURIComponent(zipCode)}`
-      );
+    mutationFn: async (zipCode: string): Promise<MarketData> => {
+      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+      if (!apiKey) {
+        throw new Error("API key not set. Please set your API key first.");
+      }
       
-      return response.json() as Promise<MarketData>;
+      const res = await apiRequest("POST", "/api/real-estate/market-data", { 
+        apiKey,
+        zipCode 
+      });
+      
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to fetch market data");
+      }
+      
+      return res.json();
     },
     onError: (error: Error) => {
       toast({
-        title: "Error Fetching Market Data",
+        title: "Market Data Error",
         description: error.message,
         variant: "destructive",
       });
-    },
+    }
   });
-
+  
   // Mutation to get comparable properties
   const getComparablePropertiesMutation = useMutation({
     mutationFn: async (params: {
       address: string;
       radius?: number;
-      limit?: number;
-    }) => {
-      const urlParams = new URLSearchParams({
+    }): Promise<ComparableProperty[]> => {
+      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+      if (!apiKey) {
+        throw new Error("API key not set. Please set your API key first.");
+      }
+      
+      const res = await apiRequest("POST", "/api/real-estate/comparable-properties", { 
+        apiKey,
         address: params.address,
-        radius: (params.radius || 1).toString(),
-        limit: (params.limit || 5).toString(),
+        radius: params.radius || 1
       });
       
-      const response = await apiRequest(
-        "GET", 
-        `/api/real-estate/comparable-properties?${urlParams.toString()}`
-      );
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to fetch comparable properties");
+      }
       
-      return response.json() as Promise<ComparableProperty[]>;
+      return res.json();
     },
     onError: (error: Error) => {
       toast({
-        title: "Error Fetching Comparable Properties",
+        title: "Comparable Properties Error",
         description: error.message,
         variant: "destructive",
       });
-    },
+    }
   });
 
   return {
-    apiKeySet,
+    isApiKeySet,
     setApiKeyMutation,
-    usePropertyDetails,
-    useRentalEstimate,
-    useMarketData,
-    useComparableProperties,
     getPropertyMutation,
     getRentalEstimateMutation,
     getMarketDataMutation,
