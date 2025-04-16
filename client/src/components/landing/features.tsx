@@ -1,9 +1,9 @@
 import {
-  CalculatorIcon,
-  TrendingUpIcon,
-  CalendarIcon,
+  Calculator as CalculatorIcon,
+  TrendingUp as TrendingUpIcon,
+  Calendar as CalendarIcon,
   Underline,
-  FolderIcon,
+  Folder as FolderIcon,
   LockOpen,
 } from "lucide-react";
 
