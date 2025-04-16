@@ -118,11 +118,11 @@ export default function AuthPage() {
   useEffect(() => {
     if (user) {
       // Check if the user needs verification
-      const needsVerification = user.phoneNumber && !user.isVerified;
+      const needsVerification = !user.isVerified;
       
       // If verification is needed, redirect to verification page
       if (needsVerification) {
-        console.log("User needs phone verification, redirecting to verification page");
+        console.log("User needs verification, redirecting to verification page");
         navigate("/verify");
       } else {
         // Regular login flow - redirect to dashboard
@@ -193,7 +193,7 @@ export default function AuthPage() {
       localQueryClient.setQueryData(["/api/user"], userData);
       
       // Determine where to redirect based on verification status
-      const needsVerification = userData.phoneNumber && !userData.isVerified;
+      const needsVerification = !userData.isVerified;
       const redirectUrl = needsVerification ? '/verify' : '/dashboard';
       
       // Show success message
@@ -294,7 +294,7 @@ export default function AuthPage() {
       localQueryClient.setQueryData(["/api/user"], userData);
       
       // Determine where to redirect based on verification status
-      const needsVerification = userData.phoneNumber && !userData.isVerified;
+      const needsVerification = !userData.isVerified;
       const redirectUrl = needsVerification ? '/verify' : '/dashboard';
       
       // Use window.location with full URL path to ensure no path resolution issues

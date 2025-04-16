@@ -73,7 +73,7 @@ export function ProtectedRoute({
   }
 
   // Step 2: Check if verification is required and user is not verified
-  if (requireVerification && user.phoneNumber && !user.isVerified) {
+  if (requireVerification && !user.isVerified) {
     console.warn("User not verified, redirecting to verification page");
     return (
       <Route path={path}>
