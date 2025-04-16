@@ -20,20 +20,20 @@ export default function DocumentationPage() {
           />
           
           <div className="mt-6">
-        <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="features">Key Features</TabsTrigger>
-            <TabsTrigger value="pricing">Pricing</TabsTrigger>
-            <TabsTrigger value="resources">Resources</TabsTrigger>
-            <TabsTrigger value="compare">Comparisons</TabsTrigger>
-          </TabsList>
+            <Tabs defaultValue="overview" className="w-full">
+              <TabsList className="grid w-full grid-cols-5">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="features">Key Features</TabsTrigger>
+                <TabsTrigger value="pricing">Pricing</TabsTrigger>
+                <TabsTrigger value="resources">Resources</TabsTrigger>
+                <TabsTrigger value="compare">Comparisons</TabsTrigger>
+              </TabsList>
 
-          <TabsContent value="overview" className="mt-6">
-            <Card>
-              <CardContent className="pt-6">
-                <ScrollArea className="h-[600px] pr-4">
-                  <div className="space-y-6">
+              <TabsContent value="overview" className="mt-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    <ScrollArea className="h-[600px] pr-4">
+                      <div className="space-y-6">
                     <div>
                       <h2 className="text-3xl font-bold text-primary mb-4">Executive Summary</h2>
                       <p className="text-gray-700 mb-4">
@@ -118,11 +118,11 @@ export default function DocumentationPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="features" className="mt-6">
-            <Card>
-              <CardContent className="pt-6">
-                <ScrollArea className="h-[600px] pr-4">
-                  <div className="space-y-6">
+              <TabsContent value="features" className="mt-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    <ScrollArea className="h-[600px] pr-4">
+                      <div className="space-y-6">
                     <h2 className="text-3xl font-bold text-primary mb-4">Key Features</h2>
                     
                     <div>
@@ -202,13 +202,13 @@ export default function DocumentationPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="pricing" className="mt-6">
-            <Card>
-              <CardContent className="pt-6">
-                <h2 className="text-3xl font-bold text-primary mb-6">Subscription Plans</h2>
+              <TabsContent value="pricing" className="mt-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    <h2 className="text-3xl font-bold text-primary mb-6">Subscription Plans</h2>
                 
-                <div className="grid md:grid-cols-3 gap-6">
-                  <div className="border rounded-lg overflow-hidden shadow-md">
+                    <div className="grid md:grid-cols-3 gap-6">
+                      <div className="border rounded-lg overflow-hidden shadow-md">
                     <div className="bg-gray-50 p-4 border-b">
                       <h3 className="text-xl font-bold text-primary">Starter Plan</h3>
                       <div className="mt-2">
@@ -357,10 +357,10 @@ export default function DocumentationPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="resources" className="mt-6">
-            <Card>
-              <CardContent className="pt-6">
-                <h2 className="text-3xl font-bold text-primary mb-6">Learning Resources and Support</h2>
+              <TabsContent value="resources" className="mt-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    <h2 className="text-3xl font-bold text-primary mb-6">Learning Resources and Support</h2>
                 
                 <div className="grid md:grid-cols-3 gap-6">
                   <div className="bg-white p-6 rounded-lg border shadow-sm flex flex-col items-center text-center">
@@ -427,10 +427,10 @@ export default function DocumentationPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="compare" className="mt-6">
-            <Card>
-              <CardContent className="pt-6">
-                <h2 className="text-3xl font-bold text-primary mb-6">How We Compare to Other Solutions</h2>
+              <TabsContent value="compare" className="mt-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    <h2 className="text-3xl font-bold text-primary mb-6">How We Compare to Other Solutions</h2>
                 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border">
