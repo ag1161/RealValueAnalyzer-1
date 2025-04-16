@@ -362,8 +362,8 @@ export default function DocumentationPage() {
                   <CardContent className="pt-6">
                     <h2 className="text-3xl font-bold text-primary mb-6">Learning Resources and Support</h2>
                 
-                <div className="grid md:grid-cols-3 gap-6">
-                  <div className="bg-white p-6 rounded-lg border shadow-sm flex flex-col items-center text-center">
+                    <div className="grid md:grid-cols-3 gap-6">
+                      <div className="bg-white p-6 rounded-lg border shadow-sm flex flex-col items-center text-center">
                     <div className="bg-primary/10 p-3 rounded-full mb-4">
                       <svg className="h-10 w-10 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -432,78 +432,78 @@ export default function DocumentationPage() {
                   <CardContent className="pt-6">
                     <h2 className="text-3xl font-bold text-primary mb-6">How We Compare to Other Solutions</h2>
                 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border">
-                    <thead>
-                      <tr className="bg-gray-50 border-b">
-                        <th className="px-6 py-3 font-semibold">Feature</th>
-                        <th className="px-6 py-3 font-semibold text-primary">REIAnalysis</th>
-                        <th className="px-6 py-3 font-semibold">RealData</th>
-                        <th className="px-6 py-3 font-semibold">PropAnalyzer</th>
-                        <th className="px-6 py-3 font-semibold">DealCheck</th>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border">
+                        <thead>
+                          <tr className="bg-gray-50 border-b">
+                              <th className="px-6 py-3 font-semibold">Feature</th>
+                              <th className="px-6 py-3 font-semibold text-primary">REIAnalysis</th>
+                              <th className="px-6 py-3 font-semibold">RealData</th>
+                              <th className="px-6 py-3 font-semibold">PropAnalyzer</th>
+                              <th className="px-6 py-3 font-semibold">DealCheck</th>
                       </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-b">
-                        <td className="px-6 py-4 font-medium">Property Analysis</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                      </tr>
-                      <tr className="border-b">
-                        <td className="px-6 py-4 font-medium">Cloud-Based</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-orange-500">Limited</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                      </tr>
-                      <tr className="border-b">
-                        <td className="px-6 py-4 font-medium">Mobile Access</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-red-600">✗</td>
-                        <td className="px-6 py-4 text-orange-500">Limited</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                      </tr>
-                      <tr className="border-b">
-                        <td className="px-6 py-4 font-medium">Live Market Data</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-red-600">✗</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-orange-500">Limited</td>
-                      </tr>
-                      <tr className="border-b">
-                        <td className="px-6 py-4 font-medium">Custom Reports</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-orange-500">Limited</td>
-                        <td className="px-6 py-4 text-orange-500">Limited</td>
-                      </tr>
-                      <tr className="border-b">
-                        <td className="px-6 py-4 font-medium">Team Collaboration</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-red-600">✗</td>
-                        <td className="px-6 py-4 text-red-600">✗</td>
-                        <td className="px-6 py-4 text-orange-500">Limited</td>
-                      </tr>
-                      <tr className="border-b">
-                        <td className="px-6 py-4 font-medium">API Access</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                        <td className="px-6 py-4 text-red-600">✗</td>
-                        <td className="px-6 py-4 text-red-600">✗</td>
-                        <td className="px-6 py-4 text-green-600">✓</td>
-                      </tr>
-                      <tr>
-                        <td className="px-6 py-4 font-medium">Price</td>
-                        <td className="px-6 py-4">From $19.99/mo</td>
-                        <td className="px-6 py-4">From $159*</td>
-                        <td className="px-6 py-4">From $29.95/mo</td>
-                        <td className="px-6 py-4">From $15/mo</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <p className="text-sm text-gray-600 mt-2">*One-time purchase</p>
+                        </thead>
+                        <tbody>
+                          <tr className="border-b">
+                              <td className="px-6 py-4 font-medium">Property Analysis</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                          </tr>
+                          <tr className="border-b">
+                              <td className="px-6 py-4 font-medium">Cloud-Based</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-orange-500">Limited</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                          </tr>
+                          <tr className="border-b">
+                              <td className="px-6 py-4 font-medium">Mobile Access</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-red-600">✗</td>
+                              <td className="px-6 py-4 text-orange-500">Limited</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                          </tr>
+                          <tr className="border-b">
+                              <td className="px-6 py-4 font-medium">Live Market Data</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-red-600">✗</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-orange-500">Limited</td>
+                          </tr>
+                          <tr className="border-b">
+                              <td className="px-6 py-4 font-medium">Custom Reports</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-orange-500">Limited</td>
+                              <td className="px-6 py-4 text-orange-500">Limited</td>
+                          </tr>
+                          <tr className="border-b">
+                              <td className="px-6 py-4 font-medium">Team Collaboration</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-red-600">✗</td>
+                              <td className="px-6 py-4 text-red-600">✗</td>
+                              <td className="px-6 py-4 text-orange-500">Limited</td>
+                          </tr>
+                          <tr className="border-b">
+                              <td className="px-6 py-4 font-medium">API Access</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                              <td className="px-6 py-4 text-red-600">✗</td>
+                              <td className="px-6 py-4 text-red-600">✗</td>
+                              <td className="px-6 py-4 text-green-600">✓</td>
+                          </tr>
+                          <tr>
+                              <td className="px-6 py-4 font-medium">Price</td>
+                              <td className="px-6 py-4">From $19.99/mo</td>
+                              <td className="px-6 py-4">From $159*</td>
+                              <td className="px-6 py-4">From $29.95/mo</td>
+                              <td className="px-6 py-4">From $15/mo</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="text-sm text-gray-600 mt-2">*One-time purchase</p>
               </CardContent>
             </Card>
           </TabsContent>
