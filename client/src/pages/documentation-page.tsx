@@ -423,6 +423,88 @@ export default function DocumentationPage() {
                     <p className="text-gray-600">Connect with other investors to share insights and strategies.</p>
                   </div>
                 </div>
+
+                <div className="mt-12 border-t pt-10">
+                  <h2 className="text-2xl font-bold text-primary mb-6">Our Advanced Technology</h2>
+                  <p className="text-gray-700 mb-6">
+                    REIAnalysis leverages cutting-edge technology to provide you with deeper insights, 
+                    more accurate analysis, and a more intuitive user experience than traditional real estate analysis tools.
+                  </p>
+
+                  <div className="grid md:grid-cols-2 gap-8">
+                    <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
+                      <div className="bg-gradient-to-r from-blue-50 to-primary/5 p-4 border-b">
+                        <h3 className="text-xl font-bold text-primary">AI-Powered Analysis</h3>
+                      </div>
+                      <div className="p-5">
+                        <p className="text-gray-700 mb-4">
+                          Our platform uses advanced artificial intelligence to analyze property data and market trends, providing predictive insights that help you make better investment decisions.
+                        </p>
+                        <ul className="space-y-2">
+                          <li className="flex items-start">
+                            <svg className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span className="text-gray-700">Predictive analytics for property values based on historical data and real-time market conditions</span>
+                          </li>
+                          <li className="flex items-start">
+                            <svg className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span className="text-gray-700">Automatic identification of undervalued properties based on your criteria</span>
+                          </li>
+                          <li className="flex items-start">
+                            <svg className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span className="text-gray-700">Natural language processing for simple, conversational property analysis</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
+                      <div className="bg-gradient-to-r from-blue-50 to-primary/5 p-4 border-b">
+                        <h3 className="text-xl font-bold text-primary">Real-Time Market Insights</h3>
+                      </div>
+                      <div className="p-5">
+                        <p className="text-gray-700 mb-4">
+                          Stay ahead of market trends with real-time data analysis and customizable alerts that notify you of opportunities matching your investment criteria.
+                        </p>
+                        <ul className="space-y-2">
+                          <li className="flex items-start">
+                            <svg className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span className="text-gray-700">Visual market heat maps to identify emerging investment hot spots</span>
+                          </li>
+                          <li className="flex items-start">
+                            <svg className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span className="text-gray-700">Sentiment analysis from news and social media to identify market trends</span>
+                          </li>
+                          <li className="flex items-start">
+                            <svg className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span className="text-gray-700">Customizable alerts for price changes or properties matching your criteria</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-gradient-to-r from-primary/5 to-blue-50 p-6 rounded-lg mt-8 border shadow-sm">
+                    <h3 className="text-xl font-bold text-primary mb-3">Learn How Our Technology Makes a Difference</h3>
+                    <p className="text-gray-700 mb-4">
+                      Join our weekly webinar where we demonstrate how our advanced technology can help you make better investment decisions, spot opportunities others miss, and save time on analysis.
+                    </p>
+                    <button className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-md font-medium">
+                      Register for Next Webinar
+                    </button>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
