@@ -6,7 +6,7 @@ import { Features } from "@/components/landing/features";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { VideoShowcase } from "@/components/landing/video-showcase";
 import { Testimonials } from "@/components/landing/testimonials";
-import { Pricing } from "@/components/landing/pricing";
+import { PricingNew } from "@/components/landing/pricing-new";
 import { FinalCTA } from "@/components/landing/final-cta";
 
 export default function HomePage() {
@@ -19,7 +19,7 @@ export default function HomePage() {
         <HowItWorks />
         <VideoShowcase />
         <Testimonials />
-        <Pricing />
+        <PricingNew />
         <FinalCTA />
       </main>
       <PublicFooter />

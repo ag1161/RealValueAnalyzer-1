@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Check, X, Briefcase, CheckCircle, Star, BuildingIcon, Users, Crown, Clock, FileCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 // Pricing plan data with feature icons
 const plans = [
@@ -64,19 +65,6 @@ const plans = [
     hoverColor: "hover:bg-gray-50",
   },
 ];
-
-export function Pricing() {
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-  
-  // Calculate annual price with 20% discount
-  const getPrice = (basePrice: string, cycle: 'monthly' | 'annual') => {
-    const price = parseInt(basePrice);
-    if (cycle === 'annual') {
-      return (price * 12 * 0.8).toFixed(0); // 20% discount
-    }
-    return basePrice;
-  };
   
   return (
     <section id="pricing" className="py-24 bg-gray-50">
