@@ -441,7 +441,7 @@ export default function DocumentationPage() {
                               <th className="px-6 py-3 font-semibold">RealData</th>
                               <th className="px-6 py-3 font-semibold">PropAnalyzer</th>
                               <th className="px-6 py-3 font-semibold">DealCheck</th>
-                      </tr>
+                          </tr>
                         </thead>
                         <tbody>
                           <tr className="border-b">
