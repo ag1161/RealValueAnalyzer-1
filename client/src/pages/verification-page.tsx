@@ -105,6 +105,54 @@ export default function VerificationPage() {
     }
   };
   
+  // Handle auto-verification (testing only)
+  const handleAutoVerify = async () => {
+    if (!user?.username) return;
+    
+    try {
+      const response = await fetch('/api/auto-verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ username: user.username }),
+        credentials: 'include'
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Auto-verification successful",
+          description: "Your account has been automatically verified for testing",
+          variant: "default"
+        });
+        
+        // Update user data in cache
+        const updatedUser = { ...user, isVerified: true };
+        setUser(updatedUser);
+        queryClient.setQueryData(['/api/user'], updatedUser);
+        
+        // Redirect to dashboard
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 1000);
+      } else {
+        const error = await response.json();
+        toast({
+          title: "Auto-verification failed",
+          description: error.message || "Please try again",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Auto-verification error:', error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred during auto-verification",
+        variant: "destructive"
+      });
+    }
+  };
+  
   // Handle resend verification code
   const handleResendCode = async () => {
     setResendDisabled(true);
@@ -128,6 +176,14 @@ export default function VerificationPage() {
           title: "Sending failed",
           description: error.message || "Failed to send verification code",
           variant: "destructive"
+        });
+        
+        // Suggest auto-verification as fallback
+        toast({
+          title: "Try auto-verification",
+          description: "Email sending failed. You can use auto-verification for testing purposes.",
+          variant: "default",
+          duration: 10000
         });
       }
     } catch (error) {
@@ -225,11 +281,21 @@ export default function VerificationPage() {
           </Button>
           
           <div className="text-center text-sm text-gray-500 mt-4">
-            <Link href="/auth">
-              <Button variant="ghost" className="gap-1">
-                <ArrowLeft className="h-4 w-4" /> Back to login
+            <div className="flex flex-col gap-2">
+              <Button 
+                variant="outline" 
+                className="gap-1 w-full" 
+                onClick={handleAutoVerify}
+              >
+                Auto-Verify (Testing Only)
               </Button>
-            </Link>
+              
+              <Link href="/auth">
+                <Button variant="ghost" className="gap-1">
+                  <ArrowLeft className="h-4 w-4" /> Back to login
+                </Button>
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>

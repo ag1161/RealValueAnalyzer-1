@@ -9,7 +9,10 @@ mailService.setApiKey(process.env.SENDGRID_API_KEY);
 
 interface EmailParams {
   to: string;
-  from: string;
+  from: {
+    email: string;
+    name: string;
+  } | string;
   subject: string;
   text?: string;
   html?: string;
@@ -61,7 +64,7 @@ export function generateVerificationCode(length: number = 6): string {
 export async function sendVerificationEmail(email: string, verificationCode: string): Promise<boolean> {
   const params: EmailParams = {
     to: email,
-    from: 'noreply@example.com', // Use the verified sender email from your SendGrid account
+    from: 'noreply@reipro.io', // Use a domain that's verified in your SendGrid account
     subject: 'Your Verification Code for REI Analysis',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 5px;">

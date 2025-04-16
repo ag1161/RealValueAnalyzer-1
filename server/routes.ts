@@ -82,6 +82,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Testing only route - use this to automatically verify an account
+  app.post("/api/auto-verify", async (req, res) => {
+    try {
+      const { username } = req.body;
+      
+      if (!username) {
+        return res.status(400).json({ message: "Username is required" });
+      }
+      
+      // Get user by username
+      const user = await storage.getUserByUsername(username);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Update user as verified
+      const updatedUser = await storage.updateUserVerification(user.id, true);
+      
+      // Return success response
+      return res.json({ 
+        success: true, 
+        message: "Account automatically verified for testing" 
+      });
+      
+    } catch (error) {
+      console.error("Auto verification error:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Auto verification failed" 
+      });
+    }
+  });
+  
   app.post("/api/resend-verification", requireAuth, async (req, res) => {
     try {
       const user = req.user;
