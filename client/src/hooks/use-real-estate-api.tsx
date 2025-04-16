@@ -165,6 +165,105 @@ export function useRealEstateApi() {
     });
   };
   
+  // Mutation to get property details
+  const getPropertyMutation = useMutation({
+    mutationFn: async (address: string) => {
+      const response = await apiRequest(
+        "GET", 
+        `/api/real-estate/property?address=${encodeURIComponent(address)}`
+      );
+      return response.json() as Promise<PropertyDetails>;
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error Fetching Property",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutation to get rental estimate
+  const getRentalEstimateMutation = useMutation({
+    mutationFn: async (params: {
+      address: string;
+      bedrooms: number;
+      bathrooms: number;
+      propertyType: string;
+      squareFootage: number;
+    }) => {
+      const urlParams = new URLSearchParams({
+        address: params.address,
+        bedrooms: params.bedrooms.toString(),
+        bathrooms: params.bathrooms.toString(),
+        propertyType: params.propertyType,
+        squareFootage: params.squareFootage.toString(),
+      });
+      
+      const response = await apiRequest(
+        "GET", 
+        `/api/real-estate/rental-estimate?${urlParams.toString()}`
+      );
+      
+      return response.json() as Promise<{ rentalEstimate: number }>;
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error Fetching Rental Estimate",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutation to get market data
+  const getMarketDataMutation = useMutation({
+    mutationFn: async (zipCode: string) => {
+      const response = await apiRequest(
+        "GET", 
+        `/api/real-estate/market-data?zipCode=${encodeURIComponent(zipCode)}`
+      );
+      
+      return response.json() as Promise<MarketData>;
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error Fetching Market Data",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutation to get comparable properties
+  const getComparablePropertiesMutation = useMutation({
+    mutationFn: async (params: {
+      address: string;
+      radius?: number;
+      limit?: number;
+    }) => {
+      const urlParams = new URLSearchParams({
+        address: params.address,
+        radius: (params.radius || 1).toString(),
+        limit: (params.limit || 5).toString(),
+      });
+      
+      const response = await apiRequest(
+        "GET", 
+        `/api/real-estate/comparable-properties?${urlParams.toString()}`
+      );
+      
+      return response.json() as Promise<ComparableProperty[]>;
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error Fetching Comparable Properties",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   return {
     apiKeySet,
     setApiKeyMutation,
@@ -172,5 +271,9 @@ export function useRealEstateApi() {
     useRentalEstimate,
     useMarketData,
     useComparableProperties,
+    getPropertyMutation,
+    getRentalEstimateMutation,
+    getMarketDataMutation,
+    getComparablePropertiesMutation
   };
 }

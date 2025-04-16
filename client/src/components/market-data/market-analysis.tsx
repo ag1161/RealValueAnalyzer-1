@@ -2,155 +2,265 @@ import { useState } from "react";
 import { useRealEstateApi } from "@/hooks/use-real-estate-api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, X, TrendingUp, TrendingDown, Minus } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import { TrendingUp, TrendingDown, Minus, Timer, Home, LineChart, Thermometer } from "lucide-react";
+import { MarketData } from "@/hooks/use-real-estate-api";
 
 export function MarketAnalysis() {
+  const { getMarketDataMutation } = useRealEstateApi();
   const [zipCode, setZipCode] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const { apiKeySet, setApiKeyMutation } = useRealEstateApi();
-  const { data: marketData, isLoading, isError, error } = useRealEstateApi().useMarketData(
-    searchQuery,
-    !!searchQuery && (apiKeySet || setApiKeyMutation.isSuccess)
-  );
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleMarketSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (zipCode.trim()) {
-      setSearchQuery(zipCode.trim());
+    if (zipCode.trim() && zipCode.length === 5) {
+      getMarketDataMutation.mutate(zipCode);
     }
   };
 
-  const clearSearch = () => {
-    setZipCode("");
-    setSearchQuery("");
-  };
-
-  const getTrendIcon = (trend: 'up' | 'down' | 'stable') => {
-    switch (trend) {
-      case 'up':
-        return <TrendingUp className="h-5 w-5 text-green-500" />;
-      case 'down':
-        return <TrendingDown className="h-5 w-5 text-red-500" />;
-      case 'stable':
-        return <Minus className="h-5 w-5 text-amber-500" />;
-    }
-  };
-
+  const marketData = getMarketDataMutation.data;
+  
   return (
-    <div className="w-full">
-      <Card>
-        <CardHeader>
-          <CardTitle>Market Analysis</CardTitle>
-          <CardDescription>
-            Get real estate market data for a specific zip code
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSearch} className="flex gap-2">
-            <div className="relative flex-1">
-              <Input
-                placeholder="Enter zip code"
-                value={zipCode}
-                onChange={(e) => setZipCode(e.target.value)}
-                className="pr-8"
-                disabled={!apiKeySet && !setApiKeyMutation.isSuccess}
-                maxLength={10}
-              />
-              {zipCode && (
-                <button
-                  type="button"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  onClick={clearSearch}
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-            <Button 
-              type="submit" 
-              disabled={!zipCode.trim() || !apiKeySet && !setApiKeyMutation.isSuccess}
-            >
-              Analyze
-            </Button>
-          </form>
-
-          {isLoading && (
-            <div className="flex justify-center items-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-            </div>
-          )}
-
-          {isError && (
-            <Alert variant="destructive" className="mt-4">
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>
-                {error instanceof Error 
-                  ? error.message 
-                  : "Failed to load market data. Please check the zip code and try again."}
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {marketData && (
-            <div className="mt-6 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-1">Median Home Price</h3>
-                    <p className="text-2xl font-bold">${marketData.medianSoldPrice.toLocaleString()}</p>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-1">Average Price Per Sq Ft</h3>
-                    <p className="text-2xl font-bold">${marketData.avgPricePerSqFt.toLocaleString()}</p>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-1">Median Monthly Rent</h3>
-                    <p className="text-2xl font-bold">${marketData.medianRentalPrice.toLocaleString()}</p>
-                  </div>
-                </div>
-                
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-1">Average Cap Rate</h3>
-                    <p className="text-2xl font-bold">{marketData.avgCapRate.toFixed(2)}%</p>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-1">Average Days on Market</h3>
-                    <p className="text-2xl font-bold">{marketData.daysOnMarket} days</p>
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-sm font-medium text-muted-foreground mb-1">Market Trend</h3>
-                    <div className="flex items-center gap-2">
-                      {getTrendIcon(marketData.marketTrend)}
-                      <p className="text-lg font-medium capitalize">{marketData.marketTrend}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="pt-2">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-sm font-medium text-muted-foreground">Market Health Index</h3>
-                  <span className="text-sm font-bold">{marketData.marketHealthIndex} / 10</span>
-                </div>
-                <Progress value={marketData.marketHealthIndex * 10} className="h-2" />
-              </div>
-              
-              <div className="pt-2">
-                <h3 className="text-sm font-medium text-muted-foreground mb-2">Available Inventory</h3>
-                <p className="text-lg">{marketData.inventoryCount.toLocaleString()} properties</p>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+    <div className="space-y-6">
+      <div className="md:w-2/3 lg:w-1/2">
+        <form onSubmit={handleMarketSearch} className="flex gap-2">
+          <div className="flex-1">
+            <Input
+              placeholder="Enter ZIP code"
+              value={zipCode}
+              onChange={(e) => setZipCode(e.target.value)}
+              maxLength={5}
+              className="w-full"
+            />
+          </div>
+          <Button 
+            type="submit" 
+            disabled={!zipCode.trim() || zipCode.length !== 5 || getMarketDataMutation.isPending}
+          >
+            Search
+          </Button>
+        </form>
+      </div>
+      
+      {getMarketDataMutation.isPending ? (
+        <MarketDataSkeleton />
+      ) : marketData ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <MarketMetricCard 
+            title="Median Sale Price" 
+            value={formatCurrency(marketData.medianSoldPrice)}
+            icon={<Home className="h-5 w-5 text-primary" />}
+          />
+          <MarketMetricCard 
+            title="Median Rental Price" 
+            value={formatCurrency(marketData.medianRentalPrice)}
+            subtext="per month"
+            icon={<Home className="h-5 w-5 text-primary" />}
+          />
+          <MarketMetricCard 
+            title="Avg Price Per Sq Ft" 
+            value={`$${Math.round(marketData.avgPricePerSqFt)}`}
+            icon={<LineChart className="h-5 w-5 text-primary" />}
+          />
+          <MarketMetricCard 
+            title="Average Cap Rate" 
+            value={`${(marketData.avgCapRate * 100).toFixed(2)}%`}
+            icon={<LineChart className="h-5 w-5 text-primary" />}
+          />
+          <MarketMetricCard 
+            title="Market Trend" 
+            value={getTrendText(marketData.marketTrend)}
+            icon={getTrendIcon(marketData.marketTrend)}
+          />
+          <MarketMetricCard 
+            title="Avg Days on Market" 
+            value={marketData.daysOnMarket.toString()}
+            icon={<Timer className="h-5 w-5 text-primary" />}
+          />
+          <MarketMetricCard 
+            title="Inventory Count" 
+            value={marketData.inventoryCount.toString()}
+            icon={<Home className="h-5 w-5 text-primary" />}
+          />
+          <MarketMetricCard 
+            title="Market Health" 
+            value={`${marketData.marketHealthIndex}/10`}
+            icon={<Thermometer className="h-5 w-5 text-primary" />}
+          />
+          <MarketSummaryCard marketData={marketData} />
+        </div>
+      ) : getMarketDataMutation.isError ? (
+        <div className="p-6 text-center text-muted-foreground">
+          <p>Error loading market data.</p>
+          <p className="text-sm">{getMarketDataMutation.error?.message}</p>
+        </div>
+      ) : (
+        <div className="p-6 text-center text-muted-foreground">
+          <LineChart className="mx-auto h-12 w-12 opacity-20" />
+          <p className="mt-2">Enter a ZIP code to view market analysis</p>
+        </div>
+      )}
     </div>
+  );
+}
+
+// Formatter for currency values
+function formatCurrency(value: number) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+// Helper to get human-readable trend text
+function getTrendText(trend: 'up' | 'down' | 'stable') {
+  switch(trend) {
+    case 'up': return 'Rising';
+    case 'down': return 'Declining';
+    default: return 'Stable';
+  }
+}
+
+// Helper to get trend icon
+function getTrendIcon(trend: 'up' | 'down' | 'stable') {
+  switch(trend) {
+    case 'up': 
+      return <TrendingUp className="h-5 w-5 text-emerald-500" />;
+    case 'down': 
+      return <TrendingDown className="h-5 w-5 text-red-500" />;
+    default: 
+      return <Minus className="h-5 w-5 text-amber-500" />;
+  }
+}
+
+// Skeleton for loading state
+function MarketDataSkeleton() {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {[...Array(8)].map((_, i) => (
+        <Card key={i}>
+          <CardContent className="p-6">
+            <div className="space-y-4">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-32" />
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+// Card component for market metrics
+function MarketMetricCard({ 
+  title, 
+  value, 
+  subtext, 
+  icon 
+}: { 
+  title: string; 
+  value: string; 
+  subtext?: string; 
+  icon: React.ReactNode;
+}) {
+  return (
+    <Card>
+      <CardContent className="p-6">
+        <div className="flex justify-between items-start">
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">{title}</p>
+            <div>
+              <p className="text-2xl font-bold">{value}</p>
+              {subtext && <p className="text-xs text-muted-foreground">{subtext}</p>}
+            </div>
+          </div>
+          <div className="mt-1">
+            {icon}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Market summary card with investment analysis
+function MarketSummaryCard({ marketData }: { marketData: MarketData }) {
+  // Calculate rent-to-price ratio (gross yield)
+  const rentToPriceRatio = (marketData.medianRentalPrice * 12) / marketData.medianSoldPrice;
+  const rentToPricePercentage = (rentToPriceRatio * 100).toFixed(2);
+  
+  // Determine if market is good for cash flow
+  const isCashFlowPositive = marketData.avgCapRate > 0.05;
+  
+  // Determine if market is appreciating
+  const isAppreciating = marketData.marketTrend === 'up';
+  
+  // Overall investment rating
+  let investmentRating: string;
+  if (marketData.marketHealthIndex >= 7 && isCashFlowPositive) {
+    investmentRating = "Strong";
+  } else if (marketData.marketHealthIndex >= 5) {
+    investmentRating = "Moderate";
+  } else {
+    investmentRating = "Challenging";
+  }
+  
+  return (
+    <Card className="md:col-span-2 lg:col-span-3">
+      <CardContent className="p-6">
+        <h3 className="text-lg font-medium mb-4">Market Summary</h3>
+        <div className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Rent-to-Price Ratio</p>
+              <p className="font-medium">{rentToPricePercentage}%</p>
+              <p className="text-xs text-muted-foreground">
+                {parseFloat(rentToPricePercentage) > 8 
+                  ? "Good for cash flow" 
+                  : "Lower cash flow potential"}
+              </p>
+            </div>
+            
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Market Liquidity</p>
+              <p className="font-medium">
+                {marketData.daysOnMarket < 30 ? "High" : 
+                 marketData.daysOnMarket < 60 ? "Moderate" : "Low"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Based on {marketData.daysOnMarket} days on market
+              </p>
+            </div>
+            
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Investment Rating</p>
+              <p className="font-medium">{investmentRating}</p>
+              <p className="text-xs text-muted-foreground">
+                Based on market health and metrics
+              </p>
+            </div>
+          </div>
+          
+          <Separator />
+          
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">Investment Strategy Recommendation</p>
+            <p className="text-sm">
+              {isAppreciating && isCashFlowPositive 
+                ? "This market offers good potential for both cash flow and appreciation. Consider a buy-and-hold strategy with long-term financing."
+                : isAppreciating 
+                  ? "This market shows strong appreciation potential but lower cash flow. Consider value-add properties or focusing on appreciation gains."
+                  : isCashFlowPositive 
+                    ? "This market offers strong cash flow but limited appreciation. Focus on maximizing rental income and operational efficiency."
+                    : "This market presents challenges for both cash flow and appreciation. Look for deeply discounted properties or special situations."}
+            </p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
