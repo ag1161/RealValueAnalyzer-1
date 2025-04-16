@@ -12,6 +12,7 @@ import PortfolioPage from "@/pages/portfolio-page-new";
 import PropertyDetailsPage from "@/pages/property-details-page";
 import SettingsPage from "@/pages/settings-page";
 import CheckoutPage from "@/pages/checkout-page";
+import VerificationPage from "@/pages/verification-page";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -21,13 +22,16 @@ function Router() {
       <Route path="/auth" component={AuthPage} />
       <Route path="/test-auth" component={TestAuth} />
       <Route path="/forgot-password" component={ForgotPasswordPage} />
-      {/* Make dashboard a regular route without protection for debugging */}
-      <Route path="/dashboard" component={DashboardPage} />
-      <Route path="/analysis/:id?" component={AnalysisPage} />
-      <Route path="/reports/:id?" component={ReportsPage} />
-      <Route path="/portfolio" component={PortfolioPage} />
-      <Route path="/property/:id" component={PropertyDetailsPage} />
-      <Route path="/settings" component={SettingsPage} />
+      <Route path="/verify" component={VerificationPage} />
+      
+      {/* Protected routes - require authentication and verification */}
+      <ProtectedRoute path="/dashboard" component={DashboardPage} requireVerification={true} />
+      <ProtectedRoute path="/analysis/:id?" component={AnalysisPage} requireVerification={true} />
+      <ProtectedRoute path="/reports/:id?" component={ReportsPage} requireVerification={true} />
+      <ProtectedRoute path="/portfolio" component={PortfolioPage} requireVerification={true} />
+      <ProtectedRoute path="/property/:id" component={PropertyDetailsPage} requireVerification={true} />
+      <ProtectedRoute path="/settings" component={SettingsPage} requireVerification={true} />
+      
       <Route path="/checkout/:planId?/:billingCycle?">
         {(params: any) => <CheckoutPage 
           planId={params.params?.planId} 

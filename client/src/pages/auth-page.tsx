@@ -114,16 +114,16 @@ export default function AuthPage() {
     }
   };
 
-  // Redirect to dashboard if already logged in
+  // Redirect to appropriate page if already logged in
   useEffect(() => {
     if (user) {
       // Check if the user needs verification
       const needsVerification = user.phoneNumber && !user.isVerified;
       
-      // If verification is needed, redirect to verification page or display message
+      // If verification is needed, redirect to verification page
       if (needsVerification) {
-        console.log("User needs phone verification, redirecting to verification section");
-        navigate("/dashboard?verify=true");
+        console.log("User needs phone verification, redirecting to verification page");
+        navigate("/verify");
       } else {
         // Regular login flow - redirect to dashboard
         navigate("/dashboard");
@@ -132,8 +132,8 @@ export default function AuthPage() {
       // If navigate doesn't work, force a hard redirect after a short delay
       const redirectTimer = setTimeout(() => {
         if (window.location.pathname === "/auth") {
-          console.log("Forcing hard redirect to dashboard");
-          const redirectUrl = needsVerification ? "/dashboard?verify=true" : "/dashboard";
+          console.log("Forcing hard redirect");
+          const redirectUrl = needsVerification ? "/verify" : "/dashboard";
           window.location.replace(redirectUrl);
         }
       }, 300);
@@ -192,31 +192,37 @@ export default function AuthPage() {
       // Update query client cache
       localQueryClient.setQueryData(["/api/user"], userData);
       
+      // Determine where to redirect based on verification status
+      const needsVerification = userData.phoneNumber && !userData.isVerified;
+      const redirectUrl = needsVerification ? '/verify' : '/dashboard';
+      
       // Show success message
       toast({
         title: "Login Successful!",
-        description: "You are now logged in. Redirecting to dashboard...",
+        description: needsVerification 
+          ? "Please verify your phone number to continue."
+          : "You are now logged in. Redirecting to dashboard...",
       });
       
       // Use window.location with full URL path to ensure no path resolution issues
-      const fullDashboardUrl = new URL('/dashboard', window.location.origin).href;
-      console.log("Redirecting to dashboard:", fullDashboardUrl);
+      const fullRedirectUrl = new URL(redirectUrl, window.location.origin).href;
+      console.log(`Redirecting to ${redirectUrl}:`, fullRedirectUrl);
       
       // Try multiple approaches to make the redirect happen
       try {
         // First attempt with href (most reliable)
-        window.location.href = fullDashboardUrl;
+        window.location.href = fullRedirectUrl;
         
         // Add a fallback with timeout
         setTimeout(() => {
-          if (window.location.pathname !== '/dashboard') {
-            console.log("Fallback redirect to dashboard");
-            window.location.href = "/dashboard";
+          if (window.location.pathname !== redirectUrl) {
+            console.log(`Fallback redirect to ${redirectUrl}`);
+            window.location.href = redirectUrl;
           }
         }, 200);
       } catch (err) {
         console.error("Redirect error:", err);
-        navigate("/dashboard");
+        navigate(redirectUrl);
       }
     } catch (error) {
       console.error("Login error:", error);
