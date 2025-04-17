@@ -54,32 +54,26 @@ const API_KEY_STORAGE_KEY = 'REALTY_MOLE_API_KEY';
 
 export function useRealEstateApi() {
   const { toast } = useToast();
-  const [isApiKeySet, setIsApiKeySet] = useState<boolean>(false);
+  const [isApiKeySet, setIsApiKeySet] = useState<boolean>(true); // Default to true as we're using environment variable
   
-  // Check if API key is stored in localStorage
-  useEffect(() => {
-    const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
-    setIsApiKeySet(!!apiKey);
-  }, []);
+  // No need to check localStorage, we're using environment variable
   
-  // Mutation to set API key
+  // Mutation to verify API connection
   const setApiKeyMutation = useMutation({
-    mutationFn: async (apiKey: string) => {
+    mutationFn: async () => {
       // Test the API key with a simple request
-      const res = await apiRequest("POST", "/api/real-estate/test-api-key", { apiKey });
+      const res = await apiRequest("POST", "/api/real-estate/test-api-key", {});
       const data = await res.json();
       
       if (data.success) {
-        localStorage.setItem(API_KEY_STORAGE_KEY, apiKey);
-        setIsApiKeySet(true);
-        return apiKey;
+        return true;
       } else {
-        throw new Error(data.message || "Invalid API key");
+        throw new Error(data.message || "API connection failed");
       }
     },
     onError: (error: Error) => {
       toast({
-        title: "API Key Error",
+        title: "API Connection Error",
         description: error.message,
         variant: "destructive",
       });
@@ -89,13 +83,8 @@ export function useRealEstateApi() {
   // Mutation to search for property details
   const getPropertyMutation = useMutation({
     mutationFn: async (address: string): Promise<PropertyDetails> => {
-      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
-      if (!apiKey) {
-        throw new Error("API key not set. Please set your API key first.");
-      }
-      
+      // Using environment variable on server, no need to pass apiKey
       const res = await apiRequest("POST", "/api/real-estate/property", { 
-        apiKey,
         address
       });
       
@@ -124,13 +113,8 @@ export function useRealEstateApi() {
       propertyType: string;
       squareFootage: number;
     }) => {
-      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
-      if (!apiKey) {
-        throw new Error("API key not set. Please set your API key first.");
-      }
-      
+      // Using environment variable on server, no need to pass apiKey
       const res = await apiRequest("POST", "/api/real-estate/rental-estimate", { 
-        apiKey,
         ...params
       });
       
@@ -153,13 +137,8 @@ export function useRealEstateApi() {
   // Mutation to get market data
   const getMarketDataMutation = useMutation({
     mutationFn: async (zipCode: string): Promise<MarketData> => {
-      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
-      if (!apiKey) {
-        throw new Error("API key not set. Please set your API key first.");
-      }
-      
+      // Using environment variable on server, no need to pass apiKey
       const res = await apiRequest("POST", "/api/real-estate/market-data", { 
-        apiKey,
         zipCode 
       });
       
@@ -185,13 +164,8 @@ export function useRealEstateApi() {
       address: string;
       radius?: number;
     }): Promise<ComparableProperty[]> => {
-      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
-      if (!apiKey) {
-        throw new Error("API key not set. Please set your API key first.");
-      }
-      
+      // Using environment variable on server, no need to pass apiKey
       const res = await apiRequest("POST", "/api/real-estate/comparable-properties", { 
-        apiKey,
         address: params.address,
         radius: params.radius || 1
       });
