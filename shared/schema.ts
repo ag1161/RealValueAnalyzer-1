@@ -340,3 +340,216 @@ export const propertyAlertSchema = z.object({
   notificationMethod: z.enum(["email", "sms", "both"]),
   frequency: z.enum(["immediate", "daily", "weekly"]),
 });
+
+// Deal Sourcing Tables
+
+// DealCriteria table - stores user criteria for automated deal sourcing
+export const dealCriteria = pgTable("deal_criteria", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  locationTypes: text("location_types").array(), // urban, suburban, rural
+  propertyTypes: text("property_types").array(), // single-family, multi-family, condo, etc.
+  minPrice: numeric("min_price", { precision: 10, scale: 2 }),
+  maxPrice: numeric("max_price", { precision: 10, scale: 2 }),
+  minROI: real("min_roi"),
+  minCapRate: real("min_cap_rate"),
+  minCashFlow: numeric("min_cash_flow", { precision: 10, scale: 2 }),
+  minBeds: integer("min_beds"),
+  minBaths: real("min_baths"),
+  minSqft: integer("min_sqft"),
+  maxYearBuilt: integer("max_year_built"),
+  states: text("states").array(),
+  cities: text("cities").array(),
+  zipCodes: text("zip_codes").array(),
+  isActive: boolean("is_active").default(true),
+  searchFrequency: text("search_frequency").default('daily'), // daily, weekly
+  notificationMethod: text("notification_method").default('email'), // email, sms, both
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const dealCriteriaRelations = relations(dealCriteria, ({ one }) => ({
+  user: one(users, {
+    fields: [dealCriteria.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertDealCriteriaSchema = createInsertSchema(dealCriteria).omit({
+  id: true, 
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertDealCriteria = z.infer<typeof insertDealCriteriaSchema>;
+export type DealCriteria = typeof dealCriteria.$inferSelect;
+
+// Sourced properties table - Potential investment properties found by the system
+export const sourcedProperties = pgTable("sourced_properties", {
+  id: serial("id").primaryKey(),
+  criteriaId: integer("criteria_id").references(() => dealCriteria.id, { onDelete: "set null" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  address: text("address").notNull(),
+  city: text("city").notNull(),
+  state: text("state").notNull(),
+  zipCode: text("zip_code").notNull(),
+  propertyType: text("property_type").notNull(),
+  price: numeric("price", { precision: 10, scale: 2 }).notNull(),
+  beds: integer("beds"),
+  baths: real("baths"),
+  squareFootage: integer("square_footage"),
+  yearBuilt: integer("year_built"),
+  lotSize: numeric("lot_size", { precision: 10, scale: 2 }),
+  estimatedValue: numeric("estimated_value", { precision: 10, scale: 2 }),
+  estimatedRent: numeric("estimated_rent", { precision: 10, scale: 2 }),
+  estimatedCapRate: real("estimated_cap_rate"),
+  estimatedCashFlow: numeric("estimated_cash_flow", { precision: 10, scale: 2 }),
+  estimatedROI: real("estimated_roi"),
+  source: text("source").notNull(), // zillow, redfin, mls, wholesaler, etc.
+  sourceUrl: text("source_url"),
+  status: text("status").default('new').notNull(), // new, viewed, saved, rejected
+  notes: text("notes"),
+  aiAnalysisScore: real("ai_analysis_score"), // AI scoring of property
+  aiAnalysis: json("ai_analysis"), // Detailed AI analysis as JSON
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  // Images and media can be added as arrays or in a separate table
+});
+
+export const sourcedPropertiesRelations = relations(sourcedProperties, ({ one }) => ({
+  user: one(users, {
+    fields: [sourcedProperties.userId],
+    references: [users.id],
+  }),
+  criteria: one(dealCriteria, {
+    fields: [sourcedProperties.criteriaId],
+    references: [dealCriteria.id],
+  }),
+}));
+
+export const insertSourcedPropertySchema = createInsertSchema(sourcedProperties).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSourcedProperty = z.infer<typeof insertSourcedPropertySchema>;
+export type SourcedProperty = typeof sourcedProperties.$inferSelect;
+
+// DealCriteria validation schema
+export const dealCriteriaSchema = z.object({
+  name: z.string().min(2, "Criteria name must be at least 2 characters"),
+  locationTypes: z.array(z.string()).optional(),
+  propertyTypes: z.array(z.string()).optional(),
+  minPrice: z.number().optional(),
+  maxPrice: z.number().optional(),
+  minROI: z.number().optional(),
+  minCapRate: z.number().optional(),
+  minCashFlow: z.number().optional(),
+  minBeds: z.number().optional(),
+  minBaths: z.number().optional(),
+  minSqft: z.number().optional(),
+  maxYearBuilt: z.number().optional(),
+  states: z.array(z.string()).optional(),
+  cities: z.array(z.string()).optional(),
+  zipCodes: z.array(z.string()).optional(),
+  isActive: z.boolean().default(true),
+  searchFrequency: z.enum(["daily", "weekly"]).default("daily"),
+  notificationMethod: z.enum(["email", "sms", "both"]).default("email"),
+});
+
+// Integration Tables
+
+// IntegrationProvider table - Available integration providers 
+export const integrationProviders = pgTable("integration_providers", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // crm, accounting, property_management, etc.
+  description: text("description").notNull(),
+  logoUrl: text("logo_url"),
+  authType: text("auth_type").notNull(), // oauth, api_key, credentials
+  authUrl: text("auth_url"),
+  tokenUrl: text("token_url"),
+  apiBaseUrl: text("api_base_url"),
+  clientId: text("client_id"),
+  scopes: text("scopes").array(),
+  redirectUri: text("redirect_uri"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertIntegrationProviderSchema = createInsertSchema(integrationProviders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertIntegrationProvider = z.infer<typeof insertIntegrationProviderSchema>;
+export type IntegrationProvider = typeof integrationProviders.$inferSelect;
+
+// UserIntegrations table - User's connected integrations
+export const userIntegrations = pgTable("user_integrations", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  providerId: integer("provider_id").notNull().references(() => integrationProviders.id, { onDelete: "cascade" }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  tokenExpiry: timestamp("token_expiry"),
+  apiKey: text("api_key"),
+  accountId: text("account_id"),
+  status: text("status").default("active").notNull(), // active, expired, revoked
+  metadata: json("metadata"),
+  lastSyncAt: timestamp("last_sync_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const userIntegrationsRelations = relations(userIntegrations, ({ one }) => ({
+  user: one(users, {
+    fields: [userIntegrations.userId],
+    references: [users.id],
+  }),
+  provider: one(integrationProviders, {
+    fields: [userIntegrations.providerId],
+    references: [integrationProviders.id],
+  }),
+}));
+
+export const insertUserIntegrationSchema = createInsertSchema(userIntegrations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertUserIntegration = z.infer<typeof insertUserIntegrationSchema>;
+export type UserIntegration = typeof userIntegrations.$inferSelect;
+
+// IntegrationSyncLog table - Logs for integration syncs
+export const integrationSyncLogs = pgTable("integration_sync_logs", {
+  id: serial("id").primaryKey(),
+  userIntegrationId: integer("user_integration_id").notNull().references(() => userIntegrations.id, { onDelete: "cascade" }),
+  syncType: text("sync_type").notNull(), // properties, contacts, transactions
+  status: text("status").notNull(), // success, error, partial
+  startedAt: timestamp("started_at").notNull(),
+  completedAt: timestamp("completed_at"),
+  itemsProcessed: integer("items_processed").default(0),
+  itemsFailed: integer("items_failed").default(0),
+  errorMessage: text("error_message"),
+  details: json("details"),
+});
+
+export const integrationSyncLogsRelations = relations(integrationSyncLogs, ({ one }) => ({
+  userIntegration: one(userIntegrations, {
+    fields: [integrationSyncLogs.userIntegrationId],
+    references: [userIntegrations.id],
+  }),
+}));
+
+export const insertIntegrationSyncLogSchema = createInsertSchema(integrationSyncLogs).omit({
+  id: true,
+});
+
+export type InsertIntegrationSyncLog = z.infer<typeof insertIntegrationSyncLogSchema>;
+export type IntegrationSyncLog = typeof integrationSyncLogs.$inferSelect;

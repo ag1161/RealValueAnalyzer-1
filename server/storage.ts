@@ -1,10 +1,12 @@
 import { users, properties, unitTypes, otherIncomes, expenses, financing, subscriptionPlans,
-  notifications, propertyAlerts,
+  notifications, propertyAlerts, dealCriteria, sourcedProperties, integrationProviders, userIntegrations, integrationSyncLogs,
   type User, type InsertUser, type Property, type InsertProperty, 
   type UnitType, type InsertUnitType, type OtherIncome, type InsertOtherIncome,
   type Expense, type InsertExpense, type Financing, type InsertFinancing,
   type SubscriptionPlan, type Notification, type InsertNotification,
-  type PropertyAlert, type InsertPropertyAlert
+  type PropertyAlert, type InsertPropertyAlert, type DealCriteria, type InsertDealCriteria,
+  type SourcedProperty, type InsertSourcedProperty, type IntegrationProvider, type InsertIntegrationProvider,
+  type UserIntegration, type InsertUserIntegration, type IntegrationSyncLog, type InsertIntegrationSyncLog
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -154,6 +156,39 @@ export interface IStorage {
   getFinancingByPropertyId(propertyId: number): Promise<FinancingData | undefined>;
   updateFinancing(id: number, updates: Partial<FinancingData>): Promise<FinancingData>;
   
+  // Deal Sourcing operations
+  createDealCriteria(criteria: InsertDealCriteria): Promise<DealCriteria>;
+  getDealCriteriaByUserId(userId: number): Promise<DealCriteria[]>;
+  getDealCriteriaById(id: number): Promise<DealCriteria | undefined>;
+  updateDealCriteria(id: number, updates: Partial<DealCriteria>): Promise<DealCriteria>;
+  deleteDealCriteria(id: number): Promise<void>;
+  
+  // Sourced Properties operations
+  createSourcedProperty(property: InsertSourcedProperty): Promise<SourcedProperty>;
+  getSourcedPropertiesByUserId(userId: number): Promise<SourcedProperty[]>;
+  getSourcedPropertiesByCriteriaId(criteriaId: number): Promise<SourcedProperty[]>;
+  getSourcedPropertyById(id: number): Promise<SourcedProperty | undefined>;
+  updateSourcedProperty(id: number, updates: Partial<SourcedProperty>): Promise<SourcedProperty>;
+  deleteSourcedProperty(id: number): Promise<void>;
+  
+  // Integration Provider operations
+  createIntegrationProvider(provider: InsertIntegrationProvider): Promise<IntegrationProvider>;
+  getIntegrationProviders(): Promise<IntegrationProvider[]>;
+  getIntegrationProvidersByType(type: string): Promise<IntegrationProvider[]>;
+  getIntegrationProviderById(id: number): Promise<IntegrationProvider | undefined>;
+  
+  // User Integration operations
+  createUserIntegration(integration: InsertUserIntegration): Promise<UserIntegration>;
+  getUserIntegrationsByUserId(userId: number): Promise<UserIntegration[]>;
+  getUserIntegrationById(id: number): Promise<UserIntegration | undefined>;
+  updateUserIntegration(id: number, updates: Partial<UserIntegration>): Promise<UserIntegration>;
+  deleteUserIntegration(id: number): Promise<void>;
+  
+  // Integration Sync Log operations
+  createIntegrationSyncLog(log: InsertIntegrationSyncLog): Promise<IntegrationSyncLog>;
+  getIntegrationSyncLogsByUserIntegrationId(userIntegrationId: number): Promise<IntegrationSyncLog[]>;
+  updateIntegrationSyncLog(id: number, updates: Partial<IntegrationSyncLog>): Promise<IntegrationSyncLog>;
+  
   // Aggregate data operations
   getIncomeData(propertyId: number): Promise<{
     rentalIncome: number;
@@ -188,6 +223,11 @@ export class MemStorage implements IStorage {
   private financings: Map<number, FinancingData>;
   private notifications: Map<number, Notification>;
   private propertyAlerts: Map<number, PropertyAlert>;
+  private dealCriterias: Map<number, DealCriteria>;
+  private sourcedProperties: Map<number, SourcedProperty>;
+  private integrationProviders: Map<number, IntegrationProvider>;
+  private userIntegrations: Map<number, UserIntegration>;
+  private integrationSyncLogs: Map<number, IntegrationSyncLog>;
   
   sessionStore: session.Store;
   private userId: number = 1;
@@ -198,6 +238,11 @@ export class MemStorage implements IStorage {
   private financingId: number = 1;
   private notificationId: number = 1;
   private alertId: number = 1;
+  private dealCriteriaId: number = 1;
+  private sourcedPropertyId: number = 1;
+  private integrationProviderId: number = 1;
+  private userIntegrationId: number = 1;
+  private integrationSyncLogId: number = 1;
 
   constructor() {
     this.users = new Map();
@@ -208,6 +253,11 @@ export class MemStorage implements IStorage {
     this.financings = new Map();
     this.notifications = new Map();
     this.propertyAlerts = new Map();
+    this.dealCriterias = new Map();
+    this.sourcedProperties = new Map();
+    this.integrationProviders = new Map();
+    this.userIntegrations = new Map();
+    this.integrationSyncLogs = new Map();
     
     this.sessionStore = new MemoryStore({
       checkPeriod: 86400000 // 24 hours
