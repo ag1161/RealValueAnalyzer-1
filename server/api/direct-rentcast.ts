@@ -72,7 +72,7 @@ router.get('/property', async (req: Request, res: Response) => {
     } catch (propertyError) {
       console.error('Error in primary property lookup:', propertyError);
       
-      // If the main lookup fails, create a minimal property object
+      // If the main lookup fails, create a minimal property object with DEFAULT VALUES
       const minimalProperty = {
         address: address,
         city: addressParts.city || '',
@@ -82,9 +82,11 @@ router.get('/property', async (req: Request, res: Response) => {
         bathrooms: 2,
         propertyType: 'single_family',
         squareFootage: 1800, // Median size for typical US home 
-        estimatedValue: 0,
-        rentalEstimate: 0
+        estimatedValue: 350000, // National median home price as default
+        rentalEstimate: 1800 // National median rent as default
       };
+      
+      console.log('Property initialized with default national averages');
       
       // If we have a zip code, try to enhance with market data
       if (addressParts.zip) {
@@ -94,31 +96,22 @@ router.get('/property', async (req: Request, res: Response) => {
             console.log('Using market data for estimate:', marketData);
             
             // Ensure we have valid numbers or fallback to reasonable estimates
-            minimalProperty.estimatedValue = marketData.medianSoldPrice > 0 
-              ? marketData.medianSoldPrice 
-              : 350000; // National median home price if no data
+            if (marketData.medianSoldPrice > 0) {
+              minimalProperty.estimatedValue = marketData.medianSoldPrice;
+            }
               
-            minimalProperty.rentalEstimate = marketData.medianRentalPrice > 0 
-              ? marketData.medianRentalPrice 
-              : 1800; // National median rent if no data
+            if (marketData.medianRentalPrice > 0) {
+              minimalProperty.rentalEstimate = marketData.medianRentalPrice;
+            }
             
             console.log('Enhanced minimal property with market data:', minimalProperty);
           } else {
-            // No market data available, use national averages
-            minimalProperty.estimatedValue = 350000; // National median home price
-            minimalProperty.rentalEstimate = 1800; // National median rent
-            console.log('No market data available, using national averages');
+            console.log('Market data object was null, using already-assigned national averages');
           }
         } catch (marketError) {
           console.warn('Failed to enhance minimal property with market data', marketError);
-          // Still provide reasonable values even if market data call failed
-          minimalProperty.estimatedValue = 350000; // National median home price
-          minimalProperty.rentalEstimate = 1800; // National median rent
+          console.log('Using already-assigned national averages');
         }
-      } else {
-        // No zip code available, use national averages
-        minimalProperty.estimatedValue = 350000; // National median home price
-        minimalProperty.rentalEstimate = 1800; // National median rent
       }
       
       res.json(minimalProperty);
