@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
 import { z } from "zod";
+import axios from "axios";
 import { 
   propertySchema, 
   unitTypeSchema, 
@@ -860,9 +861,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let errorMessage = "Failed to verify API connection. The service may be unavailable or rate limited.";
       let errorDetails = null;
       
-      if (axios.isAxiosError(error)) {
-        const status = error.response?.status;
-        const data = error.response?.data;
+      // Type assertion to handle axios error properly
+      const axiosError = error as any;
+      if (axiosError && axiosError.isAxiosError) {
+        const status = axiosError.response?.status;
+        const data = axiosError.response?.data;
         
         if (status === 401 || status === 403) {
           errorMessage = "API key is invalid or unauthorized for this endpoint.";
@@ -876,8 +879,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         errorDetails = {
           status,
-          message: data?.message || error.message,
-          endpoint: error.config?.url
+          message: data?.message || axiosError.message,
+          endpoint: axiosError.config?.url
         };
       }
       
