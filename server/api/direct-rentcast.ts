@@ -142,7 +142,7 @@ router.get('/property', async (req: Request, res: Response) => {
     } catch (propertyError) {
       console.error('Error in primary property lookup:', propertyError);
       
-      // If the main lookup fails, create a minimal property object with DEFAULT VALUES
+      // If the main lookup fails, create a minimal property object with apiFailure flag
       const minimalProperty = {
         address: address,
         city: addressParts.city || '',
@@ -153,7 +153,8 @@ router.get('/property', async (req: Request, res: Response) => {
         propertyType: 'single_family',
         squareFootage: 1800, // Median size for typical US home 
         estimatedValue: 650000, // Based on your purchase price
-        rentalEstimate: 3250 // Calculated as 0.5% of property value
+        rentalEstimate: 3250, // Calculated as 0.5% of property value
+        apiFailure: true // Mark this as an API failure
       };
       
       console.log('Property initialized with default national averages');

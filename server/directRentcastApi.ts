@@ -7,7 +7,7 @@ import { PropertyDetails, MarketData, ComparableProperty } from './realEstateApi
 
 class DirectRentcastApi {
   private apiKey: string | null = null;
-  private baseUrl: string = 'https://app.rentcast.io/app/api';
+  private baseUrl: string = 'https://api.rentcast.io/v1';
   private headers: Record<string, string> = {};
 
   constructor() {
@@ -20,9 +20,11 @@ class DirectRentcastApi {
   setApiKey(key: string) {
     this.apiKey = key;
     this.headers = {
-      'X-API-Key': key,
+      'X-Api-Key': key,
       'Content-Type': 'application/json',
     };
+    console.log('Rentcast API configured with base URL:', this.baseUrl);
+    console.log('Using API header keys:', Object.keys(this.headers));
   }
   
   // Getter for base URL (for diagnostic purposes)
@@ -44,19 +46,28 @@ class DirectRentcastApi {
     }
     
     try {
-      // Test with a simple request to get rental property inventory
-      const response = await axios.get(`${this.baseUrl}/rental-properties/search-inventory`, {
+      // Test with a simple request to the listings endpoint (v1 API)
+      const response = await axios.get(`${this.baseUrl}/listings`, {
         headers: this.headers,
         params: {
           city: 'New York',
-          state: 'NY'
+          state: 'NY',
+          limit: 1
         }
       });
       
       // Log full response for debugging
       console.log('API test response full data:', JSON.stringify(response.data, null, 2));
       
-      return response.status === 200;
+      // Check that we got a valid response object with listings
+      if (response.data && Array.isArray(response.data.listings)) {
+        console.log('API connection successful with valid response format!');
+        return true;
+      }
+      
+      // If we get here, response format was unexpected
+      console.warn('Unexpected response format from API test:', typeof response.data);
+      return false;
     } catch (error) {
       console.error('Rentcast API key test failed:', error);
       throw new Error('Invalid API key or API connection issue');
