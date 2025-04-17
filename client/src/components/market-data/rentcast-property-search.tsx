@@ -18,6 +18,15 @@ export function RentcastPropertySearch() {
   const [isLoading, setIsLoading] = useState(false);
   const [propertyDetails, setPropertyDetails] = useState<PropertyDetails | null>(null);
   const [rentalEstimate, setRentalEstimate] = useState<number | null>(null);
+  const [error, setError] = useState<{message: string, isSubscriptionError: boolean} | null>(null);
+  
+  // Helper to determine if the error is a subscription error
+  const checkSubscriptionError = (message: string): boolean => {
+    return message.includes("not subscribed") || 
+           message.includes("401") || 
+           message.includes("403") || 
+           message.includes("unauthorized");
+  };
   
   const handleSearch = async () => {
     if (!address) {
@@ -29,7 +38,10 @@ export function RentcastPropertySearch() {
       return;
     }
     
+    // Reset previous errors and data
+    setError(null);
     setIsLoading(true);
+    
     try {
       // First, get property details
       const detailsResponse = await axios.get(`/api/rentcast/property?address=${encodeURIComponent(address)}`);
@@ -61,9 +73,21 @@ export function RentcastPropertySearch() {
         message = error.message;
       }
       
+      // Check if it's a subscription error
+      const isSubscriptionError = checkSubscriptionError(message);
+      
+      // Set the error state
+      setError({ 
+        message, 
+        isSubscriptionError 
+      });
+      
+      // Show toast notification
       toast({
-        title: "Search Error",
-        description: message,
+        title: isSubscriptionError ? "API Subscription Required" : "Search Error",
+        description: isSubscriptionError 
+          ? "The RentCast API requires an active subscription. See details below."
+          : message,
         variant: "destructive",
       });
       
@@ -259,6 +283,57 @@ export function RentcastPropertySearch() {
             Data provided by RentCast API
           </CardFooter>
         </Card>
+      ) : error ? (
+        <div className="space-y-4">
+          <Alert variant="destructive" className="space-y-2">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 mt-1" />
+              <div>
+                <AlertTitle>Search Error</AlertTitle>
+                <AlertDescription>
+                  {error.message}
+                </AlertDescription>
+              </div>
+            </div>
+          </Alert>
+          
+          {error.isSubscriptionError && (
+            <Accordion type="single" collapsible className="w-full border rounded-lg overflow-hidden">
+              <AccordionItem value="subscription-info" className="border-0">
+                <AccordionTrigger className="px-4 py-3 text-left font-medium hover:no-underline">
+                  How to fix API subscription errors
+                </AccordionTrigger>
+                <AccordionContent className="px-4 pt-0 pb-4">
+                  <div className="space-y-4 text-sm">
+                    <p className="text-muted-foreground">
+                      The 401/403 error indicates that your RapidAPI key is valid, but you need to subscribe 
+                      to the RentCast API specifically.
+                    </p>
+                    
+                    <div className="space-y-2">
+                      <h4 className="font-medium">Follow these steps to subscribe:</h4>
+                      <ol className="list-decimal list-inside space-y-1 pl-2">
+                        <li>Visit <a href="https://rapidapi.com/apimaker/api/us-real-estate" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center inline-flex">
+                          RapidAPI Marketplace <ExternalLink className="h-3 w-3 ml-1" />
+                        </a></li>
+                        <li>Sign in with your RapidAPI account</li>
+                        <li>Subscribe to the US Real Estate API plan that fits your needs</li>
+                        <li>Use the same API key for both Realty Mole and RentCast features</li>
+                      </ol>
+                    </div>
+                    
+                    <div className="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-md border border-amber-200 dark:border-amber-800">
+                      <p className="text-amber-800 dark:text-amber-300 text-xs">
+                        Note: RapidAPI requires separate subscriptions for each API, even if you already have an API key.
+                        Basic plans typically start at $10-30 per month.
+                      </p>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          )}
+        </div>
       ) : (
         <div className="text-center py-8 border rounded-lg bg-muted/20">
           <p className="text-muted-foreground">
