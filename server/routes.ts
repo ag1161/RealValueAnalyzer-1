@@ -826,10 +826,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/real-estate/test-api-key", async (req, res) => {
     try {
       // Use the environment variable API key
-      realEstateApi.setApiKey(process.env.RAPID_API_KEY || '');
+      const apiKey = process.env.RAPID_API_KEY || '';
+      console.log("Using API key (first 4 chars):", apiKey.substring(0, 4));
+      realEstateApi.setApiKey(apiKey);
       
       // Try to get property details instead as a test
       // Let's use a simple test address
+      console.log("Testing API connection with property address lookup");
       const testData = await realEstateApi.getPropertyDetails('1600 Pennsylvania Ave NW, Washington, DC 20500');
       
       if (testData) {

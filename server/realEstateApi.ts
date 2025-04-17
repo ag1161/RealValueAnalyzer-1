@@ -73,7 +73,8 @@ class RealEstateApi {
     }
 
     try {
-      const response = await axios.get(`${this.baseUrl}/property`, {
+      // Updated to use /properties endpoint (plural)
+      const response = await axios.get(`${this.baseUrl}/properties`, {
         headers: this.headers,
         params: { address }
       });
@@ -103,7 +104,18 @@ class RealEstateApi {
       
       return null;
     } catch (error) {
-      console.error('Error fetching property details:', error);
+      // Enhanced error logging
+      if (axios.isAxiosError(error)) {
+        console.error('Axios error fetching property details:', {
+          status: error.response?.status,
+          statusText: error.response?.statusText,
+          data: error.response?.data,
+          url: error.config?.url,
+          headers: error.config?.headers
+        });
+      } else {
+        console.error('Error fetching property details:', error);
+      }
       throw error;
     }
   }
@@ -129,7 +141,8 @@ class RealEstateApi {
     }
 
     try {
-      const response = await axios.get(`${this.baseUrl}/rentalPrice`, {
+      // Using the correct rental-prices endpoint (plural)
+      const response = await axios.get(`${this.baseUrl}/rental-prices`, {
         headers: this.headers,
         params: {
           address,
@@ -162,8 +175,8 @@ class RealEstateApi {
     }
 
     try {
-      // Update to use the correct endpoint for the RealtyMole API
-      const response = await axios.get(`${this.baseUrl}/zipcode/${zipCode}`, {
+      // Updated to use correct endpoint for zip code data
+      const response = await axios.get(`${this.baseUrl}/trends/zipcode/${zipCode}`, {
         headers: this.headers,
         params: {}
       });
