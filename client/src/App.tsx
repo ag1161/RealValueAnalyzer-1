@@ -20,6 +20,7 @@ import NLPAssistantPage from "@/pages/nlp-assistant-page";
 import AlertsPage from "@/pages/alerts-page";
 import DealFinderPage from "@/pages/deal-finder-page";
 import IntegrationsPage from "@/pages/integrations-page";
+import ApiSettingsPage from "@/pages/admin/api-settings";
 import { ProtectedRoute } from "./lib/protected-route";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
@@ -64,6 +65,7 @@ function Router() {
       <ProtectedRoute path="/integrations" component={IntegrationsPage} requireVerification={true} />
       <ProtectedRoute path="/alerts" component={AlertsPage} requireVerification={true} />
       <ProtectedRoute path="/settings" component={SettingsPage} requireVerification={true} />
+      <ProtectedRoute path="/admin/api-settings" component={ApiSettingsPage} requireVerification={true} />
       
       {/* 404 catch-all route */}
       <Route component={NotFound} />

@@ -1,6 +1,6 @@
 import React from "react";
 import { ApiStatusChecker } from "@/components/admin/api-status-checker";
-import { DashboardLayout } from "@/components/layout/dashboard-layout";
+import DashboardLayout from "@/components/layouts/dashboard-layout";
 
 export default function ApiSettingsPage() {
   return (
