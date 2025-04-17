@@ -822,6 +822,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Test the real estate API connection using the environment variable key
+  app.post("/api/real-estate/test-api-key", async (req, res) => {
+    try {
+      // Use the environment variable API key
+      realEstateApi.setApiKey(process.env.RAPID_API_KEY || '');
+      
+      // Make a simple test request to verify the API is working
+      // We'll just check if Austin market data is available
+      const testData = await realEstateApi.getMarketData('78701');
+      
+      if (testData) {
+        return res.json({ success: true });
+      } else {
+        return res.status(400).json({ 
+          success: false,
+          message: "API connection failed. The API key may be invalid or the service may be unavailable."
+        });
+      }
+    } catch (error) {
+      console.error('Error testing API connection:', error);
+      return res.status(400).json({ 
+        success: false,
+        message: "Failed to verify API connection. The service may be unavailable or rate limited."
+      });
+    }
+  });
+  
   app.get("/api/real-estate/property", requireAuth, async (req, res) => {
     try {
       const { address } = req.query;
@@ -829,6 +856,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!address || typeof address !== 'string') {
         return res.status(400).json({ message: "Property address is required" });
       }
+      
+      // Set API key from environment variable
+      realEstateApi.setApiKey(process.env.RAPID_API_KEY || '');
       
       const propertyDetails = await realEstateApi.getPropertyDetails(address);
       
@@ -852,6 +882,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!address || typeof address !== 'string') {
         return res.status(400).json({ message: "Property address is required" });
       }
+      
+      // Set API key from environment variable
+      realEstateApi.setApiKey(process.env.RAPID_API_KEY || '');
       
       const bedroomsNum = bedrooms ? parseInt(bedrooms as string) : 0;
       const bathroomsNum = bathrooms ? parseInt(bathrooms as string) : 0;
@@ -887,6 +920,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Zip code is required" });
       }
       
+      // Set API key from environment variable
+      realEstateApi.setApiKey(process.env.RAPID_API_KEY || '');
+      
       const marketData = await realEstateApi.getMarketData(zipCode);
       
       if (!marketData) {
@@ -909,6 +945,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!address || typeof address !== 'string') {
         return res.status(400).json({ message: "Property address is required" });
       }
+      
+      // Set API key from environment variable
+      realEstateApi.setApiKey(process.env.RAPID_API_KEY || '');
       
       const radiusNum = radius ? parseFloat(radius as string) : 1;
       const limitNum = limit ? parseInt(limit as string) : 5;
