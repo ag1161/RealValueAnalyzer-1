@@ -828,9 +828,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Use the environment variable API key
       realEstateApi.setApiKey(process.env.RAPID_API_KEY || '');
       
-      // Make a simple test request to verify the API is working
-      // We'll just check if Austin market data is available
-      const testData = await realEstateApi.getMarketData('78701');
+      // Try to get property details instead as a test
+      // Let's use a simple test address
+      const testData = await realEstateApi.getPropertyDetails('1600 Pennsylvania Ave NW, Washington, DC 20500');
       
       if (testData) {
         return res.json({ success: true });

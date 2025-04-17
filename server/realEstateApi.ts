@@ -73,7 +73,7 @@ class RealEstateApi {
     }
 
     try {
-      const response = await axios.get(`${this.baseUrl}/properties`, {
+      const response = await axios.get(`${this.baseUrl}/property`, {
         headers: this.headers,
         params: { address }
       });
@@ -162,11 +162,10 @@ class RealEstateApi {
     }
 
     try {
-      // Note: This endpoint is hypothetical as the free tier may not provide this exact data
-      // Adjust based on the actual API capabilities
-      const response = await axios.get(`${this.baseUrl}/market`, {
+      // Update to use the correct endpoint for the RealtyMole API
+      const response = await axios.get(`${this.baseUrl}/zipcode/${zipCode}`, {
         headers: this.headers,
-        params: { zipCode }
+        params: {}
       });
 
       if (response.data) {
@@ -206,9 +205,8 @@ class RealEstateApi {
     }
 
     try {
-      // Note: This endpoint is hypothetical as the free tier may not provide this exact data
-      // Adjust based on the actual API capabilities
-      const response = await axios.get(`${this.baseUrl}/comps`, {
+      // Update to use the correct endpoint for property comps
+      const response = await axios.get(`${this.baseUrl}/properties`, {
         headers: this.headers,
         params: { 
           address,
