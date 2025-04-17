@@ -17,10 +17,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   // Get page title based on current route
   const getPageTitle = () => {
     const path = location.split("/")[1];
+    const subPath = location.split("/")[2];
     
     switch(path) {
       case "dashboard":
-        return "Dashboard";
+        return subPath === "new" ? "Enhanced Dashboard" : "Dashboard";
       case "analysis":
         return "Property Analysis";
       case "reports":
