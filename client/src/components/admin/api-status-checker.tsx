@@ -69,32 +69,39 @@ export function ApiStatusChecker() {
             <Separator />
             
             <div className="space-y-2">
-              <h3 className="text-md font-medium">Endpoint Tests</h3>
+              <h3 className="text-md font-medium">API Endpoint Tests</h3>
               
-              {apiStatus.tests.rentalSearch && (
+              <div className="p-3 bg-gray-50 rounded mb-2">
+                <div className="font-medium">Base API URL</div>
+                <div className="text-sm text-muted-foreground mt-1 font-mono">
+                  {apiStatus.baseUrl || "Not configured"}
+                </div>
+              </div>
+              
+              {apiStatus.tests.listingsSearch && (
                 <div className="p-3 bg-gray-50 rounded flex items-center justify-between">
                   <div>
-                    <div className="font-medium">Rental Search Endpoint</div>
+                    <div className="font-medium">Listings Search Endpoint</div>
                     <div className="text-sm text-gray-500">
-                      Status: {apiStatus.tests.rentalSearch.status || "Unknown"}
+                      Status: {apiStatus.tests.listingsSearch.status || "Unknown"}
                     </div>
                   </div>
-                  <Badge variant={apiStatus.tests.rentalSearch.success ? "default" : "destructive"}>
-                    {apiStatus.tests.rentalSearch.success ? "Operational" : "Failed"}
+                  <Badge variant={apiStatus.tests.listingsSearch.success ? "default" : "destructive"}>
+                    {apiStatus.tests.listingsSearch.success ? "Operational" : "Failed"}
                   </Badge>
                 </div>
               )}
               
-              {apiStatus.tests.propertyDataLookup && (
+              {apiStatus.tests.apiStatus && (
                 <div className="p-3 bg-gray-50 rounded flex items-center justify-between">
                   <div>
-                    <div className="font-medium">Property Data Endpoint</div>
+                    <div className="font-medium">API Root Endpoint</div>
                     <div className="text-sm text-gray-500">
-                      Status: {apiStatus.tests.propertyDataLookup.status || "Unknown"}
+                      Status: {apiStatus.tests.apiStatus.status || "Unknown"}
                     </div>
                   </div>
-                  <Badge variant={apiStatus.tests.propertyDataLookup.success ? "default" : "destructive"}>
-                    {apiStatus.tests.propertyDataLookup.success ? "Operational" : "Failed"}
+                  <Badge variant={apiStatus.tests.apiStatus.success ? "default" : "destructive"}>
+                    {apiStatus.tests.apiStatus.success ? "Operational" : "Failed"}
                   </Badge>
                 </div>
               )}
@@ -111,24 +118,34 @@ export function ApiStatusChecker() {
               </Alert>
             )}
             
-            {(apiStatus.tests.rentalSearch && !apiStatus.tests.rentalSearch.success) && (
+            {(apiStatus.tests.listingsSearch && !apiStatus.tests.listingsSearch.success) && (
               <Alert className="mt-4" variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Rental Search API Issue</AlertTitle>
-                <AlertDescription>
-                  The rental search endpoint is not responding correctly: 
-                  {apiStatus.tests.rentalSearch.error || "Unknown error"}
+                <AlertTitle>Listings Search API Issue</AlertTitle>
+                <AlertDescription className="space-y-2">
+                  <p className="font-medium">The listings search endpoint returned an error:</p>
+                  <p>{apiStatus.tests.listingsSearch.error || "Unknown error"}</p>
+                  {apiStatus.tests.listingsSearch.status && (
+                    <p className="text-sm bg-gray-100 p-2 rounded">
+                      Status Code: {apiStatus.tests.listingsSearch.status} {apiStatus.tests.listingsSearch.statusText}
+                    </p>
+                  )}
                 </AlertDescription>
               </Alert>
             )}
             
-            {(apiStatus.tests.propertyDataLookup && !apiStatus.tests.propertyDataLookup.success) && (
+            {(apiStatus.tests.apiStatus && !apiStatus.tests.apiStatus.success) && (
               <Alert className="mt-4" variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Property Data API Issue</AlertTitle>
-                <AlertDescription>
-                  The property data endpoint is not responding correctly: 
-                  {apiStatus.tests.propertyDataLookup.error || "Unknown error"}
+                <AlertTitle>API Root Endpoint Issue</AlertTitle>
+                <AlertDescription className="space-y-2">
+                  <p className="font-medium">The API root endpoint is not accessible:</p>
+                  <p>{apiStatus.tests.apiStatus.error || "Unknown error"}</p>
+                  {apiStatus.tests.apiStatus.status && (
+                    <p className="text-sm bg-gray-100 p-2 rounded">
+                      Status Code: {apiStatus.tests.apiStatus.status} {apiStatus.tests.apiStatus.statusText}
+                    </p>
+                  )}
                 </AlertDescription>
               </Alert>
             )}

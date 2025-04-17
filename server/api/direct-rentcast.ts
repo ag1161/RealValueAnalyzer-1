@@ -21,11 +21,13 @@ router.post('/test-api-key', async (req: Request, res: Response) => {
 router.get('/api-diagnostic', async (req: Request, res: Response) => {
   const results: Record<string, any> = {
     apiKey: !!process.env.RENTCAST_API_KEY,
+    apiKeyValue: process.env.RENTCAST_API_KEY ? process.env.RENTCAST_API_KEY.substring(0, 5) + '...' : 'Not set',
+    baseUrl: directRentcastApi.getBaseUrl(),
     tests: {}
   };
 
   try {
-    // Test 1: Test API key validity 
+    // Test 1: Test API key validity with a basic endpoint 
     try {
       results.tests.apiKeyValid = await directRentcastApi.testApiKey();
     } catch (e) {
@@ -33,37 +35,59 @@ router.get('/api-diagnostic', async (req: Request, res: Response) => {
       results.tests.apiKeyError = e instanceof Error ? e.message : String(e);
     }
 
-    // Test 2: Try a rental property search
+    // Test 2: Try a basic listings search endpoint
     try {
-      const rentalResponse = await axios.get(`${directRentcastApi.getBaseUrl()}/rental-properties/search-inventory`, {
+      const listingsResponse = await axios.get(`${directRentcastApi.getBaseUrl()}/listings`, {
         headers: directRentcastApi.getHeaders(),
-        params: { city: 'New York', state: 'NY', limit: 1 }
+        params: { 
+          city: 'New York', 
+          state: 'NY', 
+          limit: 1 
+        }
       });
-      results.tests.rentalSearch = {
-        status: rentalResponse.status,
-        success: rentalResponse.status === 200,
-        dataReturned: !!rentalResponse.data,
-        count: rentalResponse.data?.properties?.length || 0
+      results.tests.listingsSearch = {
+        status: listingsResponse.status,
+        success: listingsResponse.status === 200,
+        dataReturned: !!listingsResponse.data,
+        responseType: typeof listingsResponse.data,
+        isHTML: typeof listingsResponse.data === 'string' && listingsResponse.data.includes('<!DOCTYPE html>'),
+        firstFewChars: typeof listingsResponse.data === 'string' 
+          ? listingsResponse.data.substring(0, 50) 
+          : JSON.stringify(listingsResponse.data).substring(0, 50)
       };
     } catch (e) {
-      results.tests.rentalSearch = { success: false, error: e instanceof Error ? e.message : String(e) };
+      const error = e as any;
+      results.tests.listingsSearch = { 
+        success: false, 
+        error: error.message,
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        responseData: error.response?.data
+      };
     }
 
-    // Test 3: Try property data lookup for a specific address (your address)
-    const testAddress = "27 Hawk Ln Marlton, NJ 08053, USA";
+    // Test 3: Try direct API status check
     try {
-      const propertyResponse = await axios.get(`${directRentcastApi.getBaseUrl()}/property-data`, {
-        headers: directRentcastApi.getHeaders(),
-        params: { address: testAddress }
+      const statusResponse = await axios.get(`${directRentcastApi.getBaseUrl()}`, {
+        headers: directRentcastApi.getHeaders()
       });
-      results.tests.propertyDataLookup = {
-        status: propertyResponse.status,
-        success: propertyResponse.status === 200,
-        dataReturned: !!propertyResponse.data,
-        data: propertyResponse.data
+      results.tests.apiStatus = {
+        status: statusResponse.status,
+        success: statusResponse.status === 200,
+        responseType: typeof statusResponse.data,
+        dataSnippet: typeof statusResponse.data === 'string' 
+          ? statusResponse.data.substring(0, 100) 
+          : JSON.stringify(statusResponse.data).substring(0, 100)
       };
     } catch (e) {
-      results.tests.propertyDataLookup = { success: false, error: e instanceof Error ? e.message : String(e) };
+      const error = e as any;
+      results.tests.apiStatus = { 
+        success: false, 
+        error: error.message,
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        responseData: error.response?.data
+      };
     }
 
     // Log the full results for debugging
