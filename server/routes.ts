@@ -1081,6 +1081,357 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Deal Sourcing API endpoints
+  
+  // Get all deal criteria for the user
+  app.get("/api/deal-criteria", requireAuth, async (req, res) => {
+    try {
+      const criteria = await storage.getDealCriteriaByUserId(req.user!.id);
+      res.json(criteria);
+    } catch (error) {
+      console.error("Error fetching deal criteria:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch deal criteria" 
+      });
+    }
+  });
+
+  // Get single deal criteria by ID
+  app.get("/api/deal-criteria/:id", requireAuth, async (req, res) => {
+    try {
+      const criteriaId = parseInt(req.params.id);
+      const criteria = await storage.getDealCriteriaById(criteriaId);
+      
+      if (!criteria || criteria.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Deal criteria not found" });
+      }
+      
+      res.json(criteria);
+    } catch (error) {
+      console.error("Error fetching deal criteria:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch deal criteria" 
+      });
+    }
+  });
+
+  // Create new deal criteria
+  app.post("/api/deal-criteria", requireAuth, async (req, res) => {
+    try {
+      const validatedData = dealCriteriaSchema.parse(req.body);
+      const criteria = await storage.createDealCriteria({
+        ...validatedData,
+        userId: req.user!.id
+      });
+      
+      res.status(201).json(criteria);
+    } catch (error) {
+      console.error("Error creating deal criteria:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Invalid deal criteria data" 
+      });
+    }
+  });
+
+  // Update deal criteria
+  app.put("/api/deal-criteria/:id", requireAuth, async (req, res) => {
+    try {
+      const criteriaId = parseInt(req.params.id);
+      const criteria = await storage.getDealCriteriaById(criteriaId);
+      
+      if (!criteria || criteria.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Deal criteria not found" });
+      }
+      
+      const validatedData = dealCriteriaSchema.parse(req.body);
+      const updatedCriteria = await storage.updateDealCriteria(criteriaId, validatedData);
+      
+      res.json(updatedCriteria);
+    } catch (error) {
+      console.error("Error updating deal criteria:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Invalid deal criteria data" 
+      });
+    }
+  });
+
+  // Delete deal criteria
+  app.delete("/api/deal-criteria/:id", requireAuth, async (req, res) => {
+    try {
+      const criteriaId = parseInt(req.params.id);
+      const criteria = await storage.getDealCriteriaById(criteriaId);
+      
+      if (!criteria || criteria.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Deal criteria not found" });
+      }
+      
+      await storage.deleteDealCriteria(criteriaId);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting deal criteria:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to delete deal criteria" 
+      });
+    }
+  });
+
+  // Get all sourced properties for user
+  app.get("/api/sourced-properties", requireAuth, async (req, res) => {
+    try {
+      const properties = await storage.getSourcedPropertiesByUserId(req.user!.id);
+      res.json(properties);
+    } catch (error) {
+      console.error("Error fetching sourced properties:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch sourced properties" 
+      });
+    }
+  });
+
+  // Get sourced properties for specific criteria
+  app.get("/api/deal-criteria/:id/properties", requireAuth, async (req, res) => {
+    try {
+      const criteriaId = parseInt(req.params.id);
+      const criteria = await storage.getDealCriteriaById(criteriaId);
+      
+      if (!criteria || criteria.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Deal criteria not found" });
+      }
+      
+      const properties = await storage.getSourcedPropertiesByCriteriaId(criteriaId);
+      res.json(properties);
+    } catch (error) {
+      console.error("Error fetching sourced properties for criteria:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch sourced properties" 
+      });
+    }
+  });
+
+  // Update sourced property (e.g., mark as favorite, add notes)
+  app.patch("/api/sourced-properties/:id", requireAuth, async (req, res) => {
+    try {
+      const propertyId = parseInt(req.params.id);
+      const property = await storage.getSourcedPropertyById(propertyId);
+      
+      if (!property || property.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Sourced property not found" });
+      }
+      
+      // Only allow specific fields to be updated
+      const updateSchema = z.object({
+        favorite: z.boolean().optional(),
+        contacted: z.boolean().optional(),
+        notes: z.string().optional(),
+        status: z.string().optional()
+      });
+      
+      const validatedData = updateSchema.parse(req.body);
+      const updatedProperty = await storage.updateSourcedProperty(propertyId, validatedData);
+      
+      res.json(updatedProperty);
+    } catch (error) {
+      console.error("Error updating sourced property:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Invalid property data" 
+      });
+    }
+  });
+
+  // Delete sourced property
+  app.delete("/api/sourced-properties/:id", requireAuth, async (req, res) => {
+    try {
+      const propertyId = parseInt(req.params.id);
+      const property = await storage.getSourcedPropertyById(propertyId);
+      
+      if (!property || property.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Sourced property not found" });
+      }
+      
+      await storage.deleteSourcedProperty(propertyId);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting sourced property:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to delete sourced property" 
+      });
+    }
+  });
+
+  // Integration Providers API endpoints
+  
+  // Get all available integration providers
+  app.get("/api/integration-providers", requireAuth, async (req, res) => {
+    try {
+      const providers = await storage.getAllIntegrationProviders();
+      res.json(providers);
+    } catch (error) {
+      console.error("Error fetching integration providers:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch integration providers" 
+      });
+    }
+  });
+
+  // Get all user integrations
+  app.get("/api/user-integrations", requireAuth, async (req, res) => {
+    try {
+      const integrations = await storage.getUserIntegrationsByUserId(req.user!.id);
+      res.json(integrations);
+    } catch (error) {
+      console.error("Error fetching user integrations:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch user integrations" 
+      });
+    }
+  });
+
+  // Create new user integration
+  app.post("/api/user-integrations", requireAuth, async (req, res) => {
+    try {
+      const schema = z.object({
+        providerId: z.number(),
+        accessToken: z.string().optional(),
+        refreshToken: z.string().optional(),
+        tokenExpiry: z.string().optional().transform(val => val ? new Date(val) : undefined),
+        apiKey: z.string().optional(),
+        accountId: z.string().optional(),
+        metadata: z.any().optional()
+      });
+      
+      const validatedData = schema.parse(req.body);
+      
+      // Check if provider exists
+      const provider = await storage.getIntegrationProviderById(validatedData.providerId);
+      if (!provider) {
+        return res.status(404).json({ message: "Integration provider not found" });
+      }
+      
+      const integration = await storage.createUserIntegration({
+        ...validatedData,
+        userId: req.user!.id,
+        status: 'connected'
+      });
+      
+      res.status(201).json(integration);
+    } catch (error) {
+      console.error("Error creating user integration:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Invalid integration data" 
+      });
+    }
+  });
+
+  // Update user integration
+  app.put("/api/user-integrations/:id", requireAuth, async (req, res) => {
+    try {
+      const integrationId = parseInt(req.params.id);
+      const integration = await storage.getUserIntegrationById(integrationId);
+      
+      if (!integration || integration.userId !== req.user!.id) {
+        return res.status(404).json({ message: "User integration not found" });
+      }
+      
+      const schema = z.object({
+        accessToken: z.string().optional(),
+        refreshToken: z.string().optional(),
+        tokenExpiry: z.string().optional().transform(val => val ? new Date(val) : undefined),
+        apiKey: z.string().optional(),
+        accountId: z.string().optional(),
+        status: z.string().optional(),
+        metadata: z.any().optional()
+      });
+      
+      const validatedData = schema.parse(req.body);
+      const updatedIntegration = await storage.updateUserIntegration(integrationId, validatedData);
+      
+      res.json(updatedIntegration);
+    } catch (error) {
+      console.error("Error updating user integration:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Invalid integration data" 
+      });
+    }
+  });
+
+  // Delete user integration
+  app.delete("/api/user-integrations/:id", requireAuth, async (req, res) => {
+    try {
+      const integrationId = parseInt(req.params.id);
+      const integration = await storage.getUserIntegrationById(integrationId);
+      
+      if (!integration || integration.userId !== req.user!.id) {
+        return res.status(404).json({ message: "User integration not found" });
+      }
+      
+      await storage.deleteUserIntegration(integrationId);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting user integration:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to delete user integration" 
+      });
+    }
+  });
+
+  // Get integration sync logs
+  app.get("/api/user-integrations/:id/sync-logs", requireAuth, async (req, res) => {
+    try {
+      const integrationId = parseInt(req.params.id);
+      const integration = await storage.getUserIntegrationById(integrationId);
+      
+      if (!integration || integration.userId !== req.user!.id) {
+        return res.status(404).json({ message: "User integration not found" });
+      }
+      
+      const logs = await storage.getIntegrationSyncLogsByIntegrationId(integrationId);
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching integration sync logs:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to fetch integration sync logs" 
+      });
+    }
+  });
+
+  // Trigger integration sync
+  app.post("/api/user-integrations/:id/sync", requireAuth, async (req, res) => {
+    try {
+      const integrationId = parseInt(req.params.id);
+      const integration = await storage.getUserIntegrationById(integrationId);
+      
+      if (!integration || integration.userId !== req.user!.id) {
+        return res.status(404).json({ message: "User integration not found" });
+      }
+      
+      const schema = z.object({
+        syncType: z.string()
+      });
+      
+      const validatedData = schema.parse(req.body);
+      
+      // Create a new sync log entry
+      const syncLog = await storage.createIntegrationSyncLog({
+        userIntegrationId: integrationId,
+        syncType: validatedData.syncType,
+        status: 'pending',
+        startedAt: new Date()
+      });
+      
+      // In a real implementation, we would trigger an async job to perform the sync
+      // For now, we'll just return the sync log
+      res.status(202).json({
+        message: "Sync job initiated",
+        syncLog
+      });
+    } catch (error) {
+      console.error("Error triggering integration sync:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Invalid sync request" 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
