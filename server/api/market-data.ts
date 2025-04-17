@@ -65,10 +65,8 @@ export async function getMarketTrends(req: Request, res: Response) {
       };
     }).reverse(); // Reverse to get chronological order
     
-    return res.status(200).json({ 
-      trends: trendData,
-      currentMarket
-    });
+    // Return just the trend data array as the component expects
+    return res.status(200).json(trendData);
   } catch (error) {
     console.error('Error fetching market trends:', error);
     return res.status(500).json({ error: 'Failed to fetch market trends' });

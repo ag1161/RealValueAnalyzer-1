@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { 
   ResponsiveContainer, 
   ComposedChart, 
@@ -16,10 +16,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { InfoIcon, TrendingUp, TrendingDown } from "lucide-react";
+import { InfoIcon, TrendingUp, TrendingDown, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 
-// Demo data for portfolio performance
-const portfolioData = [
+// Fallback data for portfolio performance in case API fails
+const fallbackPortfolioData = [
   {
     month: "Jan",
     cashFlow: 12500,
@@ -63,6 +65,15 @@ const portfolioData = [
     occupancy: 99
   }
 ];
+
+// Default KPI values - will be updated with real data
+const defaultKPIs = {
+  totalCashFlow: 82050,
+  propertyValue: 4310000,
+  capRate: 7.6,
+  valueGrowth: 2.6,
+  occupancy: 99
+};
 
 // Custom tooltip component
 const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
@@ -120,6 +131,45 @@ const KPICard = ({ title, value, trend, trendLabel }: KPICardProps) => (
 );
 
 export default function PortfolioPerformance() {
+  const [portfolioData, setPortfolioData] = useState(fallbackPortfolioData);
+  const [kpis, setKPIs] = useState(defaultKPIs);
+
+  // Fetch portfolio performance data from the API
+  const { isLoading, error, data } = useQuery({
+    queryKey: ['/api/portfolio-performance'],
+    queryFn: async () => {
+      // Empty array means using demo properties
+      const response = await axios.post('/api/portfolio-performance', { propertyIds: [] });
+      return response.data;
+    }
+  });
+
+  // Update portfolio data when API response is received
+  useEffect(() => {
+    if (data && !isLoading && !error) {
+      // Update the chart data
+      setPortfolioData(data.performanceData);
+      
+      // Update the KPIs
+      setKPIs(data.kpis);
+    }
+    
+    if (error) {
+      console.error("Error loading portfolio performance data:", error);
+      // We're already using fallback data as the initial state
+    }
+  }, [data, isLoading, error]);
+
+  // Format numbers for KPI display
+  const formatCurrency = (value: number) => {
+    if (value >= 1000000) {
+      return `$${(value / 1000000).toFixed(2)}M`;
+    } else if (value >= 1000) {
+      return `$${(value / 1000).toFixed(1)}k`;
+    }
+    return `$${value.toLocaleString()}`;
+  };
+
   return (
     <Card className="border-none shadow-sm">
       <CardHeader className="pb-2 pt-6">
@@ -133,6 +183,11 @@ export default function PortfolioPerformance() {
         </div>
       </CardHeader>
       <CardContent>
+        {isLoading ? (
+          <div className="h-[400px] w-full flex items-center justify-center">
+            <Loader2 className="h-8 w-8 text-primary animate-spin" />
+          </div>
+        ) : (
         <Tabs defaultValue="overview">
           <TabsList className="mb-4">
             <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -145,25 +200,25 @@ export default function PortfolioPerformance() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
               <KPICard 
                 title="Total Cash Flow" 
-                value="$82,050" 
+                value={formatCurrency(kpis.totalCashFlow)}
                 trend={8.2} 
                 trendLabel="since last quarter" 
               />
               <KPICard 
                 title="Property Value" 
-                value="$4.31M" 
-                trend={2.6} 
+                value={formatCurrency(kpis.propertyValue)}
+                trend={typeof kpis.valueGrowth === 'string' ? parseFloat(kpis.valueGrowth) : kpis.valueGrowth} 
                 trendLabel="since last quarter" 
               />
               <KPICard 
                 title="Cap Rate" 
-                value="7.6%" 
+                value={`${kpis.capRate}%`}
                 trend={0.4} 
                 trendLabel="since last quarter" 
               />
               <KPICard 
                 title="Occupancy" 
-                value="99%" 
+                value={`${kpis.occupancy}%`}
                 trend={3} 
                 trendLabel="since last quarter" 
               />
@@ -310,6 +365,7 @@ export default function PortfolioPerformance() {
             </div>
           </TabsContent>
         </Tabs>
+        )}
       </CardContent>
     </Card>
   );
