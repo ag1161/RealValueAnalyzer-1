@@ -1,47 +1,37 @@
-// This is a test page with minimal dependencies
 import React from 'react';
+import { Link } from "wouter";
 
-const TestPage: React.FC = () => {
+export default function TestPage() {
   return (
-    <div style={{ 
-      display: 'flex', 
-      flexDirection: 'column', 
-      alignItems: 'center', 
-      justifyContent: 'center',
-      minHeight: '100vh',
-      backgroundColor: '#f0f4f8',
-      fontFamily: 'Arial, sans-serif'
-    }}>
-      <div style={{
-        backgroundColor: 'white',
-        padding: '40px',
-        borderRadius: '8px',
-        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-        maxWidth: '500px',
-        width: '100%',
-        textAlign: 'center'
-      }}>
-        <h1 style={{ color: '#2e5bff', marginBottom: '20px' }}>Test Page</h1>
-        <p style={{ fontSize: '18px', lineHeight: 1.6, marginBottom: '25px' }}>
-          This is a test page to verify that basic rendering is working correctly.
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100">
+      <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
+        <h1 className="text-2xl font-bold text-center mb-6">Test Page</h1>
+        <p className="text-gray-600 mb-4">
+          This is a simple test page to verify that routing is working properly.
         </p>
-        <button 
-          style={{
-            backgroundColor: '#2e5bff',
-            color: 'white',
-            border: 'none',
-            padding: '12px 24px',
-            borderRadius: '4px',
-            fontSize: '16px',
-            cursor: 'pointer'
-          }}
-          onClick={() => alert('Button clicked!')}
-        >
-          Click Me
-        </button>
+        <div className="flex flex-col gap-3 mt-6">
+          <Link href="/">
+            <a className="text-blue-500 hover:text-blue-700 underline text-center">
+              Go to Home Page
+            </a>
+          </Link>
+          <Link href="/auth">
+            <a className="text-blue-500 hover:text-blue-700 underline text-center">
+              Go to Auth Page
+            </a>
+          </Link>
+          <Link href="/dashboard">
+            <a className="text-blue-500 hover:text-blue-700 underline text-center">
+              Go to Dashboard (requires login)
+            </a>
+          </Link>
+          <Link href="/nlp-assistant">
+            <a className="text-blue-500 hover:text-blue-700 underline text-center">
+              Go to NLP Assistant (requires login)
+            </a>
+          </Link>
+        </div>
       </div>
     </div>
   );
-};
-
-export default TestPage;
+}

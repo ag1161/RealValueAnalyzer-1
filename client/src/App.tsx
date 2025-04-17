@@ -4,6 +4,7 @@ import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/home-page";
 import AuthPage from "@/pages/auth-page";
 import TestAuth from "@/pages/test-auth";
+import TestPage from "@/pages/test-page"; 
 import ForgotPasswordPage from "@/pages/forgot-password";
 import DashboardPage from "@/pages/dashboard-page-new";
 import AnalysisPage from "@/pages/analysis-page-new";
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/" component={HomePage} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/test-auth" component={TestAuth} />
+      <Route path="/test" component={TestPage} />
       <Route path="/forgot-password" component={ForgotPasswordPage} />
       <Route path="/verify" component={VerificationPage} />
       <Route path="/documentation" component={DocumentationPage} />
