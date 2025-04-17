@@ -90,16 +90,14 @@ class DirectRentcastApi {
       
       console.log('Searching for property:', { address, city, state, zip });
       
-      // NEW APPROACH: Use the Rentcast API v2 endpoint for property lookups
+      // Try using the v1 API property lookup endpoint
       try {
-        console.log("Attempting to get property data through v2 property-by-address endpoint");
-        const propertyResponse = await axios.get(`${this.baseUrl}/v2/properties/address-search`, {
+        console.log("Attempting to get property data through v1 API property lookup endpoint");
+        const propertyResponse = await axios.get(`${this.baseUrl}/properties`, {
           headers: this.headers,
           params: {
             address,
-            includeValueHistory: true,
-            includeTransactionHistory: true,
-            includePropertyDetails: true
+            include: 'valueHistory,rentalEstimate,transactions'
           }
         });
         
@@ -364,13 +362,16 @@ class DirectRentcastApi {
       
       console.log('Getting rental estimate for:', { address, bedrooms, bathrooms, propertyType, squareFootage });
       
-      // First try with property-data endpoint to get comprehensive data
+      // First try with v1 API rental estimate endpoint
       try {
-        const propertyResponse = await axios.get(`${this.baseUrl}/property-data`, {
+        const propertyResponse = await axios.get(`${this.baseUrl}/rental-estimate`, {
           headers: this.headers,
           params: {
             address,
-            includeRentalEstimate: true
+            bedrooms,
+            bathrooms,
+            propertyType: this.mapPropertyType(propertyType),
+            squareFootage
           }
         });
         
