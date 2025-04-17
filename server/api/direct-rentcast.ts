@@ -167,11 +167,19 @@ router.get('/property', async (req: Request, res: Response) => {
       console.error('Error in primary property lookup:', propertyError);
       
       // If the main lookup fails, create a minimal property object with apiFailure flag
+      // Extract meaningful parts from the address to populate the city, state and zip more accurately
+      const addressParsed = address.split(',').map(part => part.trim());
+      const cityOrNeighborhood = addressParts.city || (addressParsed.length > 1 ? addressParsed[1] : '');
+      
+      // Get state and zip from the last part of the address if available
+      const stateZipPart = addressParsed.length > 2 ? addressParsed[addressParsed.length - 1] : '';
+      const stateZipMatches = stateZipPart.match(/([A-Z]{2})\s+(\d{5})/i);
+      
       const minimalProperty = {
         address: address,
-        city: addressParts.city || '',
-        state: addressParts.state || '',
-        zipCode: addressParts.zip || '',
+        city: cityOrNeighborhood,
+        state: (stateZipMatches && stateZipMatches[1]) ? stateZipMatches[1].toUpperCase() : addressParts.state || '',
+        zipCode: (stateZipMatches && stateZipMatches[2]) ? stateZipMatches[2] : addressParts.zip || '',
         bedrooms: 3, // Reasonable defaults
         bathrooms: 2,
         propertyType: 'single_family',
