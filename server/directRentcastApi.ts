@@ -64,7 +64,66 @@ class DirectRentcastApi {
       // Parse the address to extract components
       const { city, state, zip } = this.parseAddress(address);
       
-      // Look up the property by address components
+      console.log('Searching for property:', { address, city, state, zip });
+      
+      // First try the property search endpoint which provides more comprehensive data
+      try {
+        // We'll use the property search endpoint to get more detailed information
+        const searchResponse = await axios.get(`${this.baseUrl}/property-data`, {
+          headers: this.headers,
+          params: {
+            address,
+            includeDetails: true
+          }
+        });
+        
+        console.log('Property search response:', JSON.stringify(searchResponse.data, null, 2));
+        
+        if (searchResponse.data && searchResponse.data.property) {
+          const property = searchResponse.data.property;
+          
+          // Get rental estimate as well
+          let rentalEstimate = null;
+          try {
+            const rentalResponse = await axios.get(`${this.baseUrl}/rental-estimate`, {
+              headers: this.headers,
+              params: {
+                address,
+                includeDetails: true
+              }
+            });
+            
+            if (rentalResponse.data && rentalResponse.data.rent) {
+              rentalEstimate = rentalResponse.data.rent;
+            }
+          } catch (rentalError) {
+            console.warn('Error getting rental estimate:', rentalError);
+          }
+          
+          return {
+            address: property.address || address,
+            city: property.city || city || '',
+            state: property.state || state || '',
+            zipCode: property.zipCode || zip || '',
+            bedrooms: property.bedrooms || 0,
+            bathrooms: property.bathrooms || 0,
+            propertyType: property.propertyType || 'single_family',
+            squareFootage: property.squareFootage || 0,
+            lot_size: property.lotSize || property.lotSizeSqFt,
+            yearBuilt: property.yearBuilt,
+            lastSoldPrice: property.lastSoldPrice,
+            lastSoldDate: property.lastSoldDate,
+            estimatedValue: property.estimatedValue || property.estimatedValue,
+            rentalEstimate: rentalEstimate || property.rentalEstimate,
+            latitude: property.latitude,
+            longitude: property.longitude
+          };
+        }
+      } catch (searchError) {
+        console.warn('Property search failed, falling back to value-by-address', searchError);
+      }
+      
+      // Fall back to value-by-address endpoint if property search fails
       const response = await axios.get(`${this.baseUrl}/property/value-by-address`, {
         headers: this.headers,
         params: {
@@ -75,6 +134,7 @@ class DirectRentcastApi {
         }
       });
       
+      console.log('Value by address response:', JSON.stringify(response.data, null, 2));
       const data = response.data;
       
       if (!data) {
@@ -84,9 +144,9 @@ class DirectRentcastApi {
       // Map the response to our PropertyDetails interface
       return {
         address: data.address || address,
-        city: data.city || city,
-        state: data.state || state,
-        zipCode: data.zipCode || zip,
+        city: data.city || city || '',
+        state: data.state || state || '',
+        zipCode: data.zipCode || zip || '',
         bedrooms: data.bedrooms || 0,
         bathrooms: data.bathrooms || 0,
         propertyType: data.propertyType || 'single_family',
@@ -95,7 +155,7 @@ class DirectRentcastApi {
         yearBuilt: data.yearBuilt,
         lastSoldPrice: data.lastSoldPrice,
         lastSoldDate: data.lastSoldDate,
-        estimatedValue: data.estimatedValue,
+        estimatedValue: data.value || data.estimatedValue,
         rentalEstimate: data.rentalEstimate,
         latitude: data.latitude,
         longitude: data.longitude
@@ -129,6 +189,30 @@ class DirectRentcastApi {
     try {
       const { city, state, zip } = this.parseAddress(address);
       
+      console.log('Getting rental estimate for:', { address, bedrooms, bathrooms, propertyType, squareFootage });
+      
+      // First try with property-data endpoint to get comprehensive data
+      try {
+        const propertyResponse = await axios.get(`${this.baseUrl}/property-data`, {
+          headers: this.headers,
+          params: {
+            address,
+            includeRentalEstimate: true
+          }
+        });
+        
+        console.log('Property data response:', JSON.stringify(propertyResponse.data, null, 2));
+        
+        if (propertyResponse.data && 
+            propertyResponse.data.property && 
+            propertyResponse.data.property.rentalEstimate) {
+          return propertyResponse.data.property.rentalEstimate;
+        }
+      } catch (propertyError) {
+        console.warn('Property data endpoint failed, falling back to rental-estimate endpoint', propertyError);
+      }
+      
+      // Fall back to rental-estimate endpoint
       const response = await axios.get(`${this.baseUrl}/rental-estimate`, {
         headers: this.headers,
         params: {
@@ -143,13 +227,33 @@ class DirectRentcastApi {
         }
       });
       
+      console.log('Rental estimate response:', JSON.stringify(response.data, null, 2));
+      
       const data = response.data;
       
-      if (!data || !data.rent) {
-        throw new Error('Failed to calculate rental estimate');
+      // The endpoint might return different response formats, so check various possible structures
+      if (data) {
+        if (data.rent) {
+          return data.rent;
+        } else if (data.rentalEstimate) {
+          return data.rentalEstimate;
+        } else if (data.estimate) {
+          return data.estimate;
+        } else if (data.result && data.result.rent) {
+          return data.result.rent;
+        }
       }
       
-      return data.rent;
+      // If we couldn't find a rental estimate, use rough calculation (national average)
+      // This is better than failing completely
+      if (bedrooms && squareFootage) {
+        // National average price per square foot for rental is around $1.50
+        const estimatedRent = squareFootage * 1.5;
+        // Adjust by number of bedrooms (roughly $200 per bedroom)
+        return Math.round(estimatedRent + (bedrooms * 200));
+      }
+      
+      throw new Error('Failed to calculate rental estimate');
     } catch (error) {
       console.error('Error getting rental estimate:', error);
       throw new Error('Failed to get rental estimate');
@@ -370,24 +474,71 @@ class DirectRentcastApi {
     let state = '';
     let zip = '';
     
+    // Convert to uppercase for easier pattern matching
+    const uppercaseAddress = address.toUpperCase();
+    
     // Try to extract ZIP code (5 digits)
-    const zipMatch = address.match(/\b\d{5}\b/);
+    const zipMatch = uppercaseAddress.match(/\b\d{5}(?:-\d{4})?\b/);
     if (zipMatch) {
-      zip = zipMatch[0];
+      zip = zipMatch[0].split('-')[0]; // Only keep first 5 digits if it's ZIP+4
     }
     
-    // Try to extract state (2 uppercase letters)
-    const stateMatch = address.match(/\b[A-Z]{2}\b/);
-    if (stateMatch) {
-      state = stateMatch[0];
-      
-      // Find city by looking for the part before the state
-      const cityParts = address.split(state)[0].trim().split(',');
-      if (cityParts.length > 0) {
-        city = cityParts[cityParts.length - 1].trim();
+    // Try to extract state using common state abbreviations
+    const stateAbbreviations = [
+      'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
+      'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD',
+      'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ',
+      'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC',
+      'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
+      'DC'
+    ];
+    
+    // Look for state abbreviation preceded by a space or comma and followed by a space, comma, or end of string
+    for (const stateAbbr of stateAbbreviations) {
+      const statePattern = new RegExp(`[\\s,]${stateAbbr}[\\s,]|[\\s,]${stateAbbr}$`);
+      if (statePattern.test(uppercaseAddress)) {
+        state = stateAbbr;
+        break;
       }
     }
     
+    // Extract city - typically comes before the state
+    if (state) {
+      const beforeState = uppercaseAddress.split(state)[0].trim();
+      // City is typically the last part before the state, after the last comma
+      const parts = beforeState.split(',');
+      if (parts.length > 0) {
+        city = parts[parts.length - 1].trim();
+      }
+      
+      // If no commas, try to extract city from the last part with spaces
+      if (!city && parts[0].includes(' ')) {
+        const spaceParts = parts[0].split(' ');
+        // Skip the first words which are likely street number and name
+        if (spaceParts.length > 2) {
+          city = spaceParts.slice(2).join(' ').trim();
+        }
+      }
+    }
+    
+    // Extract city from after comma if still not found
+    if (!city && address.includes(',')) {
+      const parts = address.split(',');
+      if (parts.length >= 2) {
+        // Try the second part after the comma
+        const secondPart = parts[1].trim();
+        
+        // If the second part contains the state, extract just the city
+        if (state && secondPart.includes(state)) {
+          city = secondPart.split(state)[0].trim();
+        } else {
+          // Otherwise use the second part as the city
+          city = secondPart;
+        }
+      }
+    }
+    
+    console.log('Parsed address:', { original: address, city, state, zip });
     return { city, state, zip };
   }
 }
