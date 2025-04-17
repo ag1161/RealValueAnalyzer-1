@@ -3,7 +3,15 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
 import { z } from "zod";
-import { propertySchema, unitTypeSchema, otherIncomeSchema, expenseSchema, financingSchema, propertyAlertSchema } from "@shared/schema";
+import { 
+  propertySchema, 
+  unitTypeSchema, 
+  otherIncomeSchema, 
+  expenseSchema, 
+  financingSchema, 
+  propertyAlertSchema,
+  dealCriteriaSchema
+} from "@shared/schema";
 import Stripe from "stripe";
 import { generateVerificationCode, sendVerificationEmail } from "./email";
 import { realEstateApi } from "./realEstateApi";
