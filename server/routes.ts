@@ -827,6 +827,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // Use the environment variable API key
       const apiKey = process.env.RAPID_API_KEY || '';
+      if (!apiKey) {
+        return res.status(400).json({
+          success: false,
+          message: "No API key found. Please ensure the RAPID_API_KEY environment variable is set."
+        });
+      }
+      
       console.log("Using API key (first 4 chars):", apiKey.substring(0, 4));
       realEstateApi.setApiKey(apiKey);
       
@@ -836,7 +843,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const testData = await realEstateApi.getPropertyDetails('1600 Pennsylvania Ave NW, Washington, DC 20500');
       
       if (testData) {
-        return res.json({ success: true });
+        return res.json({ 
+          success: true,
+          message: "API connection verified successfully."
+        });
       } else {
         return res.status(400).json({ 
           success: false,
@@ -845,9 +855,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (error) {
       console.error('Error testing API connection:', error);
+      
+      // Extract more useful error information
+      let errorMessage = "Failed to verify API connection. The service may be unavailable or rate limited.";
+      let errorDetails = null;
+      
+      if (axios.isAxiosError(error)) {
+        const status = error.response?.status;
+        const data = error.response?.data;
+        
+        if (status === 401 || status === 403) {
+          errorMessage = "API key is invalid or unauthorized for this endpoint.";
+        } else if (status === 429) {
+          errorMessage = "API rate limit exceeded. Please try again later.";
+        } else if (status === 404) {
+          errorMessage = "API endpoint not found. The service may have changed.";
+        } else if (status === 502 || status === 503 || status === 504) {
+          errorMessage = "API service is currently unavailable. Please try again later.";
+        }
+        
+        errorDetails = {
+          status,
+          message: data?.message || error.message,
+          endpoint: error.config?.url
+        };
+      }
+      
       return res.status(400).json({ 
         success: false,
-        message: "Failed to verify API connection. The service may be unavailable or rate limited."
+        message: errorMessage,
+        details: errorDetails
       });
     }
   });
