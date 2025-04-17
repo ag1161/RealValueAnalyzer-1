@@ -1,0 +1,358 @@
+import { useState } from "react";
+import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Home, DollarSign, Building, Map, AlertCircle, Search, BarChart3 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+interface PropertyDetails {
+  address: string;
+  zipCode: string;
+  city: string;
+  state: string;
+  bedrooms: number;
+  bathrooms: number;
+  propertyType: string;
+  squareFootage: number;
+  lot_size?: number;
+  yearBuilt?: number;
+  lastSoldPrice?: number;
+  lastSoldDate?: string;
+  estimatedValue?: number;
+  rentalEstimate?: number;
+  latitude?: number;
+  longitude?: number;
+}
+
+export function DirectRentcastPropertySearch() {
+  const { toast } = useToast();
+  const [address, setAddress] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [propertyDetails, setPropertyDetails] = useState<PropertyDetails | null>(null);
+  const [rentalEstimate, setRentalEstimate] = useState<number | null>(null);
+  const [error, setError] = useState<{message: string, isSubscriptionError: boolean} | null>(null);
+  
+  const handleSearch = async () => {
+    if (!address) {
+      toast({
+        title: "Address Required",
+        description: "Please enter a property address to search",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Reset previous errors and data
+    setError(null);
+    setIsLoading(true);
+    
+    try {
+      // First, get property details
+      const detailsResponse = await axios.get(`/api/direct-rentcast/property?address=${encodeURIComponent(address)}`);
+      setPropertyDetails(detailsResponse.data);
+      
+      // Then, get rental estimate using the returned details
+      if (detailsResponse.data) {
+        const { bedrooms, bathrooms, propertyType, squareFootage } = detailsResponse.data;
+        
+        if (bedrooms && bathrooms && propertyType && squareFootage) {
+          const estimateResponse = await axios.get('/api/direct-rentcast/rental-estimate', {
+            params: {
+              address,
+              bedrooms,
+              bathrooms,
+              propertyType,
+              squareFootage
+            }
+          });
+          
+          setRentalEstimate(estimateResponse.data);
+        }
+      }
+    } catch (error) {
+      let message = "Failed to fetch property data";
+      if (axios.isAxiosError(error) && error.response) {
+        message = error.response.data.message || message;
+      } else if (error instanceof Error) {
+        message = error.message;
+      }
+      
+      // Set the error state
+      setError({ 
+        message, 
+        isSubscriptionError: false  // Direct API doesn't have subscription errors 
+      });
+      
+      // Show toast notification
+      toast({
+        title: "Search Error",
+        description: message,
+        variant: "destructive",
+      });
+      
+      setPropertyDetails(null);
+      setRentalEstimate(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  // Format currency
+  const formatCurrency = (value: number | undefined | null): string => {
+    if (value === undefined || value === null) return "N/A";
+    return new Intl.NumberFormat('en-US', { 
+      style: 'currency', 
+      currency: 'USD',
+      maximumFractionDigits: 0 
+    }).format(value);
+  };
+  
+  // Format number with commas
+  const formatNumber = (value: number | undefined | null): string => {
+    if (value === undefined || value === null) return "N/A";
+    return new Intl.NumberFormat('en-US').format(value);
+  };
+  
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2">
+        <Input
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder="Enter property address"
+          className="flex-1"
+          disabled={isLoading}
+        />
+        <Button onClick={handleSearch} disabled={isLoading}>
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Searching...
+            </>
+          ) : (
+            <>
+              <Search className="mr-2 h-4 w-4" />
+              Search
+            </>
+          )}
+        </Button>
+      </div>
+      
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>
+            {error.message}
+          </AlertDescription>
+        </Alert>
+      )}
+      
+      {propertyDetails && (
+        <Tabs defaultValue="overview" className="w-full">
+          <TabsList className="grid grid-cols-3 w-full max-w-md mx-auto">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="rental">Rental</TabsTrigger>
+            <TabsTrigger value="details">Details</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="overview" className="space-y-4 mt-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg flex items-center">
+                  <Home className="h-5 w-5 mr-2 text-primary" />
+                  Property Overview
+                </CardTitle>
+                <CardDescription>
+                  {propertyDetails.address}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="space-y-2">
+                    <div className="text-sm text-muted-foreground">Estimated Value</div>
+                    <div className="text-2xl font-bold text-primary">
+                      {formatCurrency(propertyDetails.estimatedValue)}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="text-sm text-muted-foreground">Rental Estimate</div>
+                    <div className="text-2xl font-bold text-primary">
+                      {formatCurrency(rentalEstimate)}/mo
+                    </div>
+                  </div>
+                </div>
+                
+                <Separator className="my-4" />
+                
+                <div className="grid grid-cols-4 gap-2">
+                  <div className="text-center">
+                    <div className="text-sm font-medium">{propertyDetails.bedrooms}</div>
+                    <div className="text-xs text-muted-foreground">Beds</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-sm font-medium">{propertyDetails.bathrooms}</div>
+                    <div className="text-xs text-muted-foreground">Baths</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-sm font-medium">{formatNumber(propertyDetails.squareFootage)}</div>
+                    <div className="text-xs text-muted-foreground">Sq Ft</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-sm font-medium">{propertyDetails.yearBuilt || "N/A"}</div>
+                    <div className="text-xs text-muted-foreground">Year</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="rental" className="space-y-4 mt-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg flex items-center">
+                  <DollarSign className="h-5 w-5 mr-2 text-primary" />
+                  Rental Analysis
+                </CardTitle>
+                <CardDescription>Monthly rental estimate and investment metrics</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="p-4 bg-primary/5 rounded-lg">
+                    <div className="text-sm text-muted-foreground mb-1">Monthly Rental Estimate</div>
+                    <div className="text-3xl font-bold text-primary">{formatCurrency(rentalEstimate)}</div>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <div className="text-sm text-muted-foreground">Annual Rental Income</div>
+                      <div className="text-lg font-semibold">{formatCurrency((rentalEstimate || 0) * 12)}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-muted-foreground">Price to Rent Ratio</div>
+                      <div className="text-lg font-semibold">
+                        {propertyDetails.estimatedValue && rentalEstimate ? 
+                          (propertyDetails.estimatedValue / (rentalEstimate * 12)).toFixed(1) : 
+                          "N/A"}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <div className="text-sm text-muted-foreground">Cap Rate (Est.)</div>
+                      <div className="text-lg font-semibold">
+                        {propertyDetails.estimatedValue && rentalEstimate ? 
+                          ((rentalEstimate * 12 * 0.6) / propertyDetails.estimatedValue * 100).toFixed(2) + "%" : 
+                          "N/A"}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-muted-foreground">Rent/Sq Ft</div>
+                      <div className="text-lg font-semibold">
+                        {rentalEstimate && propertyDetails.squareFootage ? 
+                          "$" + (rentalEstimate / propertyDetails.squareFootage).toFixed(2) : 
+                          "N/A"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="details" className="space-y-4 mt-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg flex items-center">
+                  <Building className="h-5 w-5 mr-2 text-primary" />
+                  Property Details
+                </CardTitle>
+                <CardDescription>
+                  Detailed information about the property
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell className="font-medium">Address</TableCell>
+                      <TableCell>{propertyDetails.address}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-medium">City</TableCell>
+                      <TableCell>{propertyDetails.city}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-medium">State</TableCell>
+                      <TableCell>{propertyDetails.state}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-medium">Zip Code</TableCell>
+                      <TableCell>{propertyDetails.zipCode}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-medium">Property Type</TableCell>
+                      <TableCell>{propertyDetails.propertyType}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-medium">Year Built</TableCell>
+                      <TableCell>{propertyDetails.yearBuilt || "N/A"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-medium">Lot Size</TableCell>
+                      <TableCell>{propertyDetails.lot_size ? formatNumber(propertyDetails.lot_size) + " sq ft" : "N/A"}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-medium">Last Sold Price</TableCell>
+                      <TableCell>{formatCurrency(propertyDetails.lastSoldPrice)}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-medium">Last Sold Date</TableCell>
+                      <TableCell>{propertyDetails.lastSoldDate || "N/A"}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </CardContent>
+              <CardFooter>
+                {propertyDetails.latitude && propertyDetails.longitude && (
+                  <Button variant="outline" className="gap-2" onClick={() => {
+                    window.open(`https://www.google.com/maps?q=${propertyDetails.latitude},${propertyDetails.longitude}`, '_blank');
+                  }}>
+                    <Map className="h-4 w-4" />
+                    View on Map
+                  </Button>
+                )}
+              </CardFooter>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      )}
+    </div>
+  );
+}

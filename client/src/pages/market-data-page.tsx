@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRealEstateApi } from "@/hooks/use-real-estate-api";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, TrendingUp, Home, DollarSign } from "lucide-react";
+import { Search, TrendingUp, Home, DollarSign, CloudLightning } from "lucide-react";
 
 import DashboardLayout from "@/components/layouts/dashboard-layout";
 import { PropertySearch } from "@/components/market-data/property-search";
@@ -10,6 +10,8 @@ import { MarketAnalysis } from "@/components/market-data/market-analysis";
 import { ApiKeySetup } from "@/components/market-data/api-key-setup";
 import { RentcastApiSetup } from "@/components/market-data/rentcast-api-setup";
 import { RentcastPropertySearch } from "@/components/market-data/rentcast-property-search";
+import { DirectRentcastApiSetup } from "@/components/market-data/direct-rentcast-api-setup";
+import { DirectRentcastPropertySearch } from "@/components/market-data/direct-rentcast-property-search";
 import { useTitle } from "@/hooks/use-title";
 
 export default function MarketDataPage() {
@@ -21,7 +23,7 @@ export default function MarketDataPage() {
     setActiveTab("setup");
   }
   
-  const [apiProvider, setApiProvider] = useState<'realtymole' | 'rentcast'>('realtymole');
+  const [apiProvider, setApiProvider] = useState<'realtymole' | 'rentcast' | 'direct-rentcast'>('realtymole');
 
   return (
     <DashboardLayout>
@@ -55,18 +57,24 @@ export default function MarketDataPage() {
           
           <TabsContent value="setup" className="space-y-6">
             <Tabs defaultValue="realtymole" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto">
+              <TabsList className="grid w-full grid-cols-3 max-w-md mx-auto">
                 <TabsTrigger 
                   value="realtymole" 
                   onClick={() => setApiProvider('realtymole')}
                 >
-                  Realty Mole API
+                  Realty Mole
                 </TabsTrigger>
                 <TabsTrigger 
                   value="rentcast" 
                   onClick={() => setApiProvider('rentcast')}
                 >
-                  RentCast API
+                  RentCast
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="direct-rentcast" 
+                  onClick={() => setApiProvider('direct-rentcast')}
+                >
+                  Direct Rentcast
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="realtymole" className="mt-4">
@@ -75,23 +83,32 @@ export default function MarketDataPage() {
               <TabsContent value="rentcast" className="mt-4">
                 <RentcastApiSetup />
               </TabsContent>
+              <TabsContent value="direct-rentcast" className="mt-4">
+                <DirectRentcastApiSetup />
+              </TabsContent>
             </Tabs>
           </TabsContent>
           
           <TabsContent value="property-search" className="space-y-4">
             <Tabs defaultValue={apiProvider} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto">
+              <TabsList className="grid w-full grid-cols-3 max-w-md mx-auto">
                 <TabsTrigger 
                   value="realtymole" 
                   onClick={() => setApiProvider('realtymole')}
                 >
-                  Realty Mole Search
+                  Realty Mole
                 </TabsTrigger>
                 <TabsTrigger 
                   value="rentcast" 
                   onClick={() => setApiProvider('rentcast')}
                 >
-                  RentCast Search
+                  RentCast
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="direct-rentcast" 
+                  onClick={() => setApiProvider('direct-rentcast')}
+                >
+                  Direct Rentcast
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="realtymole" className="mt-4">
@@ -118,11 +135,27 @@ export default function MarketDataPage() {
                       Rental Data
                     </CardTitle>
                     <CardDescription>
-                      Search for property data and rental estimates using RentCast
+                      Search for property data and rental estimates using RentCast API
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <RentcastPropertySearch />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              <TabsContent value="direct-rentcast" className="mt-4">
+                <Card>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-xl flex items-center">
+                      <CloudLightning className="h-5 w-5 mr-2 text-primary" />
+                      Direct Rentcast
+                    </CardTitle>
+                    <CardDescription>
+                      Search using direct Rentcast.io API (no RapidAPI subscription needed)
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <DirectRentcastPropertySearch />
                   </CardContent>
                 </Card>
               </TabsContent>

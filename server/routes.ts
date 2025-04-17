@@ -1543,6 +1543,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Register RentCast API routes
   app.use('/api/rentcast', rentcastRoutes);
+  
+  // Register Direct Rentcast API routes
+  app.use('/api/direct-rentcast', directRentcastRoutes);
 
   const httpServer = createServer(app);
   return httpServer;
