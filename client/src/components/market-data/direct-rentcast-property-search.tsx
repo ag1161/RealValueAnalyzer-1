@@ -54,6 +54,20 @@ export function DirectRentcastPropertySearch() {
   const [propertyDetails, setPropertyDetails] = useState<PropertyDetails | null>(null);
   const [rentalEstimate, setRentalEstimate] = useState<number | null>(null);
   const [error, setError] = useState<{message: string, isSubscriptionError: boolean} | null>(null);
+  const [apiDiagnostic, setApiDiagnostic] = useState<any>(null);
+  
+  // Add function to check API status
+  const checkApiStatus = async () => {
+    try {
+      const diagnosticResponse = await axios.get('/api/direct-rentcast/api-diagnostic');
+      console.log('API diagnostic results:', diagnosticResponse.data);
+      setApiDiagnostic(diagnosticResponse.data);
+      return diagnosticResponse.data;
+    } catch (error) {
+      console.error('Failed to run API diagnostic:', error);
+      return null;
+    }
+  };
   
   const handleSearch = async () => {
     if (!address) {

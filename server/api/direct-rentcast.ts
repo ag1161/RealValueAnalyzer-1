@@ -1,4 +1,5 @@
 import express, { Request, Response } from 'express';
+import axios from 'axios';
 import { directRentcastApi } from '../directRentcastApi';
 
 const router = express.Router();
@@ -65,6 +66,8 @@ router.get('/api-diagnostic', async (req: Request, res: Response) => {
       results.tests.propertyDataLookup = { success: false, error: e instanceof Error ? e.message : String(e) };
     }
 
+    // Log the full results for debugging
+    console.log("API Diagnostic Results:", JSON.stringify(results, null, 2));
     res.json(results);
   } catch (error) {
     console.error("API diagnostic error:", error);
