@@ -16,6 +16,9 @@ import VerificationPage from "@/pages/verification-page";
 import MarketDataPage from "@/pages/market-data-page";
 import DocumentationPage from "@/pages/documentation-page";
 import NLPAssistantPage from "@/pages/nlp-assistant-page";
+import AlertsPage from "@/pages/alerts-page";
+import DealFinderPage from "@/pages/deal-finder-page";
+import IntegrationsPage from "@/pages/integrations-page";
 import { ProtectedRoute } from "./lib/protected-route";
 
 function Router() {
@@ -43,6 +46,9 @@ function Router() {
       <ProtectedRoute path="/property/:id" component={PropertyDetailsPage} requireVerification={true} />
       <ProtectedRoute path="/market-data" component={MarketDataPage} requireVerification={true} />
       <ProtectedRoute path="/nlp-assistant" component={NLPAssistantPage} requireVerification={true} />
+      <ProtectedRoute path="/deal-finder" component={DealFinderPage} requireVerification={true} />
+      <ProtectedRoute path="/integrations" component={IntegrationsPage} requireVerification={true} />
+      <ProtectedRoute path="/alerts" component={AlertsPage} requireVerification={true} />
       <ProtectedRoute path="/settings" component={SettingsPage} requireVerification={true} />
       
       {/* 404 catch-all route */}

@@ -1263,7 +1263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all available integration providers
   app.get("/api/integration-providers", requireAuth, async (req, res) => {
     try {
-      const providers = await storage.getAllIntegrationProviders();
+      const providers = await storage.getIntegrationProviders();
       res.json(providers);
     } catch (error) {
       console.error("Error fetching integration providers:", error);
@@ -1384,7 +1384,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User integration not found" });
       }
       
-      const logs = await storage.getIntegrationSyncLogsByIntegrationId(integrationId);
+      const logs = await storage.getIntegrationSyncLogsByUserIntegrationId(integrationId);
       res.json(logs);
     } catch (error) {
       console.error("Error fetching integration sync logs:", error);

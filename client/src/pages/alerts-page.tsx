@@ -1,634 +1,966 @@
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect } from "react";
+import { useTitle } from "@/hooks/use-title";
+import DashboardLayout from "@/components/layouts/dashboard-layout";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
-import {
-  Bell,
-  Plus,
-  Trash2,
-  Edit,
-  DollarSign,
-  TrendingDown,
-  TrendingUp,
-  CheckCircle2,
-  BuildingIcon,
-  LayoutDashboard,
-  AlertTriangle,
-  LineChart,
-  Home
-} from "lucide-react";
-import { Separator } from "@/components/ui/separator";
-import Header from "@/components/layout/header";
-import Sidebar from "@/components/layout/sidebar";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from "@/components/ui/switch";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { AlertCircleIcon, BellIcon, BellOffIcon, CheckCircleIcon, PlusCircleIcon, TrashIcon } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-// Define the schema for property alerts
-const priceAlertSchema = z.object({
-  type: z.enum(["price_drop", "cap_rate_increase", "cash_flow_threshold", "market_conditions", "roi_target"]),
-  propertyId: z.string().optional(),
-  zipCode: z.string().optional(),
-  city: z.string().optional(),
-  state: z.string().optional(),
-  threshold: z.number().min(0),
-  percentageChange: z.number().min(0).max(100).optional(),
-  isActive: z.boolean().default(true),
-  notificationMethod: z.enum(["email", "sms", "both"]),
-  frequency: z.enum(["immediate", "daily", "weekly"]),
-  name: z.string().min(2).max(50),
-});
-
-type PriceAlertFormValues = z.infer<typeof priceAlertSchema>;
-
-// Sample alerts data (would come from an API in a real implementation)
-const sampleAlerts = [
+// Mock data for property alerts
+const propertyAlerts = [
   {
-    id: "1",
-    name: "Downtown Cap Rate Alert",
-    type: "cap_rate_increase",
-    city: "Austin",
-    state: "TX",
-    threshold: 7.5,
-    percentageChange: 5,
-    isActive: true,
-    notificationMethod: "email",
-    frequency: "immediate",
-  },
-  {
-    id: "2",
-    name: "Price Drop Alert - My Portfolio",
+    id: 1,
+    name: "123 Main St Price Drop",
     type: "price_drop",
-    propertyIds: ["prop123", "prop456"],
-    percentageChange: 10,
+    threshold: "5",
+    property: {
+      id: 101,
+      name: "123 Main St",
+      address: "123 Main St, Austin, TX 78701",
+      currentValue: "$450,000"
+    },
     isActive: true,
-    notificationMethod: "both",
-    frequency: "daily",
+    lastTriggered: "2023-04-01T10:30:00Z"
   },
   {
-    id: "3",
-    name: "Cash Flow Opportunity",
+    id: 2,
+    name: "456 Oak Ave Cash Flow Increase",
     type: "cash_flow_threshold",
-    zipCode: "78701",
-    threshold: 1000,
+    threshold: "1000",
+    property: {
+      id: 102,
+      name: "456 Oak Ave",
+      address: "456 Oak Ave, Dallas, TX 75201",
+      currentValue: "$780,000"
+    },
+    isActive: true,
+    lastTriggered: null
+  },
+  {
+    id: 3,
+    name: "789 Pine Blvd Cap Rate Alert",
+    type: "cap_rate_increase",
+    threshold: "7.5",
+    property: {
+      id: 103,
+      name: "789 Pine Blvd",
+      address: "789 Pine Blvd, Houston, TX 77002",
+      currentValue: "$320,000"
+    },
     isActive: false,
-    notificationMethod: "email",
-    frequency: "weekly",
+    lastTriggered: "2023-03-15T14:22:00Z"
   }
 ];
 
-export default function AlertsPage() {
-  const { toast } = useToast();
-  const [alerts, setAlerts] = useState(sampleAlerts);
-  const [editingAlertId, setEditingAlertId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState("property-alerts");
-  const [isCreatingAlert, setIsCreatingAlert] = useState(false);
-
-  const form = useForm<PriceAlertFormValues>({
-    resolver: zodResolver(priceAlertSchema),
-    defaultValues: {
-      type: "price_drop",
-      threshold: 0,
-      percentageChange: 5,
-      isActive: true,
-      notificationMethod: "email",
-      frequency: "immediate",
-      name: "",
+// Mock data for market alerts
+const marketAlerts = [
+  {
+    id: 4,
+    name: "Austin TX Market Conditions",
+    type: "market_conditions",
+    location: {
+      city: "Austin",
+      state: "TX"
     },
+    isActive: true,
+    lastTriggered: "2023-04-10T09:15:00Z"
+  },
+  {
+    id: 5,
+    name: "Houston Apartment ROI Target",
+    type: "roi_target",
+    threshold: "9",
+    location: {
+      city: "Houston",
+      state: "TX"
+    },
+    propertyType: "Multi-Family",
+    isActive: true,
+    lastTriggered: null
+  },
+  {
+    id: 6,
+    name: "Dallas Price Drops",
+    type: "price_drop",
+    threshold: "3",
+    location: {
+      city: "Dallas",
+      state: "TX"
+    },
+    isActive: false,
+    lastTriggered: "2023-03-20T11:45:00Z"
+  }
+];
+
+// Mock data for notification history
+const notificationHistory = [
+  {
+    id: 1,
+    title: "Price Drop Alert",
+    message: "123 Main St price has dropped by 5.2% to $450,000",
+    type: "price_drop",
+    createdAt: "2023-04-01T10:30:00Z",
+    isRead: true,
+    alertId: 1
+  },
+  {
+    id: 2,
+    title: "Market Conditions Alert",
+    message: "Austin, TX market has shown a 2.3% increase in median prices over the last 30 days",
+    type: "market_conditions",
+    createdAt: "2023-04-10T09:15:00Z",
+    isRead: false,
+    alertId: 4
+  },
+  {
+    id: 3,
+    title: "Cap Rate Alert",
+    message: "789 Pine Blvd cap rate has increased to 7.8%",
+    type: "cap_rate_increase",
+    createdAt: "2023-03-15T14:22:00Z",
+    isRead: true,
+    alertId: 3
+  },
+  {
+    id: 4,
+    title: "Price Drop Alert",
+    message: "Properties in Dallas have dropped by an average of 3.5% in the last week",
+    type: "price_drop",
+    createdAt: "2023-03-20T11:45:00Z",
+    isRead: true,
+    alertId: 6
+  }
+];
+
+// Validation schema for property alert form
+const propertyAlertFormSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  type: z.enum(["price_drop", "cap_rate_increase", "cash_flow_threshold", "market_conditions", "roi_target"]),
+  propertyId: z.number(),
+  threshold: z.number().min(0, "Threshold must be a positive number"),
+  percentageChange: z.number().optional(),
+  isActive: z.boolean().default(true),
+  notificationMethod: z.enum(["email", "sms", "both"]).default("email")
+});
+
+type PropertyAlertFormValues = z.infer<typeof propertyAlertFormSchema>;
+
+// Validation schema for market alert form
+const marketAlertFormSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  type: z.enum(["price_drop", "cap_rate_increase", "cash_flow_threshold", "market_conditions", "roi_target"]),
+  city: z.string().optional(),
+  state: z.string(),
+  zipCode: z.string().optional(),
+  propertyType: z.string().optional(),
+  threshold: z.number().optional(),
+  isActive: z.boolean().default(true),
+  notificationMethod: z.enum(["email", "sms", "both"]).default("email")
+});
+
+type MarketAlertFormValues = z.infer<typeof marketAlertFormSchema>;
+
+// Mock properties for select dropdown
+const properties = [
+  { id: 101, name: "123 Main St" },
+  { id: 102, name: "456 Oak Ave" },
+  { id: 103, name: "789 Pine Blvd" },
+  { id: 104, name: "101 River Rd" }
+];
+
+// State list for market alerts
+const states = [
+  { value: "TX", label: "Texas" },
+  { value: "FL", label: "Florida" },
+  { value: "CA", label: "California" },
+  { value: "NY", label: "New York" },
+  { value: "CO", label: "Colorado" }
+];
+
+// Property types for market alerts
+const propertyTypes = [
+  { value: "single-family", label: "Single Family" },
+  { value: "multi-family", label: "Multi-Family" },
+  { value: "condo", label: "Condo" },
+  { value: "townhouse", label: "Townhouse" },
+  { value: "commercial", label: "Commercial" }
+];
+
+export default function AlertsPage() {
+  useTitle("Alerts | REIAnalysis");
+  const [activeTab, setActiveTab] = useState("property");
+  const [isPropertyDialogOpen, setIsPropertyDialogOpen] = useState(false);
+  const [isMarketDialogOpen, setIsMarketDialogOpen] = useState(false);
+
+  // Initialize property alert form
+  const propertyForm = useForm<PropertyAlertFormValues>({
+    resolver: zodResolver(propertyAlertFormSchema),
+    defaultValues: {
+      name: "",
+      type: "price_drop",
+      propertyId: 0,
+      threshold: 5,
+      isActive: true,
+      notificationMethod: "email"
+    }
   });
 
-  const onSubmit = async (data: PriceAlertFormValues) => {
-    try {
-      // In a real implementation, this would be an API call
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
-      if (editingAlertId) {
-        // Update existing alert
-        setAlerts(alerts.map(alert => 
-          alert.id === editingAlertId ? { ...alert, ...data } : alert
-        ));
-        
-        toast({
-          title: "Alert updated",
-          description: "Your alert has been updated successfully.",
-        });
-      } else {
-        // Create new alert
-        setAlerts([...alerts, { id: Date.now().toString(), ...data }]);
-        
-        toast({
-          title: "Alert created",
-          description: "Your new alert has been created successfully.",
-        });
+  // Initialize market alert form
+  const marketForm = useForm<MarketAlertFormValues>({
+    resolver: zodResolver(marketAlertFormSchema),
+    defaultValues: {
+      name: "",
+      type: "price_drop",
+      state: "TX",
+      threshold: 5,
+      isActive: true,
+      notificationMethod: "email"
+    }
+  });
+
+  // When property alert type changes, update the form name
+  const propertyAlertType = propertyForm.watch("type");
+  const selectedPropertyId = propertyForm.watch("propertyId");
+  
+  // When market alert type changes, update the form name
+  const marketAlertType = marketForm.watch("type");
+  const selectedState = marketForm.watch("state");
+  const selectedCity = marketForm.watch("city");
+
+  // Update property alert name when property or type changes
+  useEffect(() => {
+    if (selectedPropertyId && propertyAlertType) {
+      const selectedProperty = properties.find(p => p.id === selectedPropertyId);
+      if (selectedProperty) {
+        let typeName = "";
+        switch (propertyAlertType) {
+          case "price_drop":
+            typeName = "Price Drop";
+            break;
+          case "cap_rate_increase":
+            typeName = "Cap Rate";
+            break;
+          case "cash_flow_threshold":
+            typeName = "Cash Flow";
+            break;
+          case "roi_target":
+            typeName = "ROI Target";
+            break;
+          default:
+            typeName = "Alert";
+        }
+        propertyForm.setValue("name", `${selectedProperty.name} ${typeName}`);
+      }
+    }
+  }, [selectedPropertyId, propertyAlertType, propertyForm]);
+
+  // Update market alert name when location or type changes
+  useEffect(() => {
+    if (selectedState && marketAlertType) {
+      let typeName = "";
+      switch (marketAlertType) {
+        case "price_drop":
+          typeName = "Price Drops";
+          break;
+        case "market_conditions":
+          typeName = "Market Conditions";
+          break;
+        case "roi_target":
+          typeName = "ROI Target";
+          break;
+        default:
+          typeName = "Alert";
       }
       
-      setIsCreatingAlert(false);
-      setEditingAlertId(null);
-      form.reset();
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "There was an error processing your request. Please try again.",
-        variant: "destructive",
-      });
+      const locationName = selectedCity 
+        ? `${selectedCity}, ${selectedState}`
+        : selectedState;
+        
+      marketForm.setValue("name", `${locationName} ${typeName}`);
     }
+  }, [selectedState, selectedCity, marketAlertType, marketForm]);
+
+  // Handle property alert form submission
+  function onPropertyAlertSubmit(data: PropertyAlertFormValues) {
+    console.log("Property Alert Data:", data);
+    setIsPropertyDialogOpen(false);
+    // In a real implementation, you would send this data to your API
+  }
+
+  // Handle market alert form submission
+  function onMarketAlertSubmit(data: MarketAlertFormValues) {
+    console.log("Market Alert Data:", data);
+    setIsMarketDialogOpen(false);
+    // In a real implementation, you would send this data to your API
+  }
+
+  // Format date for display
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return "Never";
+    return new Date(dateString).toLocaleString();
   };
 
-  const handleEditAlert = (alertId: string) => {
-    const alertToEdit = alerts.find(alert => alert.id === alertId);
-    if (alertToEdit) {
-      form.reset({
-        type: alertToEdit.type as any,
-        threshold: alertToEdit.threshold,
-        percentageChange: alertToEdit.percentageChange,
-        isActive: alertToEdit.isActive,
-        notificationMethod: alertToEdit.notificationMethod as any,
-        frequency: alertToEdit.frequency as any,
-        name: alertToEdit.name,
-        city: alertToEdit.city,
-        state: alertToEdit.state,
-        zipCode: alertToEdit.zipCode,
-      });
-      setEditingAlertId(alertId);
-      setIsCreatingAlert(true);
-    }
-  };
-
-  const handleDeleteAlert = (alertId: string) => {
-    setAlerts(alerts.filter(alert => alert.id !== alertId));
-    toast({
-      title: "Alert deleted",
-      description: "The alert has been removed successfully.",
-    });
-  };
-
-  const handleToggleAlertStatus = (alertId: string, isActive: boolean) => {
-    setAlerts(alerts.map(alert => 
-      alert.id === alertId ? { ...alert, isActive } : alert
-    ));
-    
-    toast({
-      title: isActive ? "Alert activated" : "Alert deactivated",
-      description: `The alert has been ${isActive ? "activated" : "deactivated"} successfully.`,
-    });
-  };
-
-  // Helper function to get the icon for alert type
-  const getAlertTypeIcon = (type: string) => {
+  // Get alert type display name
+  const getAlertTypeDisplay = (type: string) => {
     switch (type) {
       case "price_drop":
-        return <TrendingDown className="h-5 w-5 text-blue-500" />;
+        return "Price Drop";
       case "cap_rate_increase":
-        return <TrendingUp className="h-5 w-5 text-green-500" />;
+        return "Cap Rate Increase";
       case "cash_flow_threshold":
-        return <DollarSign className="h-5 w-5 text-amber-500" />;
+        return "Cash Flow Threshold";
       case "market_conditions":
-        return <LineChart className="h-5 w-5 text-purple-500" />;
+        return "Market Conditions";
       case "roi_target":
-        return <CheckCircle2 className="h-5 w-5 text-teal-500" />;
+        return "ROI Target";
       default:
-        return <Bell className="h-5 w-5 text-gray-500" />;
+        return type.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase());
     }
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Header />
-      <div className="flex flex-1">
-        <Sidebar />
-        <main className="flex-1 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Alert Management</h1>
-              <p className="text-gray-600 mt-1">Create and manage customized alerts for your investment criteria</p>
-            </div>
-            <Button onClick={() => {
-              form.reset();
-              setEditingAlertId(null);
-              setIsCreatingAlert(true);
-            }}>
-              <Plus className="mr-2 h-4 w-4" />
-              Create New Alert
+    <DashboardLayout>
+      <div className="flex flex-col space-y-6">
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold">Alerts & Notifications</h1>
+          <div className="flex space-x-2">
+            <Button onClick={() => setIsPropertyDialogOpen(true)}>
+              <PlusCircleIcon className="mr-2 h-4 w-4" />
+              New Property Alert
+            </Button>
+            <Button variant="outline" onClick={() => setIsMarketDialogOpen(true)}>
+              <PlusCircleIcon className="mr-2 h-4 w-4" />
+              New Market Alert
             </Button>
           </div>
-
-          <Tabs defaultValue="property-alerts" className="mb-6" value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="property-alerts">Property Alerts</TabsTrigger>
-              <TabsTrigger value="market-alerts">Market Alerts</TabsTrigger>
-              <TabsTrigger value="portfolio-alerts">Portfolio Alerts</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="property-alerts" className="mt-6">
-              {isCreatingAlert ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{editingAlertId ? "Edit Alert" : "Create Property Alert"}</CardTitle>
-                    <CardDescription>
-                      Set up alerts for specific property criteria to be notified when opportunities arise
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Form {...form}>
-                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <FormField
-                          control={form.control}
-                          name="name"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Alert Name</FormLabel>
-                              <FormControl>
-                                <Input placeholder="E.g., Downtown Austin Price Drop" {...field} />
-                              </FormControl>
-                              <FormDescription>
-                                A descriptive name to identify this alert
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
+        </div>
+        
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="mb-4">
+            <TabsTrigger value="property">Property Alerts</TabsTrigger>
+            <TabsTrigger value="market">Market Alerts</TabsTrigger>
+            <TabsTrigger value="history">Notification History</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="property">
+            <Card>
+              <CardHeader>
+                <CardTitle>Property-Specific Alerts</CardTitle>
+                <CardDescription>
+                  Receive notifications when specific properties in your portfolio meet certain criteria.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Property</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Threshold</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Last Triggered</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {propertyAlerts.map((alert) => (
+                      <TableRow key={alert.id}>
+                        <TableCell className="font-medium">{alert.name}</TableCell>
+                        <TableCell>{alert.property.name}</TableCell>
+                        <TableCell>{getAlertTypeDisplay(alert.type)}</TableCell>
+                        <TableCell>
+                          {alert.type === "price_drop" && `${alert.threshold}%`}
+                          {alert.type === "cap_rate_increase" && `${alert.threshold}%`}
+                          {alert.type === "cash_flow_threshold" && `$${alert.threshold}`}
+                        </TableCell>
+                        <TableCell>
+                          {alert.isActive ? (
+                            <Badge className="bg-green-500">
+                              <BellIcon className="mr-1 h-3 w-3" /> Active
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary">
+                              <BellOffIcon className="mr-1 h-3 w-3" /> Inactive
+                            </Badge>
                           )}
-                        />
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <FormField
-                            control={form.control}
-                            name="type"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Alert Type</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                  <FormControl>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select alert type" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="price_drop">Price Drop</SelectItem>
-                                    <SelectItem value="cap_rate_increase">Cap Rate Increase</SelectItem>
-                                    <SelectItem value="cash_flow_threshold">Cash Flow Threshold</SelectItem>
-                                    <SelectItem value="market_conditions">Market Conditions</SelectItem>
-                                    <SelectItem value="roi_target">ROI Target Met</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormDescription>
-                                  The type of alert you want to create
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          {form.watch("type") === "price_drop" && (
-                            <FormField
-                              control={form.control}
-                              name="percentageChange"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Price Drop Percentage (%)</FormLabel>
-                                  <FormControl>
-                                    <div className="space-y-2">
-                                      <Slider
-                                        min={1}
-                                        max={30}
-                                        step={1}
-                                        defaultValue={[field.value || 5]}
-                                        onValueChange={(vals) => field.onChange(vals[0])}
-                                      />
-                                      <div className="flex justify-between">
-                                        <span className="text-xs text-gray-500">1%</span>
-                                        <span className="text-xs font-medium">{field.value || 5}%</span>
-                                        <span className="text-xs text-gray-500">30%</span>
-                                      </div>
-                                    </div>
-                                  </FormControl>
-                                  <FormDescription>
-                                    Alert when price drops by this percentage
-                                  </FormDescription>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
+                        </TableCell>
+                        <TableCell>{formatDate(alert.lastTriggered)}</TableCell>
+                        <TableCell>
+                          <div className="flex space-x-2">
+                            <Button variant="ghost" size="sm">
+                              Edit
+                            </Button>
+                            <Button variant="ghost" size="sm" className="text-destructive">
+                              <TrashIcon className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="market">
+            <Card>
+              <CardHeader>
+                <CardTitle>Market Condition Alerts</CardTitle>
+                <CardDescription>
+                  Stay informed about changes in real estate markets in specific locations.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Location</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Details</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Last Triggered</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {marketAlerts.map((alert) => (
+                      <TableRow key={alert.id}>
+                        <TableCell className="font-medium">{alert.name}</TableCell>
+                        <TableCell>
+                          {alert.location.city ? 
+                            `${alert.location.city}, ${alert.location.state}` : 
+                            alert.location.state}
+                        </TableCell>
+                        <TableCell>{getAlertTypeDisplay(alert.type)}</TableCell>
+                        <TableCell>
+                          {alert.type === "price_drop" && alert.threshold && `${alert.threshold}%`}
+                          {alert.type === "roi_target" && alert.threshold && `${alert.threshold}%`}
+                          {alert.propertyType && alert.propertyType}
+                        </TableCell>
+                        <TableCell>
+                          {alert.isActive ? (
+                            <Badge className="bg-green-500">
+                              <BellIcon className="mr-1 h-3 w-3" /> Active
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary">
+                              <BellOffIcon className="mr-1 h-3 w-3" /> Inactive
+                            </Badge>
                           )}
-
-                          {(form.watch("type") === "cash_flow_threshold" || form.watch("type") === "roi_target" || form.watch("type") === "cap_rate_increase") && (
-                            <FormField
-                              control={form.control}
-                              name="threshold"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>
-                                    {form.watch("type") === "cash_flow_threshold"
-                                      ? "Monthly Cash Flow Threshold ($)"
-                                      : form.watch("type") === "roi_target"
-                                      ? "ROI Target (%)"
-                                      : "Cap Rate Threshold (%)"}
-                                  </FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      type="number"
-                                      min={0}
-                                      step={form.watch("type") === "cash_flow_threshold" ? 100 : 0.1}
-                                      {...field}
-                                      onChange={e => field.onChange(parseFloat(e.target.value))}
-                                    />
-                                  </FormControl>
-                                  <FormDescription>
-                                    {form.watch("type") === "cash_flow_threshold"
-                                      ? "Alert when monthly cash flow reaches this amount"
-                                      : form.watch("type") === "roi_target"
-                                      ? "Alert when ROI reaches this percentage"
-                                      : "Alert when cap rate reaches this percentage"}
-                                  </FormDescription>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
+                        </TableCell>
+                        <TableCell>{formatDate(alert.lastTriggered)}</TableCell>
+                        <TableCell>
+                          <div className="flex space-x-2">
+                            <Button variant="ghost" size="sm">
+                              Edit
+                            </Button>
+                            <Button variant="ghost" size="sm" className="text-destructive">
+                              <TrashIcon className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="history">
+            <Card>
+              <CardHeader>
+                <CardTitle>Notification History</CardTitle>
+                <CardDescription>
+                  Recent alerts and notifications from your properties and markets.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Title</TableHead>
+                      <TableHead>Message</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Received</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {notificationHistory.map((notification) => (
+                      <TableRow key={notification.id}>
+                        <TableCell className="font-medium">{notification.title}</TableCell>
+                        <TableCell className="max-w-md truncate">{notification.message}</TableCell>
+                        <TableCell>{getAlertTypeDisplay(notification.type)}</TableCell>
+                        <TableCell>{new Date(notification.createdAt).toLocaleString()}</TableCell>
+                        <TableCell>
+                          {notification.isRead ? (
+                            <Badge variant="outline">
+                              <CheckCircleIcon className="mr-1 h-3 w-3" /> Read
+                            </Badge>
+                          ) : (
+                            <Badge variant="default">
+                              <AlertCircleIcon className="mr-1 h-3 w-3" /> Unread
+                            </Badge>
                           )}
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                          <FormField
-                            control={form.control}
-                            name="city"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>City (Optional)</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="E.g., Austin" {...field} value={field.value || ""} />
-                                </FormControl>
-                                <FormDescription>
-                                  Limit alert to specific city
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="state"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>State (Optional)</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="E.g., TX" {...field} value={field.value || ""} />
-                                </FormControl>
-                                <FormDescription>
-                                  Two-letter state code
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="zipCode"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>ZIP Code (Optional)</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="E.g., 78701" {...field} value={field.value || ""} />
-                                </FormControl>
-                                <FormDescription>
-                                  Limit alert to specific ZIP code
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                          <FormField
-                            control={form.control}
-                            name="notificationMethod"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Notification Method</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                  <FormControl>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select method" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="email">Email</SelectItem>
-                                    <SelectItem value="sms">SMS</SelectItem>
-                                    <SelectItem value="both">Both Email & SMS</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormDescription>
-                                  How you want to receive alerts
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="frequency"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Alert Frequency</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                  <FormControl>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Select frequency" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="immediate">Immediate</SelectItem>
-                                    <SelectItem value="daily">Daily Digest</SelectItem>
-                                    <SelectItem value="weekly">Weekly Summary</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormDescription>
-                                  How often you receive notifications
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={form.control}
-                            name="isActive"
-                            render={({ field }) => (
-                              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                                <div className="space-y-0.5">
-                                  <FormLabel className="text-base">
-                                    Alert Status
-                                  </FormLabel>
-                                  <FormDescription>
-                                    {field.value ? "Alert is active" : "Alert is inactive"}
-                                  </FormDescription>
-                                </div>
-                                <FormControl>
-                                  <Switch
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                  />
-                                </FormControl>
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <div className="flex justify-end space-x-4">
-                          <Button variant="outline" type="button" onClick={() => setIsCreatingAlert(false)}>
-                            Cancel
+                        </TableCell>
+                        <TableCell>
+                          <Button variant="ghost" size="sm">
+                            View
                           </Button>
-                          <Button type="submit">
-                            {editingAlertId ? "Update Alert" : "Create Alert"}
-                          </Button>
-                        </div>
-                      </form>
-                    </Form>
-                  </CardContent>
-                </Card>
-              ) : (
-                <>
-                  <div className="mb-6">
-                    <h2 className="text-xl font-semibold text-gray-900">Your Property Alerts</h2>
-                    <p className="text-gray-600">
-                      Get notified when properties match your investment criteria
-                    </p>
-                  </div>
-
-                  {alerts.length === 0 ? (
-                    <Card>
-                      <CardContent className="flex flex-col items-center justify-center py-12">
-                        <Bell className="h-12 w-12 text-gray-300 mb-4" />
-                        <p className="text-center text-gray-500 mb-4">
-                          You don't have any property alerts set up yet
-                        </p>
-                        <Button onClick={() => setIsCreatingAlert(true)}>
-                          <Plus className="mr-2 h-4 w-4" />
-                          Create Your First Alert
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-4">
-                      {alerts.map(alert => (
-                        <Card key={alert.id} className={`border-l-4 ${alert.isActive ? 'border-l-blue-500' : 'border-l-gray-300'}`}>
-                          <CardContent className="p-6">
-                            <div className="flex justify-between items-start">
-                              <div className="flex items-start space-x-4">
-                                <div className={`p-2 rounded-full ${alert.isActive ? 'bg-blue-50' : 'bg-gray-100'}`}>
-                                  {getAlertTypeIcon(alert.type)}
-                                </div>
-                                <div>
-                                  <h3 className="font-semibold text-gray-900">{alert.name}</h3>
-                                  <p className="text-sm text-gray-600 mt-1">
-                                    {alert.type === "price_drop" && `Alert when prices drop by ${alert.percentageChange}%`}
-                                    {alert.type === "cap_rate_increase" && `Alert when cap rate reaches ${alert.threshold}%`}
-                                    {alert.type === "cash_flow_threshold" && `Alert when cash flow reaches $${alert.threshold}`}
-                                    {alert.type === "market_conditions" && "Alert on market condition changes"}
-                                    {alert.type === "roi_target" && `Alert when ROI reaches ${alert.threshold}%`}
-                                  </p>
-                                  <div className="flex items-center text-xs text-gray-500 mt-2 space-x-4">
-                                    {alert.city && alert.state && (
-                                      <span className="flex items-center">
-                                        <Home className="h-3 w-3 mr-1" />
-                                        {alert.city}, {alert.state}
-                                      </span>
-                                    )}
-                                    {alert.zipCode && (
-                                      <span className="flex items-center">
-                                        <BuildingIcon className="h-3 w-3 mr-1" />
-                                        ZIP: {alert.zipCode}
-                                      </span>
-                                    )}
-                                    <span className="flex items-center">
-                                      <Bell className="h-3 w-3 mr-1" />
-                                      {alert.frequency === "immediate" ? "Immediate alerts" : 
-                                       alert.frequency === "daily" ? "Daily digest" : "Weekly summary"}
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <Switch
-                                  checked={alert.isActive}
-                                  onCheckedChange={(checked) => handleToggleAlertStatus(alert.id, checked)}
-                                />
-                                <Button variant="ghost" size="sm" onClick={() => handleEditAlert(alert.id)}>
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                                <Button variant="ghost" size="sm" onClick={() => handleDeleteAlert(alert.id)}>
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-            </TabsContent>
-
-            <TabsContent value="market-alerts" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Market Alerts</CardTitle>
-                  <CardDescription>
-                    Get notified about changes in real estate markets you're interested in
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <LineChart className="h-12 w-12 text-gray-300 mb-4" />
-                  <p className="text-center text-gray-500 mb-2">
-                    Market alerts coming soon
-                  </p>
-                  <p className="text-center text-gray-400 text-sm max-w-md">
-                    Be notified about market shifts, emerging hot spots, and changing trends in your target areas
-                  </p>
-                </CardContent>
-                <CardFooter className="justify-center">
-                  <Button variant="outline" disabled>
-                    Coming Soon
-                  </Button>
-                </CardFooter>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="portfolio-alerts" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Portfolio Alerts</CardTitle>
-                  <CardDescription>
-                    Get notified about changes in your investment portfolio performance
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col items-center justify-center py-12">
-                  <LayoutDashboard className="h-12 w-12 text-gray-300 mb-4" />
-                  <p className="text-center text-gray-500 mb-2">
-                    Portfolio alerts coming soon
-                  </p>
-                  <p className="text-center text-gray-400 text-sm max-w-md">
-                    Be notified when your portfolio metrics change significantly or require attention
-                  </p>
-                </CardContent>
-                <CardFooter className="justify-center">
-                  <Button variant="outline" disabled>
-                    Coming Soon
-                  </Button>
-                </CardFooter>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </main>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
-    </div>
+      
+      {/* Property Alert Dialog */}
+      <Dialog open={isPropertyDialogOpen} onOpenChange={setIsPropertyDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create Property Alert</DialogTitle>
+            <DialogDescription>
+              Set up alerts for specific properties in your portfolio.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Form {...propertyForm}>
+            <form onSubmit={propertyForm.handleSubmit(onPropertyAlertSubmit)} className="space-y-6">
+              <FormField
+                control={propertyForm.control}
+                name="propertyId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Property</FormLabel>
+                    <Select
+                      onValueChange={(value) => field.onChange(Number(value))}
+                      defaultValue={field.value ? field.value.toString() : undefined}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a property" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {properties.map((property) => (
+                          <SelectItem key={property.id} value={property.id.toString()}>
+                            {property.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={propertyForm.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Alert Type</FormLabel>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="grid grid-cols-1 md:grid-cols-3 gap-4"
+                    >
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="price_drop" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Price Drop
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="cap_rate_increase" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Cap Rate Increase
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="cash_flow_threshold" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Cash Flow Threshold
+                        </FormLabel>
+                      </FormItem>
+                    </RadioGroup>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={propertyForm.control}
+                name="threshold"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      {propertyAlertType === "price_drop" && "Price Drop Percentage"}
+                      {propertyAlertType === "cap_rate_increase" && "Cap Rate Percentage"}
+                      {propertyAlertType === "cash_flow_threshold" && "Monthly Cash Flow ($)"}
+                    </FormLabel>
+                    <FormControl>
+                      <div className="flex items-center space-x-4">
+                        <Slider
+                          value={[field.value]}
+                          min={0}
+                          max={propertyAlertType === "cash_flow_threshold" ? 2000 : 20}
+                          step={propertyAlertType === "cash_flow_threshold" ? 50 : 0.5}
+                          onValueChange={(vals) => field.onChange(vals[0])}
+                          className="flex-1"
+                        />
+                        <span className="w-16 text-right">
+                          {propertyAlertType === "cash_flow_threshold" ? `$${field.value}` : `${field.value}%`}
+                        </span>
+                      </div>
+                    </FormControl>
+                    <FormDescription>
+                      {propertyAlertType === "price_drop" && "You'll be notified when the property price drops by this percentage or more."}
+                      {propertyAlertType === "cap_rate_increase" && "You'll be notified when the cap rate increases to this percentage or above."}
+                      {propertyAlertType === "cash_flow_threshold" && "You'll be notified when the monthly cash flow reaches this amount or higher."}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={propertyForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Alert Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      A descriptive name for this alert.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={propertyForm.control}
+                name="notificationMethod"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Notification Method</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select method" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="email">Email</SelectItem>
+                        <SelectItem value="sms">SMS</SelectItem>
+                        <SelectItem value="both">Both Email & SMS</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={propertyForm.control}
+                name="isActive"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">Active</FormLabel>
+                      <FormDescription>
+                        Enable or disable this alert
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setIsPropertyDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Create Alert</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Market Alert Dialog */}
+      <Dialog open={isMarketDialogOpen} onOpenChange={setIsMarketDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create Market Alert</DialogTitle>
+            <DialogDescription>
+              Set up alerts for market conditions in specific locations.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Form {...marketForm}>
+            <form onSubmit={marketForm.handleSubmit(onMarketAlertSubmit)} className="space-y-6">
+              <FormField
+                control={marketForm.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Alert Type</FormLabel>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="grid grid-cols-1 md:grid-cols-3 gap-4"
+                    >
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="price_drop" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Price Drop
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="market_conditions" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Market Conditions
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="roi_target" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          ROI Target
+                        </FormLabel>
+                      </FormItem>
+                    </RadioGroup>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={marketForm.control}
+                  name="state"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>State</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a state" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {states.map((state) => (
+                            <SelectItem key={state.value} value={state.value}>
+                              {state.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={marketForm.control}
+                  name="city"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>City (Optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter city name" {...field} value={field.value || ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              
+              {(marketAlertType === "price_drop" || marketAlertType === "roi_target") && (
+                <FormField
+                  control={marketForm.control}
+                  name="threshold"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {marketAlertType === "price_drop" ? "Price Drop Percentage" : "Target ROI"}
+                      </FormLabel>
+                      <FormControl>
+                        <div className="flex items-center space-x-4">
+                          <Slider
+                            value={[field.value || 5]}
+                            min={0}
+                            max={20}
+                            step={0.5}
+                            onValueChange={(vals) => field.onChange(vals[0])}
+                            className="flex-1"
+                          />
+                          <span className="w-16 text-right">{field.value}%</span>
+                        </div>
+                      </FormControl>
+                      <FormDescription>
+                        {marketAlertType === "price_drop" 
+                          ? "You'll be notified when properties in this area drop by this percentage or more."
+                          : "You'll be notified when properties in this area reach this ROI or higher."}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+              
+              <FormField
+                control={marketForm.control}
+                name="propertyType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Property Type (Optional)</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="All property types" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {propertyTypes.map((type) => (
+                          <SelectItem key={type.value} value={type.value}>
+                            {type.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Limit this alert to a specific property type.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={marketForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Alert Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      A descriptive name for this alert.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={marketForm.control}
+                name="notificationMethod"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Notification Method</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select method" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="email">Email</SelectItem>
+                        <SelectItem value="sms">SMS</SelectItem>
+                        <SelectItem value="both">Both Email & SMS</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={marketForm.control}
+                name="isActive"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">Active</FormLabel>
+                      <FormDescription>
+                        Enable or disable this alert
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setIsMarketDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Create Alert</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </DashboardLayout>
   );
 }
