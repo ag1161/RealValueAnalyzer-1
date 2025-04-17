@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { CheckCircle2, Lock, AlertCircle, Info, RefreshCw } from "lucide-react";
+import { CheckCircle2, Lock, AlertCircle, Info, RefreshCw, ExternalLink } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import axios from "axios";
 import { useToast } from "@/hooks/use-toast";
 
@@ -61,6 +62,15 @@ export function RentcastApiSetup() {
     return `${diffHours} hours ago`;
   };
   
+  // Helper to determine if the error is a subscription error
+  const isSubscriptionError = (message: string | null) => {
+    if (!message) return false;
+    return message.includes("not subscribed") || 
+           message.includes("401") || 
+           message.includes("403") || 
+           message.includes("unauthorized");
+  };
+
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <Card>
@@ -83,17 +93,56 @@ export function RentcastApiSetup() {
               </AlertDescription>
             </Alert>
           ) : testStatus === 'error' ? (
-            <Alert variant="destructive" className="space-y-2">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="h-4 w-4 mt-1" />
-                <div>
-                  <AlertTitle>API Connection Error</AlertTitle>
-                  <AlertDescription>
-                    {errorMessage || "Failed to connect to the RentCast API."}
-                  </AlertDescription>
+            <div className="space-y-4">
+              <Alert variant="destructive" className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 mt-1" />
+                  <div>
+                    <AlertTitle>API Connection Error</AlertTitle>
+                    <AlertDescription>
+                      {errorMessage || "Failed to connect to the RentCast API."}
+                    </AlertDescription>
+                  </div>
                 </div>
-              </div>
-            </Alert>
+              </Alert>
+              
+              {isSubscriptionError(errorMessage) && (
+                <Accordion type="single" collapsible className="w-full border rounded-lg overflow-hidden">
+                  <AccordionItem value="subscription-info" className="border-0">
+                    <AccordionTrigger className="px-4 py-3 text-left font-medium hover:no-underline">
+                      How to fix subscription errors
+                    </AccordionTrigger>
+                    <AccordionContent className="px-4 pt-0 pb-4">
+                      <div className="space-y-4 text-sm">
+                        <p className="text-muted-foreground">
+                          The 401/403 error indicates that your RapidAPI key is valid, but you need to subscribe 
+                          to the RentCast API specifically.
+                        </p>
+                        
+                        <div className="space-y-2">
+                          <h4 className="font-medium">Follow these steps to subscribe:</h4>
+                          <ol className="list-decimal list-inside space-y-1 pl-2">
+                            <li>Visit <a href="https://rapidapi.com/apimaker/api/us-real-estate" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center">
+                              RapidAPI Marketplace <ExternalLink className="h-3 w-3 ml-1" />
+                            </a></li>
+                            <li>Sign in with your RapidAPI account</li>
+                            <li>Subscribe to the US Real Estate API plan that fits your needs</li>
+                            <li>Use the same API key for both Realty Mole and RentCast features</li>
+                          </ol>
+                        </div>
+                        
+                        <div className="bg-amber-50 dark:bg-amber-950/30 p-3 rounded-md border border-amber-200 dark:border-amber-800">
+                          <p className="text-amber-800 dark:text-amber-300 text-xs">
+                            Note: RapidAPI requires separate subscriptions for each API, even if you already have an API key.
+                            Basic plans typically start at $10-30 per month.
+                          </p>
+                        </div>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              )}
+            </div>
           ) : (
             <Alert className="border-blue-500/50 bg-blue-500/5">
               <Info className="h-4 w-4 text-blue-500" />

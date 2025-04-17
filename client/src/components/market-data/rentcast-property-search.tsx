@@ -7,8 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { PropertyDetails } from "@/hooks/use-real-estate-api";
-import { BedDouble, Bath, Home, Ruler, Calendar, DollarSign, MapPin } from "lucide-react";
+import { BedDouble, Bath, Home, Ruler, Calendar, DollarSign, MapPin, AlertCircle, ExternalLink } from "lucide-react";
 
 export function RentcastPropertySearch() {
   const { toast } = useToast();
