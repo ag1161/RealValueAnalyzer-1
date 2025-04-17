@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { InfoIcon, MapPinIcon, TrendingUp, ArrowRightCircle, FilterIcon } from "lucide-react";
+import { InfoIcon, MapPinIcon, TrendingUp, ArrowRightCircle, FilterIcon, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 
 const heatMapColors = {
   hottest: "#EF4444", // red-500
@@ -14,7 +16,8 @@ const heatMapColors = {
   coolest: "#059669", // green-600
 };
 
-const marketMetrics = [
+// Fallback market data in case API fails
+const fallbackMarketMetrics = [
   {
     id: 1,
     city: "Austin",
@@ -148,6 +151,28 @@ const StatusBadge = ({ status }: { status: string }) => {
 export default function OpportunityMap() {
   const [currentMetric, setCurrentMetric] = useState('score');
   const [selectedMarket, setSelectedMarket] = useState<number | null>(null);
+  const [marketMetrics, setMarketMetrics] = useState(fallbackMarketMetrics);
+
+  // Fetch opportunity markets from API
+  const { isLoading, error, data } = useQuery({
+    queryKey: ['/api/opportunity-markets'],
+    queryFn: async () => {
+      const response = await axios.get('/api/opportunity-markets');
+      return response.data;
+    }
+  });
+
+  // Update market data when API response is received
+  useEffect(() => {
+    if (data && !isLoading && !error) {
+      setMarketMetrics(data);
+    }
+    
+    if (error) {
+      console.error("Error loading opportunity markets data:", error);
+      // We're already using fallback data as the initial state
+    }
+  }, [data, isLoading, error]);
 
   const getMetricDisplay = (metric: string, value: number | string) => {
     switch (metric) {
@@ -202,6 +227,11 @@ export default function OpportunityMap() {
         </div>
       </CardHeader>
       <CardContent>
+        {isLoading ? (
+          <div className="h-[400px] w-full flex items-center justify-center">
+            <Loader2 className="h-8 w-8 text-primary animate-spin" />
+          </div>
+        ) : (
         <Tabs defaultValue="map" className="space-y-4">
           <TabsList>
             <TabsTrigger value="map">Map View</TabsTrigger>
