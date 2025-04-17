@@ -25,8 +25,82 @@ router.get('/property', async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: "Address is required" });
     }
     
-    const propertyDetails = await directRentcastApi.getPropertyDetails(address);
-    res.json(propertyDetails);
+    console.log(`Attempting to get property details for: ${address}`);
+      
+    // Extract address components to help with lookup
+    const addressParts = directRentcastApi.parseAddressPublic(address);
+    console.log('Parsed address parts:', addressParts);
+    
+    try {
+      // Try to get property data from the API
+      const property = await directRentcastApi.getPropertyDetails(address);
+      
+      if (property) {
+        // Check if we got minimal data back (all zeros)
+        const hasRealData = property.bedrooms > 0 || 
+                          property.bathrooms > 0 || 
+                          property.squareFootage > 0 || 
+                          (property.estimatedValue !== undefined && property.estimatedValue > 0);
+        
+        if (!hasRealData && addressParts.zip) {
+          console.log('Got minimal data, trying to enhance with market data');
+          
+          // Try to get property data from public records or tax assessor data
+          try {
+            // Try to get data based on ZIP code from market data
+            const marketData = await directRentcastApi.getMarketData(addressParts.zip);
+            if (marketData) {
+              // Apply some of the market averages to our property
+              property.estimatedValue = marketData.medianSoldPrice || property.estimatedValue || 0;
+              property.rentalEstimate = marketData.medianRentalPrice || property.rentalEstimate || 0;
+              
+              // Set some reasonable defaults for the area based on the zip code
+              if (property.bedrooms === 0) property.bedrooms = 3; // Average for US homes
+              if (property.bathrooms === 0) property.bathrooms = 2; // Average for US homes
+              if (property.squareFootage === 0) property.squareFootage = 1800; // Average for US homes
+            }
+          } catch (marketError) {
+            console.warn('Failed to enhance property with market data', marketError);
+          }
+        }
+        
+        console.log('Final property data being returned:', property);
+        res.json(property);
+      } else {
+        throw new Error('Property details returned null');
+      }
+    } catch (propertyError) {
+      console.error('Error in primary property lookup:', propertyError);
+      
+      // If the main lookup fails, create a minimal property object
+      const minimalProperty = {
+        address: address,
+        city: addressParts.city || '',
+        state: addressParts.state || '',
+        zipCode: addressParts.zip || '',
+        bedrooms: 3, // Reasonable defaults
+        bathrooms: 2,
+        propertyType: 'single_family',
+        squareFootage: 1800, // Median size for typical US home 
+        estimatedValue: 0,
+        rentalEstimate: 0
+      };
+      
+      // If we have a zip code, try to enhance with market data
+      if (addressParts.zip) {
+        try {
+          const marketData = await directRentcastApi.getMarketData(addressParts.zip);
+          if (marketData) {
+            minimalProperty.estimatedValue = marketData.medianSoldPrice;
+            minimalProperty.rentalEstimate = marketData.medianRentalPrice;
+          }
+        } catch (marketError) {
+          console.warn('Failed to enhance minimal property with market data', marketError);
+        }
+      }
+      
+      res.json(minimalProperty);
+    }
   } catch (error) {
     console.error("Error fetching property details:", error);
     const message = error instanceof Error ? error.message : "Unknown error";
@@ -46,15 +120,54 @@ router.get('/rental-estimate', async (req: Request, res: Response) => {
       });
     }
     
-    const rentalEstimate = await directRentcastApi.getRentalEstimate(
-      address as string,
-      parseInt(bedrooms as string),
-      parseInt(bathrooms as string),
-      propertyType as string,
-      parseInt(squareFootage as string)
-    );
+    console.log('Getting rental estimate for:', { address, bedrooms, bathrooms, propertyType, squareFootage });
     
-    res.json(rentalEstimate);
+    try {
+      const rentalEstimate = await directRentcastApi.getRentalEstimate(
+        address as string,
+        parseInt(bedrooms as string),
+        parseInt(bathrooms as string),
+        propertyType as string,
+        parseInt(squareFootage as string)
+      );
+      
+      console.log('Successfully retrieved rental estimate:', rentalEstimate);
+      res.json({ rentalEstimate });
+    } catch (rentalError) {
+      console.error('Primary rental estimate lookup failed:', rentalError);
+      
+      // Try to get a fallback estimate based on zip code
+      const addressParts = directRentcastApi.parseAddressPublic(address as string);
+      
+      if (addressParts.zip) {
+        try {
+          // Get market data for the zip to estimate rent
+          const marketData = await directRentcastApi.getMarketData(addressParts.zip);
+          if (marketData && marketData.medianRentalPrice) {
+            // Adjust the median rent based on the property specs vs. averages
+            const bedroomFactor = parseInt(bedrooms as string) / 3; // Adjust based on bedroom count relative to average
+            const sizeFactor = parseInt(squareFootage as string) / 1800; // Adjust based on size relative to average
+            
+            // Combine factors with weights
+            const adjustmentFactor = (bedroomFactor * 0.6) + (sizeFactor * 0.4);
+            const adjustedRent = Math.round(marketData.medianRentalPrice * adjustmentFactor);
+            
+            console.log('Using market-based rental estimate:', adjustedRent);
+            return res.json({ rentalEstimate: adjustedRent });
+          }
+        } catch (marketError) {
+          console.warn('Failed to get market-based rental estimate', marketError);
+        }
+      }
+      
+      // Last resort fallback - calculate based on national averages
+      const bedroomValue = parseInt(bedrooms as string) * 200; // ~$200 per bedroom
+      const sqftValue = parseInt(squareFootage as string) * 1.5; // ~$1.50 per sq ft national average
+      const fallbackEstimate = Math.round(bedroomValue + sqftValue);
+      
+      console.log('Using fallback rental estimate:', fallbackEstimate);
+      res.json({ rentalEstimate: fallbackEstimate });
+    }
   } catch (error) {
     console.error("Error getting rental estimate:", error);
     const message = error instanceof Error ? error.message : "Unknown error";

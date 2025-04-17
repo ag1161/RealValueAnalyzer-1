@@ -581,6 +581,15 @@ class DirectRentcastApi {
    * @returns Object with city, state, zip components
    */
   private parseAddress(address: string) {
+    return this.parseAddressPublic(address);
+  }
+  
+  /**
+   * Public method to parse an address - allows API routes to use this functionality
+   * @param address Full address string
+   * @returns Object with city, state, zip components
+   */
+  public parseAddressPublic(address: string) {
     // This is a simplified parser - in production, you'd use a more robust address parser
     let city = '';
     let state = '';
