@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
+import DashboardLayout from "@/components/layouts/dashboard-layout";
+import { useTitle } from "@/hooks/use-title";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,22 +23,18 @@ import {
 } from "@/components/ui/card";
 import { 
   ArrowLeft, 
-  HomeIcon, 
   Building, 
-  BarChart, 
-  FileText, 
   DollarSign,
   Percent,
   MoveRight,
   Save,
   Calculator,
-  Building2,
   Banknote,
   Receipt
 } from "lucide-react";
 
-// Functioning analysis page without auth context dependency
 export default function AnalysisPageNew() {
+  useTitle("Property Analysis | REIAnalysis");
   const [location, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("property");
   const [formData, setFormData] = useState({
@@ -140,25 +138,20 @@ export default function AnalysisPageNew() {
   };
   
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex items-center mb-6">
-          <Link href="/dashboard">
-            <Button variant="ghost" className="gap-2">
-              <ArrowLeft className="h-4 w-4" />
-              Back to Dashboard
-            </Button>
-          </Link>
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Property Analysis</h1>
+          <p className="text-muted-foreground">Complete all sections to generate your investment analysis</p>
         </div>
         
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <div>
-            <h1 className="text-2xl font-bold font-poppins text-darkText">
+            <h2 className="text-xl font-semibold">
               {formData.propertyName || "New Property Analysis"}
-            </h1>
-            <p className="text-gray-600">Complete all sections to generate your full analysis</p>
+            </h2>
           </div>
-          <div className="mt-4 sm:mt-0 flex gap-2">
+          <div className="mt-4 sm:mt-0">
             <Button onClick={handleSave} className="gap-2">
               <Save className="h-4 w-4" />
               Save Analysis
@@ -278,39 +271,6 @@ export default function AnalysisPageNew() {
                       />
                     </div>
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="numUnits">Number of Units</Label>
-                    <Input 
-                      id="numUnits"
-                      name="numUnits"
-                      type="number"
-                      value={formData.numUnits}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="squareFootage">Square Footage</Label>
-                    <Input 
-                      id="squareFootage"
-                      name="squareFootage"
-                      type="number"
-                      value={formData.squareFootage}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="yearBuilt">Year Built</Label>
-                    <Input 
-                      id="yearBuilt"
-                      name="yearBuilt"
-                      type="number"
-                      value={formData.yearBuilt}
-                      onChange={handleChange}
-                    />
-                  </div>
                 </div>
               </CardContent>
               <CardFooter className="flex justify-end">
@@ -374,46 +334,6 @@ export default function AnalysisPageNew() {
                     </div>
                   </div>
                 </div>
-                
-                <div className="mt-6">
-                  <h3 className="text-lg font-medium mb-4">Income Summary</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Card className="bg-gray-50 p-4">
-                      <CardTitle className="text-sm text-gray-600">Annual Gross Rental Income</CardTitle>
-                      <div className="text-2xl font-mono font-semibold">
-                        {formatCurrency(calculations.grossRentalIncome)}
-                      </div>
-                    </Card>
-                    
-                    <Card className="bg-gray-50 p-4">
-                      <CardTitle className="text-sm text-gray-600">Annual Other Income</CardTitle>
-                      <div className="text-2xl font-mono font-semibold">
-                        {formatCurrency(calculations.grossOtherIncome)}
-                      </div>
-                    </Card>
-                    
-                    <Card className="bg-gray-50 p-4">
-                      <CardTitle className="text-sm text-gray-600">Potential Gross Income</CardTitle>
-                      <div className="text-2xl font-mono font-semibold">
-                        {formatCurrency(calculations.potentialGrossIncome)}
-                      </div>
-                    </Card>
-                    
-                    <Card className="bg-gray-50 p-4">
-                      <CardTitle className="text-sm text-gray-600">Vacancy Loss</CardTitle>
-                      <div className="text-2xl font-mono font-semibold text-red-600">
-                        -{formatCurrency(calculations.vacancyLoss)}
-                      </div>
-                    </Card>
-                    
-                    <Card className="bg-primary/5 col-span-1 md:col-span-2 p-4">
-                      <CardTitle className="text-sm text-gray-600">Effective Gross Income</CardTitle>
-                      <div className="text-2xl font-mono font-semibold text-primary">
-                        {formatCurrency(calculations.effectiveGrossIncome)}
-                      </div>
-                    </Card>
-                  </div>
-                </div>
               </CardContent>
               <CardFooter className="flex justify-between">
                 <Button variant="outline" onClick={() => setActiveTab("property")} className="gap-2">
@@ -463,154 +383,6 @@ export default function AnalysisPageNew() {
                       />
                     </div>
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="management">Annual Property Management</Label>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                      <Input 
-                        id="management"
-                        name="management"
-                        className="pl-9"
-                        type="number"
-                        value={formData.management}
-                        onChange={handleChange}
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="repairs">Annual Repairs</Label>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                      <Input 
-                        id="repairs"
-                        name="repairs"
-                        className="pl-9"
-                        type="number"
-                        value={formData.repairs}
-                        onChange={handleChange}
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="maintenance">Annual Maintenance</Label>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                      <Input 
-                        id="maintenance"
-                        name="maintenance"
-                        className="pl-9"
-                        type="number"
-                        value={formData.maintenance}
-                        onChange={handleChange}
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="utilities">Annual Utilities</Label>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                      <Input 
-                        id="utilities"
-                        name="utilities"
-                        className="pl-9"
-                        type="number"
-                        value={formData.utilities}
-                        onChange={handleChange}
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="mt-6">
-                  <h3 className="text-lg font-medium mb-4">Expense Summary</h3>
-                  <Card className="bg-red-50 p-4">
-                    <CardTitle className="text-sm text-gray-600">Total Operating Expenses</CardTitle>
-                    <div className="text-2xl font-mono font-semibold text-red-700">
-                      {formatCurrency(calculations.totalOperatingExpenses)}
-                    </div>
-                  </Card>
-                </div>
-                
-                <div className="mt-6">
-                  <h3 className="text-lg font-medium mb-4">Financing</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="downPayment">Down Payment</Label>
-                      <div className="relative">
-                        <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                        <Input 
-                          id="downPayment"
-                          name="downPayment"
-                          className="pl-9"
-                          type="number"
-                          value={formData.downPayment}
-                          onChange={handleChange}
-                        />
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="loanAmount">Loan Amount</Label>
-                      <div className="relative">
-                        <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                        <Input 
-                          id="loanAmount"
-                          name="loanAmount"
-                          className="pl-9"
-                          type="number"
-                          value={formData.loanAmount}
-                          onChange={handleChange}
-                        />
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="interestRate">Interest Rate (%)</Label>
-                      <div className="relative">
-                        <Percent className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                        <Input 
-                          id="interestRate"
-                          name="interestRate"
-                          className="pl-9"
-                          type="number"
-                          step="0.01"
-                          value={formData.interestRate}
-                          onChange={handleChange}
-                        />
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="loanTerm">Loan Term (years)</Label>
-                      <Input 
-                        id="loanTerm"
-                        name="loanTerm"
-                        type="number"
-                        value={formData.loanTerm}
-                        onChange={handleChange}
-                      />
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="monthlyPayment">Monthly Payment</Label>
-                      <div className="relative">
-                        <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
-                        <Input 
-                          id="monthlyPayment"
-                          name="monthlyPayment"
-                          className="pl-9"
-                          type="number"
-                          step="0.01"
-                          value={formData.monthlyPayment}
-                          onChange={handleChange}
-                        />
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </CardContent>
               <CardFooter className="flex justify-between">
@@ -618,7 +390,7 @@ export default function AnalysisPageNew() {
                   <ArrowLeft className="h-4 w-4" /> Back
                 </Button>
                 <Button onClick={() => setActiveTab("results")} className="gap-2">
-                  View Results <MoveRight className="h-4 w-4" />
+                  Next: Results <MoveRight className="h-4 w-4" />
                 </Button>
               </CardFooter>
             </Card>
@@ -627,165 +399,38 @@ export default function AnalysisPageNew() {
           <TabsContent value="results" className="space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Investment Analysis Results</CardTitle>
-                <CardDescription>
-                  {formData.propertyName || "Property"} Financial Overview
-                </CardDescription>
+                <CardTitle>Analysis Results</CardTitle>
+                <CardDescription>Key investment metrics for this property</CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-8">
-                  <div className="grid grid-cols-1 gap-6">
-                    <Card className="bg-green-50 p-6">
-                      <div className="flex flex-col md:flex-row justify-between">
-                        <div>
-                          <CardTitle className="text-gray-600 mb-1">Net Operating Income (NOI)</CardTitle>
-                          <div className="text-3xl font-mono font-bold text-green-700">
-                            {formatCurrency(calculations.netOperatingIncome)}/year
-                          </div>
-                        </div>
-                        <div className="mt-4 md:mt-0">
-                          <CardTitle className="text-gray-600 mb-1">Cap Rate</CardTitle>
-                          <div className="text-3xl font-mono font-bold text-green-700">
-                            {metrics.capRate.toFixed(2)}%
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
-                  </div>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card className="bg-gray-50 p-4">
+                    <CardTitle className="text-sm text-gray-600">Cap Rate</CardTitle>
+                    <div className="text-2xl font-mono font-semibold">
+                      {metrics.capRate.toFixed(2)}%
+                    </div>
+                  </Card>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <Card className="p-4">
-                      <CardTitle className="text-sm text-gray-600">Cash Flow</CardTitle>
-                      <div className={`text-2xl font-mono font-semibold ${metrics.annualCashFlow >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {formatCurrency(metrics.annualCashFlow)}/year
-                      </div>
-                      <div className={`text-sm font-mono ${metrics.monthlyCashFlow >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {formatCurrency(metrics.monthlyCashFlow)}/month
-                      </div>
-                    </Card>
-                    
-                    <Card className="p-4">
-                      <CardTitle className="text-sm text-gray-600">Cash on Cash Return</CardTitle>
-                      <div className={`text-2xl font-mono font-semibold ${metrics.cashOnCashReturn >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        {metrics.cashOnCashReturn.toFixed(2)}%
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        Based on {formatCurrency(formData.downPayment + formData.closingCosts + formData.renovationBudget)} cash invested
-                      </div>
-                    </Card>
-                    
-                    <Card className="p-4">
-                      <CardTitle className="text-sm text-gray-600">Debt Service Coverage Ratio</CardTitle>
-                      <div className={`text-2xl font-mono font-semibold ${metrics.debtServiceCoverageRatio >= 1.2 ? 'text-green-600' : metrics.debtServiceCoverageRatio >= 1 ? 'text-yellow-600' : 'text-red-600'}`}>
-                        {metrics.debtServiceCoverageRatio.toFixed(2)}
-                      </div>
-                      <div className="text-sm text-gray-500">
-                        {metrics.debtServiceCoverageRatio >= 1.2 ? 'Excellent' : metrics.debtServiceCoverageRatio >= 1 ? 'Acceptable' : 'Poor'}
-                      </div>
-                    </Card>
-                  </div>
+                  <Card className="bg-gray-50 p-4">
+                    <CardTitle className="text-sm text-gray-600">Cash on Cash Return</CardTitle>
+                    <div className="text-2xl font-mono font-semibold">
+                      {metrics.cashOnCashReturn.toFixed(2)}%
+                    </div>
+                  </Card>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Card className="p-4">
-                      <CardTitle className="text-sm text-gray-600 mb-4">Income Breakdown</CardTitle>
-                      <div className="space-y-2">
-                        <div className="flex justify-between">
-                          <span>Potential Gross Income</span>
-                          <span className="font-mono">{formatCurrency(calculations.potentialGrossIncome)}</span>
-                        </div>
-                        <div className="flex justify-between text-red-600">
-                          <span>Vacancy Loss</span>
-                          <span className="font-mono">-{formatCurrency(calculations.vacancyLoss)}</span>
-                        </div>
-                        <div className="flex justify-between font-semibold">
-                          <span>Effective Gross Income</span>
-                          <span className="font-mono">{formatCurrency(calculations.effectiveGrossIncome)}</span>
-                        </div>
-                      </div>
-                    </Card>
-                    
-                    <Card className="p-4">
-                      <CardTitle className="text-sm text-gray-600 mb-4">Expense Breakdown</CardTitle>
-                      <div className="space-y-2">
-                        <div className="flex justify-between">
-                          <span>Property Tax</span>
-                          <span className="font-mono">{formatCurrency(formData.propertyTax)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Insurance</span>
-                          <span className="font-mono">{formatCurrency(formData.insurance)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Management</span>
-                          <span className="font-mono">{formatCurrency(formData.management)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Repairs & Maintenance</span>
-                          <span className="font-mono">{formatCurrency(formData.repairs + formData.maintenance)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Utilities</span>
-                          <span className="font-mono">{formatCurrency(formData.utilities)}</span>
-                        </div>
-                        <div className="flex justify-between font-semibold">
-                          <span>Total Operating Expenses</span>
-                          <span className="font-mono">{formatCurrency(calculations.totalOperatingExpenses)}</span>
-                        </div>
-                      </div>
-                    </Card>
-                  </div>
+                  <Card className="bg-gray-50 p-4">
+                    <CardTitle className="text-sm text-gray-600">Monthly Cash Flow</CardTitle>
+                    <div className="text-2xl font-mono font-semibold">
+                      {formatCurrency(metrics.monthlyCashFlow)}
+                    </div>
+                  </Card>
                   
-                  <div className="grid grid-cols-1 gap-6">
-                    <Card className="bg-blue-50 p-4">
-                      <CardTitle className="text-sm text-gray-600 mb-4">Purchase Information</CardTitle>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div>
-                          <div className="text-sm text-gray-500">Purchase Price</div>
-                          <div className="font-mono font-semibold">{formatCurrency(formData.purchasePrice)}</div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-gray-500">Price Per Unit</div>
-                          <div className="font-mono font-semibold">{formatCurrency(formData.purchasePrice / formData.numUnits)}</div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-gray-500">Price Per Sq Ft</div>
-                          <div className="font-mono font-semibold">${(formData.purchasePrice / formData.squareFootage).toFixed(2)}</div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-gray-500">Total Investment</div>
-                          <div className="font-mono font-semibold">{formatCurrency(formData.purchasePrice + formData.closingCosts + formData.renovationBudget)}</div>
-                        </div>
-                      </div>
-                    </Card>
-                    
-                    <Card className="bg-indigo-50 p-4">
-                      <CardTitle className="text-sm text-gray-600 mb-4">Financing Details</CardTitle>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div>
-                          <div className="text-sm text-gray-500">Down Payment</div>
-                          <div className="font-mono font-semibold">{formatCurrency(formData.downPayment)}</div>
-                          <div className="text-xs text-gray-500">
-                            ({((formData.downPayment / formData.purchasePrice) * 100).toFixed(1)}%)
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-gray-500">Loan Amount</div>
-                          <div className="font-mono font-semibold">{formatCurrency(formData.loanAmount)}</div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-gray-500">Interest Rate</div>
-                          <div className="font-mono font-semibold">{formData.interestRate}%</div>
-                        </div>
-                        <div>
-                          <div className="text-sm text-gray-500">Monthly Payment</div>
-                          <div className="font-mono font-semibold">{formatCurrency(formData.monthlyPayment)}</div>
-                          <div className="text-xs text-gray-500">
-                            {formData.interestRate}% for {formData.loanTerm} years
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
-                  </div>
+                  <Card className="bg-gray-50 p-4">
+                    <CardTitle className="text-sm text-gray-600">Annual Cash Flow</CardTitle>
+                    <div className="text-2xl font-mono font-semibold">
+                      {formatCurrency(metrics.annualCashFlow)}
+                    </div>
+                  </Card>
                 </div>
               </CardContent>
               <CardFooter className="flex justify-between">
@@ -793,14 +438,13 @@ export default function AnalysisPageNew() {
                   <ArrowLeft className="h-4 w-4" /> Back
                 </Button>
                 <Button onClick={handleSave} className="gap-2">
-                  <Save className="h-4 w-4" />
-                  Save Analysis
+                  <Save className="h-4 w-4" /> Save Analysis
                 </Button>
               </CardFooter>
             </Card>
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
