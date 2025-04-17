@@ -292,7 +292,7 @@ export function DirectRentcastPropertySearch() {
                 <Button 
                   className="mt-3" 
                   variant="default" 
-                  onClick={() => handleSearch(address)}
+                  onClick={handleSearch}
                   size="sm"
                 >
                   <Search className="h-4 w-4 mr-2" />
