@@ -53,6 +53,9 @@ class DirectRentcastApi {
         }
       });
       
+      // Log full response for debugging
+      console.log('API test response full data:', JSON.stringify(response.data, null, 2));
+      
       return response.status === 200;
     } catch (error) {
       console.error('Rentcast API key test failed:', error);
