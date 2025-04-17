@@ -51,9 +51,9 @@ export interface ComparableProperty {
 
 class RealEstateApi {
   private apiKey: string | null = null;
-  private baseUrl: string = 'https://realty-in-us.p.rapidapi.com';
+  private baseUrl: string = 'https://realty-mole-property-api.p.rapidapi.com';
   private headers: Record<string, string> = {
-    'x-rapidapi-host': 'realty-in-us.p.rapidapi.com',
+    'x-rapidapi-host': 'realty-mole-property-api.p.rapidapi.com',
     'x-rapidapi-key': '',
   };
 

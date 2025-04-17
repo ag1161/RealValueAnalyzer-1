@@ -192,6 +192,31 @@ export function useRealEstateApi() {
     }
   });
 
+  // Check API status - can be used to display status information to users
+  const checkApiStatusMutation = useMutation({
+    mutationFn: async () => {
+      try {
+        // Test the API key with a simple request
+        const res = await apiRequest("POST", "/api/real-estate/test-api-key", {});
+        const data = await res.json();
+        
+        return {
+          isAvailable: data.success,
+          status: data.success ? 'available' : 'unavailable',
+          message: data.message || "Unknown status",
+          details: data.details || null
+        };
+      } catch (error) {
+        return {
+          isAvailable: false,
+          status: 'error',
+          message: error instanceof Error ? error.message : "Failed to check API status",
+          details: null
+        };
+      }
+    }
+  });
+
   return {
     isApiKeySet,
     setApiKeyMutation,
@@ -199,6 +224,7 @@ export function useRealEstateApi() {
     getPropertyDetailsMutation,
     getRentalEstimateMutation,
     getMarketDataMutation,
-    getComparablePropertiesMutation
+    getComparablePropertiesMutation,
+    checkApiStatusMutation
   };
 }
