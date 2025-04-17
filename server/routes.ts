@@ -16,7 +16,9 @@ import {
 import Stripe from "stripe";
 import { generateVerificationCode, sendVerificationEmail } from "./email";
 import { realEstateApi } from "./realEstateApi";
+import { rentcastApi } from "./rentcastApi";
 import { getMarketData, getMarketTrends, getPortfolioPerformance, getOpportunityMarkets } from "./api/market-data";
+import rentcastRoutes from "./api/rentcast";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   console.warn('Missing required Stripe secret: STRIPE_SECRET_KEY');
