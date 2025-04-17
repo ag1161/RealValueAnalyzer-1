@@ -81,12 +81,10 @@ export function useRealEstateApi() {
   });
   
   // Mutation to search for property details
-  const getPropertyMutation = useMutation({
+  const getPropertyDetailsMutation = useMutation({
     mutationFn: async (address: string): Promise<PropertyDetails> => {
       // Using environment variable on server, no need to pass apiKey
-      const res = await apiRequest("POST", "/api/real-estate/property", { 
-        address
-      });
+      const res = await apiRequest("GET", `/api/real-estate/property?address=${encodeURIComponent(address)}`);
       
       if (!res.ok) {
         const error = await res.json();
@@ -114,9 +112,15 @@ export function useRealEstateApi() {
       squareFootage: number;
     }) => {
       // Using environment variable on server, no need to pass apiKey
-      const res = await apiRequest("POST", "/api/real-estate/rental-estimate", { 
-        ...params
+      const queryParams = new URLSearchParams({
+        address: params.address,
+        bedrooms: params.bedrooms.toString(),
+        bathrooms: params.bathrooms.toString(),
+        propertyType: params.propertyType,
+        squareFootage: params.squareFootage.toString()
       });
+
+      const res = await apiRequest("GET", `/api/real-estate/rental-estimate?${queryParams}`);
       
       if (!res.ok) {
         const error = await res.json();
@@ -138,9 +142,7 @@ export function useRealEstateApi() {
   const getMarketDataMutation = useMutation({
     mutationFn: async (zipCode: string): Promise<MarketData> => {
       // Using environment variable on server, no need to pass apiKey
-      const res = await apiRequest("POST", "/api/real-estate/market-data", { 
-        zipCode 
-      });
+      const res = await apiRequest("GET", `/api/real-estate/market-data?zipCode=${encodeURIComponent(zipCode)}`);
       
       if (!res.ok) {
         const error = await res.json();
@@ -163,12 +165,16 @@ export function useRealEstateApi() {
     mutationFn: async (params: {
       address: string;
       radius?: number;
+      limit?: number;
     }): Promise<ComparableProperty[]> => {
       // Using environment variable on server, no need to pass apiKey
-      const res = await apiRequest("POST", "/api/real-estate/comparable-properties", { 
+      const queryParams = new URLSearchParams({
         address: params.address,
-        radius: params.radius || 1
+        radius: (params.radius || 1).toString(),
+        limit: (params.limit || 5).toString()
       });
+      
+      const res = await apiRequest("GET", `/api/real-estate/comparable-properties?${queryParams}`);
       
       if (!res.ok) {
         const error = await res.json();
@@ -189,7 +195,8 @@ export function useRealEstateApi() {
   return {
     isApiKeySet,
     setApiKeyMutation,
-    getPropertyMutation,
+    getPropertyMutation: getPropertyDetailsMutation, // For backward compatibility
+    getPropertyDetailsMutation,
     getRentalEstimateMutation,
     getMarketDataMutation,
     getComparablePropertiesMutation
