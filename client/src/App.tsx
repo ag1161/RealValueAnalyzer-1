@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Switch, Route } from "wouter";
 import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
@@ -20,6 +21,10 @@ import AlertsPage from "@/pages/alerts-page";
 import DealFinderPage from "@/pages/deal-finder-page";
 import IntegrationsPage from "@/pages/integrations-page";
 import { ProtectedRoute } from "./lib/protected-route";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
+
+// Lazily loaded components
+const DashboardPageEnhanced = lazy(() => import("@/pages/dashboard-page-enhanced"));
 
 function Router() {
   return (
@@ -40,6 +45,11 @@ function Router() {
       
       {/* Protected routes - require authentication and verification */}
       <ProtectedRoute path="/dashboard" component={DashboardPage} requireVerification={true} />
+      <ProtectedRoute path="/dashboard-new" component={() => (
+        <Suspense fallback={<LoadingSpinner />}>
+          <DashboardPageEnhanced />
+        </Suspense>
+      )} requireVerification={true} />
       <ProtectedRoute path="/analysis/:id?" component={AnalysisPage} requireVerification={true} />
       <ProtectedRoute path="/reports/:id?" component={ReportsPage} requireVerification={true} />
       <ProtectedRoute path="/portfolio" component={PortfolioPage} requireVerification={true} />
