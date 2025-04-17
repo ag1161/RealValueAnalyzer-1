@@ -497,49 +497,72 @@ class DirectRentcastApi {
    */
   async getMarketData(zipCode: string): Promise<MarketData | null> {
     if (!this.apiKey) {
-      throw new Error('API key not configured');
+      console.warn('API key not configured for Rentcast');
+      return null;
     }
 
     try {
       // Try multiple possible endpoints for market data
       let response;
+      let hasData = false;
+      
       try {
         // First try direct endpoint
         response = await axios.get(`${this.baseUrl}/market-insights/zip/${zipCode}`, {
           headers: this.headers
         });
+        hasData = true;
       } catch (e) {
         console.log('First market data endpoint failed, trying alternative endpoint');
-        // Try alternate endpoint structure
-        response = await axios.get(`${this.baseUrl}/market-data`, {
-          headers: this.headers,
-          params: {
-            zipCode
-          }
-        });
+        try {
+          // Try alternate endpoint structure
+          response = await axios.get(`${this.baseUrl}/market-data`, {
+            headers: this.headers,
+            params: {
+              zipCode
+            }
+          });
+          hasData = true;
+        } catch (e2) {
+          console.log('Alternative market data endpoint also failed:', e2.message);
+          // Both endpoints failed, return null instead of throwing
+          return null;
+        }
       }
       
       const data = response.data;
       
-      if (!data) {
-        throw new Error('No market data available for this zip code');
+      if (!data || response.status === 404) {
+        console.log('No market data available for zip code:', zipCode);
+        return null;
       }
       
-      // Get rental properties for cap rate calculation
-      const rentalResponse = await axios.get(`${this.baseUrl}/rental-properties/search-inventory`, {
-        headers: this.headers,
-        params: { zip: zipCode, limit: 20 }
-      });
+      let rentalProperties = [];
+      let saleProperties = [];
       
-      const rentalProperties = rentalResponse.data.properties || [];
+      // Try to get rental properties for cap rate calculation
+      try {
+        const rentalResponse = await axios.get(`${this.baseUrl}/rental-properties/search-inventory`, {
+          headers: this.headers,
+          params: { zip: zipCode, limit: 20 }
+        });
+        
+        rentalProperties = rentalResponse.data.properties || [];
+      } catch (rentalError) {
+        console.log('Failed to get rental properties data:', rentalError.message);
+      }
       
-      // Get sale properties for market trends
-      const saleResponse = await axios.get(`${this.baseUrl}/sale-properties/search-inventory`, {
-        headers: this.headers,
-        params: { zip: zipCode, limit: 20 }
-      });
-      
-      const saleProperties = saleResponse.data.properties || [];
+      // Try to get sale properties for market trends
+      try {
+        const saleResponse = await axios.get(`${this.baseUrl}/sale-properties/search-inventory`, {
+          headers: this.headers,
+          params: { zip: zipCode, limit: 20 }
+        });
+        
+        saleProperties = saleResponse.data.properties || [];
+      } catch (saleError) {
+        console.log('Failed to get sale properties data:', saleError.message);
+      }
       
       // Calculate market health index
       const marketHealthIndex = this.calculateMarketHealthIndex(saleProperties, rentalProperties);
@@ -557,7 +580,8 @@ class DirectRentcastApi {
       };
     } catch (error) {
       console.error('Error fetching market data:', error);
-      throw new Error('Failed to retrieve market data');
+      // Return null instead of throwing error
+      return null;
     }
   }
 
