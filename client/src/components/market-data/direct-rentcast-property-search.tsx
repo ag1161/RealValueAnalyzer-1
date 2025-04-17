@@ -179,6 +179,14 @@ export function DirectRentcastPropertySearch() {
             </>
           )}
         </Button>
+        <Button 
+          variant="outline" 
+          onClick={checkApiStatus} 
+          disabled={isLoading}
+          title="Check API connection status"
+        >
+          <AlertCircle className="h-4 w-4" />
+        </Button>
       </div>
       
       {error && (
@@ -187,6 +195,39 @@ export function DirectRentcastPropertySearch() {
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>
             {error.message}
+          </AlertDescription>
+        </Alert>
+      )}
+      
+      {apiDiagnostic && (
+        <Alert variant={apiDiagnostic.tests.apiKeyValid ? "default" : "destructive"} className="mt-4">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>API Diagnostic</AlertTitle>
+          <AlertDescription>
+            <div className="mt-2 text-sm">
+              <div className="mb-1">
+                <span className="font-medium">API Key Present:</span> {apiDiagnostic.apiKey ? "Yes" : "No"}
+              </div>
+              <div className="mb-1">
+                <span className="font-medium">API Key Valid:</span> {apiDiagnostic.tests.apiKeyValid ? "Yes" : "No"}
+              </div>
+              {apiDiagnostic.tests.rentalSearch && (
+                <div className="mb-1">
+                  <span className="font-medium">Test Rental Search:</span> {apiDiagnostic.tests.rentalSearch.success ? "Success" : "Failed"}
+                </div>
+              )}
+              {apiDiagnostic.tests.propertyDataLookup && (
+                <div className="mb-1">
+                  <span className="font-medium">Test Property Lookup:</span> {apiDiagnostic.tests.propertyDataLookup.success ? "Success" : "Failed"}
+                </div>
+              )}
+              
+              {!apiDiagnostic.tests.apiKeyValid && (
+                <div className="mt-2 text-red-500">
+                  There appears to be an issue with the Rentcast API connection. Please contact support to verify the API key.
+                </div>
+              )}
+            </div>
           </AlertDescription>
         </Alert>
       )}
