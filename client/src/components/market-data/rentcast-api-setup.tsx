@@ -7,6 +7,16 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import axios from "axios";
 import { useToast } from "@/hooks/use-toast";
 
+// Helper to determine if the error is a subscription error
+const isSubscriptionError = (message: string | null): boolean => {
+  if (!message) return false;
+  return message.toLowerCase().includes("not subscribed") || 
+         message.includes("401") || 
+         message.includes("403") || 
+         message.toLowerCase().includes("unauthorized") ||
+         message.toLowerCase().includes("forbidden");
+};
+
 export function RentcastApiSetup() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -62,14 +72,7 @@ export function RentcastApiSetup() {
     return `${diffHours} hours ago`;
   };
   
-  // Helper to determine if the error is a subscription error
-  const isSubscriptionError = (message: string | null) => {
-    if (!message) return false;
-    return message.includes("not subscribed") || 
-           message.includes("401") || 
-           message.includes("403") || 
-           message.includes("unauthorized");
-  };
+  // We're using the global isSubscriptionError function defined at the top of the file
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -97,11 +100,17 @@ export function RentcastApiSetup() {
               <Alert variant="destructive" className="space-y-2">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="h-4 w-4 mt-1" />
-                  <div>
-                    <AlertTitle>API Connection Error</AlertTitle>
+                  <div className="space-y-1">
+                    <AlertTitle className="text-base font-semibold">API Connection Error</AlertTitle>
                     <AlertDescription>
                       {errorMessage || "Failed to connect to the RentCast API."}
                     </AlertDescription>
+                    {isSubscriptionError(errorMessage) && (
+                      <p className="text-sm mt-2 font-medium text-red-100">
+                        Your API key is valid, but you need a specific subscription to the US Real Estate API on RapidAPI.
+                        See details below for how to fix this.
+                      </p>
+                    )}
                   </div>
                 </div>
               </Alert>
