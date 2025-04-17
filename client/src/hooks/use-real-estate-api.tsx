@@ -54,9 +54,9 @@ const API_KEY_STORAGE_KEY = 'REALTY_MOLE_API_KEY';
 
 export function useRealEstateApi() {
   const { toast } = useToast();
-  const [isApiKeySet, setIsApiKeySet] = useState<boolean>(true); // Default to true as we're using environment variable
+  const [isApiKeySet, setIsApiKeySet] = useState<boolean>(true); // Always true since we're using environment variable
   
-  // No need to check localStorage, we're using environment variable
+  // No need to check localStorage since we're now using environment variable
   
   // Mutation to verify API connection
   const setApiKeyMutation = useMutation({
