@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "@/hooks/use-auth";
+import { useState, useEffect, useContext } from "react";
+import { AuthContext } from "@/hooks/use-auth";
 import DashboardLayout from "@/components/layouts/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +46,42 @@ type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 type NotificationFormValues = z.infer<typeof notificationFormSchema>;
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  // Use context directly to avoid the error in useAuth
+  const context = useContext(AuthContext);
+  const [userData, setUserData] = useState<any>(null);
+  const [isFetching, setIsFetching] = useState(true);
+  
+  // Fallback mechanism to fetch user directly if context is not available
+  useEffect(() => {
+    // If context is available, use that data
+    if (context) {
+      setIsFetching(false);
+      return;
+    }
+    
+    // If no context, fetch user directly
+    async function fetchUser() {
+      try {
+        const response = await fetch('/api/user', {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          setUserData(userData);
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      } finally {
+        setIsFetching(false);
+      }
+    }
+    
+    fetchUser();
+  }, [context]);
+  
+  // Get user either from context or direct fetch
+  const user = context?.user || userData;
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("account");
   
@@ -155,6 +190,17 @@ export default function SettingsPage() {
     }
   }, [location]);
 
+  // Show loading state
+  if (isFetching) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[500px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+  
   return (
     <DashboardLayout>
       <div className="max-w-5xl mx-auto">
