@@ -1539,6 +1539,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     getOpportunityMarkets(req, res);
   });
 
+  // Register RentCast API routes
+  app.use('/api/rentcast', rentcastRoutes);
+
   const httpServer = createServer(app);
   return httpServer;
 }
