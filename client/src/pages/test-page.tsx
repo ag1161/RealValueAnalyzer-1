@@ -10,25 +10,17 @@ export default function TestPage() {
           This is a simple test page to verify that routing is working properly.
         </p>
         <div className="flex flex-col gap-3 mt-6">
-          <Link href="/">
-            <a className="text-blue-500 hover:text-blue-700 underline text-center">
-              Go to Home Page
-            </a>
+          <Link href="/" className="text-blue-500 hover:text-blue-700 underline text-center">
+            Go to Home Page
           </Link>
-          <Link href="/auth">
-            <a className="text-blue-500 hover:text-blue-700 underline text-center">
-              Go to Auth Page
-            </a>
+          <Link href="/auth" className="text-blue-500 hover:text-blue-700 underline text-center">
+            Go to Auth Page
           </Link>
-          <Link href="/dashboard">
-            <a className="text-blue-500 hover:text-blue-700 underline text-center">
-              Go to Dashboard (requires login)
-            </a>
+          <Link href="/dashboard" className="text-blue-500 hover:text-blue-700 underline text-center">
+            Go to Dashboard (requires login)
           </Link>
-          <Link href="/nlp-assistant">
-            <a className="text-blue-500 hover:text-blue-700 underline text-center">
-              Go to NLP Assistant (requires login)
-            </a>
+          <Link href="/nlp-assistant" className="text-blue-500 hover:text-blue-700 underline text-center">
+            Go to NLP Assistant (requires login)
           </Link>
         </div>
       </div>
