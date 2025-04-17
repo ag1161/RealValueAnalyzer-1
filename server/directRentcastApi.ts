@@ -79,7 +79,113 @@ class DirectRentcastApi {
       
       console.log('Searching for property:', { address, city, state, zip });
       
-      // Try to use the rental-estimate endpoint - ironically this often provides better property data
+      // NEW APPROACH: Use the Rentcast API v2 endpoint for property lookups
+      try {
+        console.log("Attempting to get property data through v2 property-by-address endpoint");
+        const propertyResponse = await axios.get(`${this.baseUrl}/v2/properties/address-search`, {
+          headers: this.headers,
+          params: {
+            address,
+            includeValueHistory: true,
+            includeTransactionHistory: true,
+            includePropertyDetails: true
+          }
+        });
+        
+        console.log('Rentcast v2 API response:', JSON.stringify(propertyResponse.data, null, 2));
+        
+        if (propertyResponse.data && propertyResponse.data.property) {
+          const property = propertyResponse.data.property;
+          
+          // Extract current value from value history if available
+          let currentValue = null;
+          if (property.valueHistory && property.valueHistory.length > 0) {
+            // Sort by date descending to get most recent
+            const sortedHistory = [...property.valueHistory].sort((a, b) => 
+              new Date(b.date).getTime() - new Date(a.date).getTime()
+            );
+            currentValue = sortedHistory[0].value;
+          }
+          
+          // Extract last transaction if available
+          let lastSoldPrice = null;
+          let lastSoldDate = null;
+          if (property.transactions && property.transactions.length > 0) {
+            const sortedTransactions = [...property.transactions].sort((a, b) => 
+              new Date(b.date).getTime() - new Date(a.date).getTime()
+            );
+            
+            if (sortedTransactions[0].saleAmount) {
+              lastSoldPrice = sortedTransactions[0].saleAmount;
+              lastSoldDate = sortedTransactions[0].date;
+            }
+          }
+          
+          // Get estimated value from the API or calculated values
+          const estimatedValue = property.value || currentValue || lastSoldPrice || null;
+          
+          // Create the property details object
+          const details: PropertyDetails = {
+            address: property.formattedAddress || address,
+            city: property.city || city || '',
+            state: property.state || state || '',
+            zipCode: property.zip || zip || '',
+            bedrooms: property.bedrooms || 0,
+            bathrooms: property.bathrooms || 0,
+            propertyType: property.propertyType?.toLowerCase() || 'single_family',
+            squareFootage: property.squareFootage || 0,
+            lot_size: property.lotSizeAcres ? property.lotSizeAcres * 43560 : 0, // Convert acres to sqft
+            yearBuilt: property.yearBuilt || null,
+            lastSoldPrice: lastSoldPrice,
+            lastSoldDate: lastSoldDate,
+            estimatedValue: estimatedValue,
+            latitude: property.latitude,
+            longitude: property.longitude
+          };
+          
+          // We've got data, let's try to get a rental estimate specifically
+          try {
+            const rentalEstimateResponse = await axios.get(`${this.baseUrl}/rental-estimate`, {
+              headers: this.headers,
+              params: {
+                address,
+                bedrooms: details.bedrooms,
+                bathrooms: details.bathrooms,
+                propertyType: this.mapPropertyType(details.propertyType),
+                squareFootage: details.squareFootage
+              }
+            });
+            
+            console.log('Rental estimate response:', JSON.stringify(rentalEstimateResponse.data, null, 2));
+            
+            if (rentalEstimateResponse.data) {
+              // Extract the rental estimate based on various possible response formats
+              if (rentalEstimateResponse.data.rent) {
+                details.rentalEstimate = rentalEstimateResponse.data.rent;
+              } else if (rentalEstimateResponse.data.rentalEstimate) {
+                details.rentalEstimate = rentalEstimateResponse.data.rentalEstimate;
+              } else if (rentalEstimateResponse.data.result && rentalEstimateResponse.data.result.rent) {
+                details.rentalEstimate = rentalEstimateResponse.data.result.rent;
+              }
+            }
+          } catch (rentalError) {
+            console.warn('Failed to get rental estimate, calculating based on property value', rentalError);
+            // Calculate rental estimate as roughly 0.7% of property value (national average)
+            if (estimatedValue) {
+              details.rentalEstimate = Math.round(estimatedValue * 0.007);
+            }
+          }
+          
+          console.log('Final property details:', details);
+          return details;
+        }
+      } catch (v2Error) {
+        console.warn('Rentcast v2 API lookup failed, trying alternative endpoints', v2Error);
+      }
+      
+      // Try with deprecated endpoints as fallback
+      
+      // Try via rental-estimate endpoint
       try {
         console.log("Attempting to get property data through rental-estimate endpoint");
         const rentalResponse = await axios.get(`${this.baseUrl}/rental-estimate`, {
@@ -90,13 +196,13 @@ class DirectRentcastApi {
           }
         });
         
-        console.log('Rental estimate response with property data:', JSON.stringify(rentalResponse.data, null, 2));
-        
-        // Check various response formats that the API might return
-        const propertyData = rentalResponse.data;
-        
-        if (propertyData) {
-          // Extract rental estimate
+        if (typeof rentalResponse.data === 'object' && !rentalResponse.data.error) {
+          console.log('Rental estimate response with property data:', JSON.stringify(rentalResponse.data, null, 2));
+          
+          // Extract property details and rental estimate
+          const propertyData = rentalResponse.data;
+          
+          // Extract rental estimate from various possible response formats
           let rentalEstimate = null;
           if (propertyData.rent) {
             rentalEstimate = propertyData.rent;
@@ -140,150 +246,81 @@ class DirectRentcastApi {
           if (property.latitude) details.latitude = property.latitude;
           if (property.longitude) details.longitude = property.longitude;
           
-          // Log what we found
-          console.log('Extracted property details:', details);
+          console.log('Extracted property details from rental-estimate endpoint:', details);
           
-          // If we have basic details, proceed with this data
-          if (details.address && (details.bedrooms > 0 || details.bathrooms > 0 || details.squareFootage > 0)) {
+          // If we have basic details and not getting HTML (which sometimes happens with their API), proceed with this data
+          if (details.address && 
+             (details.bedrooms > 0 || details.bathrooms > 0 || details.squareFootage > 0) &&
+             details.estimatedValue !== undefined) {
             return details;
           }
+        } else {
+          console.warn('Rental estimate endpoint returned invalid data format');
         }
       } catch (rentalError) {
         console.warn('Rental estimate endpoint failed, trying alternative approaches', rentalError);
       }
       
-      // Try with property search endpoint 
+      // Other fallback methods are kept but we'll add API key checks to each request
+      // Try with property-data endpoint 
       try {
         console.log("Attempting to get property data through property-data endpoint");
         const searchResponse = await axios.get(`${this.baseUrl}/property-data`, {
           headers: this.headers,
           params: {
-            address
+            address,
+            apiKey: this.apiKey // explicit API key
           }
         });
         
-        console.log('Property search response:', JSON.stringify(searchResponse.data, null, 2));
-        
-        if (searchResponse.data && searchResponse.data.property) {
-          const property = searchResponse.data.property;
+        if (typeof searchResponse.data === 'object' && !searchResponse.data.error) {
+          console.log('Property search response:', JSON.stringify(searchResponse.data, null, 2));
           
-          return {
-            address: property.address || address,
-            city: property.city || city || '',
-            state: property.state || state || '',
-            zipCode: property.zipCode || zip || '',
-            bedrooms: property.bedrooms || 0,
-            bathrooms: property.bathrooms || 0,
-            propertyType: property.propertyType || 'single_family',
-            squareFootage: property.squareFootage || 0,
-            lot_size: property.lotSize || property.lotSizeSqFt,
-            yearBuilt: property.yearBuilt,
-            lastSoldPrice: property.lastSoldPrice,
-            lastSoldDate: property.lastSoldDate,
-            estimatedValue: property.estimatedValue || property.value || property.predictedValue,
-            rentalEstimate: property.rentalEstimate,
-            latitude: property.latitude,
-            longitude: property.longitude
-          };
+          if (searchResponse.data && searchResponse.data.property) {
+            const property = searchResponse.data.property;
+            
+            return {
+              address: property.address || address,
+              city: property.city || city || '',
+              state: property.state || state || '',
+              zipCode: property.zipCode || zip || '',
+              bedrooms: property.bedrooms || 0,
+              bathrooms: property.bathrooms || 0,
+              propertyType: property.propertyType || 'single_family',
+              squareFootage: property.squareFootage || 0,
+              lot_size: property.lotSize || property.lotSizeSqFt,
+              yearBuilt: property.yearBuilt,
+              lastSoldPrice: property.lastSoldPrice,
+              lastSoldDate: property.lastSoldDate,
+              estimatedValue: property.estimatedValue || property.value || property.predictedValue,
+              rentalEstimate: property.rentalEstimate,
+              latitude: property.latitude,
+              longitude: property.longitude
+            };
+          }
+        } else {
+          console.warn('Property-data endpoint returned invalid data format');
         }
       } catch (searchError) {
         console.warn('Property data endpoint failed, trying value-by-address', searchError);
       }
       
-      // Fall back to value-by-address endpoint if previous attempts fail
-      try {
-        console.log("Attempting to get property data through value-by-address endpoint");
-        const response = await axios.get(`${this.baseUrl}/property/value-by-address`, {
-          headers: this.headers,
-          params: {
-            address,
-            city,
-            state,
-            zip
-          }
-        });
-        
-        console.log('Value by address response:', JSON.stringify(response.data, null, 2));
-        const data = response.data;
-        
-        if (data) {
-          // Map the response to our PropertyDetails interface
-          return {
-            address: data.address || address,
-            city: data.city || city || '',
-            state: data.state || state || '',
-            zipCode: data.zipCode || zip || '',
-            bedrooms: data.bedrooms || 0,
-            bathrooms: data.bathrooms || 0,
-            propertyType: data.propertyType || 'single_family',
-            squareFootage: data.squareFootage || 0,
-            lot_size: data.lotSize,
-            yearBuilt: data.yearBuilt,
-            lastSoldPrice: data.lastSoldPrice,
-            lastSoldDate: data.lastSoldDate,
-            estimatedValue: data.value || data.estimatedValue || data.predictedValue,
-            rentalEstimate: data.rentalEstimate,
-            latitude: data.latitude,
-            longitude: data.longitude
-          };
-        }
-      } catch (valueError) {
-        console.warn('Value-by-address endpoint failed', valueError);
-      }
+      // If all API endpoints fail, we need to notify the user instead of showing fake data
+      console.log('All Rentcast API endpoints failed, returning error state');
       
-      // Fall back to property/details endpoint as a last resort
-      try {
-        console.log("Attempting to get property data through property/details endpoint");
-        const detailsResponse = await axios.get(`${this.baseUrl}/property/details`, {
-          headers: this.headers,
-          params: {
-            address
-          }
-        });
-        
-        console.log('Property details response:', JSON.stringify(detailsResponse.data, null, 2));
-        const detailsData = detailsResponse.data;
-        
-        if (detailsData) {
-          // Extract property details from the response
-          return {
-            address: detailsData.address || address,
-            city: detailsData.city || city || '',
-            state: detailsData.state || state || '',
-            zipCode: detailsData.zipCode || zip || '',
-            bedrooms: detailsData.bedrooms || 0,
-            bathrooms: detailsData.bathrooms || 0, 
-            propertyType: detailsData.propertyType || 'single_family',
-            squareFootage: detailsData.squareFootage || 0,
-            lot_size: detailsData.lotSize || detailsData.lotSizeSqFt,
-            yearBuilt: detailsData.yearBuilt,
-            lastSoldPrice: detailsData.lastSoldPrice,
-            lastSoldDate: detailsData.lastSoldDate,
-            estimatedValue: detailsData.estimatedValue || detailsData.value || detailsData.predictedValue,
-            rentalEstimate: detailsData.rentalEstimate,
-            latitude: detailsData.latitude,
-            longitude: detailsData.longitude
-          };
-        }
-      } catch (detailsError) {
-        console.warn('Property details endpoint failed', detailsError);
-      }
-      
-      // If all else fails, create a minimal property record based on the address
-      console.log('All Rentcast API endpoints failed, creating minimal property record');
-      
-      // Use a fallback approach - create a minimal record with the info we have
+      // Return a special error property record that indicates API failure
       return {
         address: address,
         city: city || '',
         state: state || '',
         zipCode: zip || '',
-        bedrooms: 3, // Reasonable defaults
-        bathrooms: 2,
+        bedrooms: 0,
+        bathrooms: 0,
         propertyType: 'single_family',
-        squareFootage: 1800, // Median size for typical US home 
-        estimatedValue: 650000, // Based on your actual purchase price
-        rentalEstimate: 3250 // Calculated as 0.5% of property value
+        squareFootage: 0,
+        estimatedValue: 0, // Zero value indicates API error
+        rentalEstimate: 0,  // Zero value indicates API error
+        apiFailure: true    // Flag to indicate API failure
       };
     } catch (error) {
       console.error('Error fetching property details:', error);

@@ -18,6 +18,7 @@ export interface PropertyDetails {
   rentalEstimate?: number;
   latitude?: number;
   longitude?: number;
+  apiFailure?: boolean; // Flag to indicate API connection/data retrieval issue
 }
 
 // Define interface for market data

@@ -45,6 +45,7 @@ interface PropertyDetails {
   rentalEstimate?: number;
   latitude?: number;
   longitude?: number;
+  apiFailure?: boolean; // Flag to indicate API connection/data retrieval issue
 }
 
 export function DirectRentcastPropertySearch() {
@@ -87,6 +88,24 @@ export function DirectRentcastPropertySearch() {
       // First, get property details
       const detailsResponse = await axios.get(`/api/direct-rentcast/property?address=${encodeURIComponent(address)}`);
       console.log('Property details received:', detailsResponse.data);
+      
+      // Check if the API returned an error state
+      if (detailsResponse.data && detailsResponse.data.apiFailure) {
+        console.log('API failure flag detected. Real-time data not available.');
+        setPropertyDetails(detailsResponse.data);
+        
+        // Don't try to get rental estimate if we already know the API has failed
+        setRentalEstimate(0); // Zero rental estimate to indicate failure
+        
+        // Show a toast notification
+        toast({
+          title: "API Data Unavailable",
+          description: "We couldn't retrieve real-time data for this property from Rentcast API.",
+          variant: "destructive",
+        });
+        
+        return;
+      }
       
       // Use the data directly from the server - we're making sure non-zero values are returned
       // from the server-side API
@@ -232,7 +251,32 @@ export function DirectRentcastPropertySearch() {
         </Alert>
       )}
       
-      {propertyDetails && (
+      {propertyDetails && propertyDetails.apiFailure && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>API Data Retrieval Error</AlertTitle>
+          <AlertDescription>
+            <p>We were unable to retrieve real-time data for this property.</p>
+            <p className="mt-2">This could be due to:</p>
+            <ul className="list-disc ml-6 mt-1">
+              <li>The property address not being found in the Rentcast database</li>
+              <li>A temporary issue with the Rentcast API service</li>
+              <li>API rate limits have been reached</li>
+            </ul>
+            <Button 
+              className="mt-3" 
+              variant="outline" 
+              onClick={checkApiStatus}
+              size="sm"
+            >
+              <AlertCircle className="h-4 w-4 mr-2" />
+              Check API Status
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+      
+      {propertyDetails && !propertyDetails.apiFailure && (
         <Tabs defaultValue="overview" className="w-full">
           <TabsList className="grid grid-cols-3 w-full max-w-md mx-auto">
             <TabsTrigger value="overview">Overview</TabsTrigger>
