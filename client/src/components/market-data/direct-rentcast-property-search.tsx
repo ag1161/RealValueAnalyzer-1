@@ -252,28 +252,45 @@ export function DirectRentcastPropertySearch() {
       )}
       
       {propertyDetails && propertyDetails.apiFailure && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>API Data Retrieval Error</AlertTitle>
-          <AlertDescription>
-            <p>We were unable to retrieve real-time data for this property.</p>
-            <p className="mt-2">This could be due to:</p>
-            <ul className="list-disc ml-6 mt-1">
-              <li>The property address not being found in the Rentcast database</li>
-              <li>A temporary issue with the Rentcast API service</li>
-              <li>API rate limits have been reached</li>
-            </ul>
-            <Button 
-              className="mt-3" 
-              variant="outline" 
-              onClick={checkApiStatus}
-              size="sm"
-            >
-              <AlertCircle className="h-4 w-4 mr-2" />
-              Check API Status
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <Card className="border-amber-500 mb-4">
+          <CardHeader className="bg-amber-500/10 pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <AlertCircle className="h-5 w-5 text-amber-500" />
+              <span>API Data Retrieval Error</span>
+            </CardTitle>
+            <CardDescription className="text-amber-800 dark:text-amber-300">
+              We were unable to retrieve real-time data for this property from the Rentcast API
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4 pb-4 space-y-4">
+            <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-md border border-amber-200 dark:border-amber-800">
+              <div className="space-y-4">
+                <p>This could be due to:</p>
+                <ul className="list-disc ml-6 mt-1 space-y-2">
+                  <li>The property address not being found in the Rentcast database</li>
+                  <li>A temporary issue with the Rentcast API service</li>
+                  <li>API rate limits have been reached</li>
+                </ul>
+                <p className="text-sm mt-2">
+                  While we cannot provide real-time data at this moment, we still display estimated values 
+                  based on available information.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-center">
+              <Button 
+                className="mt-3" 
+                variant="outline" 
+                onClick={checkApiStatus}
+                size="sm"
+              >
+                <AlertCircle className="h-4 w-4 mr-2" />
+                Check API Status
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
       
       {propertyDetails && !propertyDetails.apiFailure && (

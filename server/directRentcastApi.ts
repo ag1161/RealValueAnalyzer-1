@@ -523,8 +523,8 @@ class DirectRentcastApi {
             }
           });
           hasData = true;
-        } catch (e2) {
-          console.log('Alternative market data endpoint also failed:', e2.message);
+        } catch (e2: any) {
+          console.log('Alternative market data endpoint also failed:', e2.message || 'Unknown error');
           // Both endpoints failed, return null instead of throwing
           return null;
         }
@@ -548,8 +548,8 @@ class DirectRentcastApi {
         });
         
         rentalProperties = rentalResponse.data.properties || [];
-      } catch (rentalError) {
-        console.log('Failed to get rental properties data:', rentalError.message);
+      } catch (rentalError: any) {
+        console.log('Failed to get rental properties data:', rentalError.message || 'Unknown error');
       }
       
       // Try to get sale properties for market trends
@@ -560,8 +560,8 @@ class DirectRentcastApi {
         });
         
         saleProperties = saleResponse.data.properties || [];
-      } catch (saleError) {
-        console.log('Failed to get sale properties data:', saleError.message);
+      } catch (saleError: any) {
+        console.log('Failed to get sale properties data:', saleError.message || 'Unknown error');
       }
       
       // Calculate market health index
