@@ -269,8 +269,8 @@ class DirectRentcastApi {
         bathrooms: 2,
         propertyType: 'single_family',
         squareFootage: 1800, // Median size for typical US home 
-        estimatedValue: 0,
-        rentalEstimate: 0
+        estimatedValue: 350000, // National median home price as default
+        rentalEstimate: 1800 // National median rent as default
       };
     } catch (error) {
       console.error('Error fetching property details:', error);
