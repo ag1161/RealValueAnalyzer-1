@@ -376,6 +376,7 @@ export default function OpportunityMap() {
             </div>
           </TabsContent>
         </Tabs>
+        )}
       </CardContent>
     </Card>
   );
