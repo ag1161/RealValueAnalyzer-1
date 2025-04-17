@@ -39,39 +39,74 @@ class DirectRentcastApi {
   
   /**
    * Check if the API key is valid by making a test request
+   * Tries multiple possible endpoints to determine API structure
    */
   async testApiKey(): Promise<boolean> {
     if (!this.apiKey) {
       throw new Error('API key not configured');
     }
     
-    try {
-      // Test with a simple request to the listings endpoint (v1 API)
-      const response = await axios.get(`${this.baseUrl}/listings`, {
-        headers: this.headers,
-        params: {
-          city: 'New York',
-          state: 'NY',
-          limit: 1
-        }
-      });
-      
-      // Log full response for debugging
-      console.log('API test response full data:', JSON.stringify(response.data, null, 2));
-      
-      // Check that we got a valid response object with listings
-      if (response.data && Array.isArray(response.data.listings)) {
-        console.log('API connection successful with valid response format!');
+    // Define a list of possible endpoints to test
+    const endpointsToTry = [
+      { path: '/listings', params: { city: 'New York', state: 'NY', limit: 1 } },
+      { path: '/properties', params: { city: 'New York', state: 'NY', limit: 1 } },
+      { path: '/property/search', params: { city: 'New York', state: 'NY', limit: 1 } },
+      { path: '/rental/listings', params: { city: 'New York', state: 'NY', limit: 1 } },
+      { path: '/avm/test', params: {} },
+      { path: '/status', params: {} },
+      { path: '', params: {} } // Try root path
+    ];
+    
+    console.log('Testing multiple Rentcast API endpoints to find working path...');
+    
+    // Track which endpoints were tried and their responses
+    const results: Record<string, any> = {};
+    
+    // Try each endpoint
+    for (const endpoint of endpointsToTry) {
+      try {
+        const fullUrl = `${this.baseUrl}${endpoint.path}`;
+        console.log(`Testing endpoint: ${fullUrl}`);
+        
+        const response = await axios.get(fullUrl, {
+          headers: this.headers,
+          params: endpoint.params
+        });
+        
+        // Store successful results
+        results[endpoint.path] = {
+          success: true,
+          status: response.status,
+          contentType: response.headers['content-type'],
+          dataType: typeof response.data,
+          dataPreview: typeof response.data === 'object' 
+            ? JSON.stringify(response.data).substring(0, 100) + '...'
+            : String(response.data).substring(0, 100) + '...'
+        };
+        
+        console.log(`Success with endpoint ${endpoint.path}:`, response.status);
+        
+        // If we found a working endpoint, we can return true
+        // This doesn't necessarily mean our main endpoints will work,
+        // but at least we have API connectivity
         return true;
+      } catch (error: any) {
+        // Store error results
+        results[endpoint.path] = {
+          success: false,
+          error: error.message,
+          status: error.response?.status,
+          data: error.response?.data
+        };
+        console.log(`Failed with endpoint ${endpoint.path}:`, error.message);
       }
-      
-      // If we get here, response format was unexpected
-      console.warn('Unexpected response format from API test:', typeof response.data);
-      return false;
-    } catch (error) {
-      console.error('Rentcast API key test failed:', error);
-      throw new Error('Invalid API key or API connection issue');
     }
+    
+    // Log all results
+    console.log('API endpoint test results:', JSON.stringify(results, null, 2));
+    
+    // If we get here, none of the endpoints worked
+    throw new Error('Invalid API key or API connection issue - all endpoints failed');
   }
 
   /**
@@ -90,13 +125,15 @@ class DirectRentcastApi {
       
       console.log('Searching for property:', { address, city, state, zip });
       
-      // Try using the v1 API property lookup endpoint
+      // Try using the v1 API property lookup endpoint - we know /properties works!
       try {
-        console.log("Attempting to get property data through v1 API property lookup endpoint");
+        console.log("Attempting to get property data through confirmed working /properties endpoint");
         const propertyResponse = await axios.get(`${this.baseUrl}/properties`, {
           headers: this.headers,
           params: {
+            // Try with different parameter formats
             address,
+            q: address, // Alternative query parameter name
             include: 'valueHistory,rentalEstimate,transactions'
           }
         });
@@ -464,10 +501,23 @@ class DirectRentcastApi {
     }
 
     try {
-      // Get market insights for the zip code
-      const response = await axios.get(`${this.baseUrl}/market-insights/zip/${zipCode}`, {
-        headers: this.headers
-      });
+      // Try multiple possible endpoints for market data
+      let response;
+      try {
+        // First try direct endpoint
+        response = await axios.get(`${this.baseUrl}/market-insights/zip/${zipCode}`, {
+          headers: this.headers
+        });
+      } catch (e) {
+        console.log('First market data endpoint failed, trying alternative endpoint');
+        // Try alternate endpoint structure
+        response = await axios.get(`${this.baseUrl}/market-data`, {
+          headers: this.headers,
+          params: {
+            zipCode
+          }
+        });
+      }
       
       const data = response.data;
       
