@@ -1433,6 +1433,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced Dashboard API Endpoints with Real Estate API Integration
+  
+  // Get market data for a specific zip code
+  app.get("/api/market-data/:zipCode", async (req, res) => {
+    getMarketData(req, res);
+  });
+  
+  // Get market trends data for a zip code
+  app.get("/api/market-trends/:zipCode", async (req, res) => {
+    getMarketTrends(req, res);
+  });
+  
+  // Get portfolio performance data
+  app.post("/api/portfolio-performance", requireAuth, async (req, res) => {
+    getPortfolioPerformance(req, res);
+  });
+  
+  // Get opportunity markets data
+  app.get("/api/opportunity-markets", async (req, res) => {
+    getOpportunityMarkets(req, res);
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

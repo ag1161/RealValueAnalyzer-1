@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   LineChart,
   Line,
@@ -12,10 +12,15 @@ import {
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { InfoIcon } from "lucide-react";
+import { InfoIcon, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 
-// Demo data for market trends
-const marketTrendData = [
+// Default ZIP code for Austin, TX
+const DEFAULT_ZIP_CODE = "78701";
+
+// Fallback demo data in case the API is unavailable
+const fallbackMarketTrendData = [
   {
     name: "Jan",
     medianPrice: 435000,
@@ -117,6 +122,29 @@ type DataType = "medianPrice" | "rentalYield" | "inventory";
 export default function MarketTrendsChart() {
   const [timeFrame, setTimeFrame] = useState<TimeFrame>("1Y");
   const [activeData, setActiveData] = useState<DataType[]>(["medianPrice", "rentalYield"]);
+  const [zipCode, setZipCode] = useState<string>(DEFAULT_ZIP_CODE);
+  const [marketTrendData, setMarketTrendData] = useState(fallbackMarketTrendData);
+
+  // Fetch market trends data from API
+  const { isLoading, error, data } = useQuery({
+    queryKey: ['/api/market-trends', zipCode],
+    queryFn: async () => {
+      const response = await axios.get(`/api/market-trends/${zipCode}`);
+      return response.data;
+    }
+  });
+
+  // Update market trend data when API response is received
+  useEffect(() => {
+    if (data && !isLoading && !error) {
+      setMarketTrendData(data);
+    }
+    
+    if (error) {
+      console.error("Error loading market trends data:", error);
+      // We're already using fallback data as the initial state
+    }
+  }, [data, isLoading, error]);
 
   // Filter data based on time frame
   const getFilteredData = () => {
@@ -210,6 +238,11 @@ export default function MarketTrendsChart() {
           </div>
         </div>
         <div className="h-[300px]">
+          {isLoading ? (
+            <div className="h-full w-full flex items-center justify-center">
+              <Loader2 className="h-8 w-8 text-primary animate-spin" />
+            </div>
+          ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={filteredData}
@@ -286,9 +319,10 @@ export default function MarketTrendsChart() {
               )}
             </LineChart>
           </ResponsiveContainer>
+          )}
         </div>
         <div className="mt-2 text-xs text-gray-500 text-center">
-          Austin, TX market data (Source: Zillow Research)
+          {zipCode} market data (Source: Realty Mole)
         </div>
       </CardContent>
     </Card>
