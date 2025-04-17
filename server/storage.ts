@@ -628,6 +628,221 @@ export class MemStorage implements IStorage {
     return updatedFinancing;
   }
   
+  // Deal Sourcing operations
+  async createDealCriteria(criteria: InsertDealCriteria): Promise<DealCriteria> {
+    const id = this.dealCriteriaId++;
+    const now = new Date();
+    const newCriteria: DealCriteria = {
+      ...criteria,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.dealCriterias.set(id, newCriteria);
+    return newCriteria;
+  }
+  
+  async getDealCriteriaByUserId(userId: number): Promise<DealCriteria[]> {
+    return Array.from(this.dealCriterias.values())
+      .filter(criteria => criteria.userId === userId)
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+  }
+  
+  async getDealCriteriaById(id: number): Promise<DealCriteria | undefined> {
+    return this.dealCriterias.get(id);
+  }
+  
+  async updateDealCriteria(id: number, updates: Partial<DealCriteria>): Promise<DealCriteria> {
+    const criteria = this.dealCriterias.get(id);
+    if (!criteria) {
+      throw new Error(`Deal criteria with id ${id} not found`);
+    }
+    
+    const updatedCriteria: DealCriteria = {
+      ...criteria,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.dealCriterias.set(id, updatedCriteria);
+    return updatedCriteria;
+  }
+  
+  async deleteDealCriteria(id: number): Promise<void> {
+    if (!this.dealCriterias.has(id)) {
+      throw new Error(`Deal criteria with id ${id} not found`);
+    }
+    this.dealCriterias.delete(id);
+  }
+  
+  // Sourced Properties operations
+  async createSourcedProperty(property: InsertSourcedProperty): Promise<SourcedProperty> {
+    const id = this.sourcedPropertyId++;
+    const now = new Date();
+    const newProperty: SourcedProperty = {
+      ...property,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.sourcedProperties.set(id, newProperty);
+    return newProperty;
+  }
+  
+  async getSourcedPropertiesByUserId(userId: number): Promise<SourcedProperty[]> {
+    return Array.from(this.sourcedProperties.values())
+      .filter(property => property.userId === userId)
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+  }
+  
+  async getSourcedPropertiesByCriteriaId(criteriaId: number): Promise<SourcedProperty[]> {
+    return Array.from(this.sourcedProperties.values())
+      .filter(property => property.criteriaId === criteriaId)
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+  }
+  
+  async getSourcedPropertyById(id: number): Promise<SourcedProperty | undefined> {
+    return this.sourcedProperties.get(id);
+  }
+  
+  async updateSourcedProperty(id: number, updates: Partial<SourcedProperty>): Promise<SourcedProperty> {
+    const property = this.sourcedProperties.get(id);
+    if (!property) {
+      throw new Error(`Sourced property with id ${id} not found`);
+    }
+    
+    const updatedProperty: SourcedProperty = {
+      ...property,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.sourcedProperties.set(id, updatedProperty);
+    return updatedProperty;
+  }
+  
+  async deleteSourcedProperty(id: number): Promise<void> {
+    if (!this.sourcedProperties.has(id)) {
+      throw new Error(`Sourced property with id ${id} not found`);
+    }
+    this.sourcedProperties.delete(id);
+  }
+  
+  // Integration Provider operations
+  async createIntegrationProvider(provider: InsertIntegrationProvider): Promise<IntegrationProvider> {
+    const id = this.integrationProviderId++;
+    const now = new Date();
+    const newProvider: IntegrationProvider = {
+      ...provider,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.integrationProviders.set(id, newProvider);
+    return newProvider;
+  }
+  
+  async getIntegrationProviders(): Promise<IntegrationProvider[]> {
+    return Array.from(this.integrationProviders.values())
+      .filter(provider => provider.isActive)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  
+  async getIntegrationProvidersByType(type: string): Promise<IntegrationProvider[]> {
+    return Array.from(this.integrationProviders.values())
+      .filter(provider => provider.type === type && provider.isActive)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+  
+  async getIntegrationProviderById(id: number): Promise<IntegrationProvider | undefined> {
+    return this.integrationProviders.get(id);
+  }
+  
+  // User Integration operations
+  async createUserIntegration(integration: InsertUserIntegration): Promise<UserIntegration> {
+    const id = this.userIntegrationId++;
+    const now = new Date();
+    const newIntegration: UserIntegration = {
+      ...integration,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.userIntegrations.set(id, newIntegration);
+    return newIntegration;
+  }
+  
+  async getUserIntegrationsByUserId(userId: number): Promise<UserIntegration[]> {
+    return Array.from(this.userIntegrations.values())
+      .filter(integration => integration.userId === userId)
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+  }
+  
+  async getUserIntegrationById(id: number): Promise<UserIntegration | undefined> {
+    return this.userIntegrations.get(id);
+  }
+  
+  async updateUserIntegration(id: number, updates: Partial<UserIntegration>): Promise<UserIntegration> {
+    const integration = this.userIntegrations.get(id);
+    if (!integration) {
+      throw new Error(`User integration with id ${id} not found`);
+    }
+    
+    const updatedIntegration: UserIntegration = {
+      ...integration,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.userIntegrations.set(id, updatedIntegration);
+    return updatedIntegration;
+  }
+  
+  async deleteUserIntegration(id: number): Promise<void> {
+    if (!this.userIntegrations.has(id)) {
+      throw new Error(`User integration with id ${id} not found`);
+    }
+    this.userIntegrations.delete(id);
+  }
+  
+  // Integration Sync Log operations
+  async createIntegrationSyncLog(log: InsertIntegrationSyncLog): Promise<IntegrationSyncLog> {
+    const id = this.integrationSyncLogId++;
+    const newLog: IntegrationSyncLog = {
+      ...log,
+      id
+    };
+    this.integrationSyncLogs.set(id, newLog);
+    return newLog;
+  }
+  
+  async getIntegrationSyncLogsByUserIntegrationId(userIntegrationId: number): Promise<IntegrationSyncLog[]> {
+    return Array.from(this.integrationSyncLogs.values())
+      .filter(log => log.userIntegrationId === userIntegrationId)
+      .sort((a, b) => {
+        // Sort by startedAt in descending order if available
+        if (a.startedAt && b.startedAt) {
+          return b.startedAt.getTime() - a.startedAt.getTime();
+        }
+        return 0;
+      });
+  }
+  
+  async updateIntegrationSyncLog(id: number, updates: Partial<IntegrationSyncLog>): Promise<IntegrationSyncLog> {
+    const log = this.integrationSyncLogs.get(id);
+    if (!log) {
+      throw new Error(`Integration sync log with id ${id} not found`);
+    }
+    
+    const updatedLog: IntegrationSyncLog = {
+      ...log,
+      ...updates
+    };
+    
+    this.integrationSyncLogs.set(id, updatedLog);
+    return updatedLog;
+  }
+  
   // Aggregate data operations
   async getIncomeData(propertyId: number): Promise<{
     rentalIncome: number;
@@ -744,6 +959,192 @@ export class DatabaseStorage implements IStorage {
       pool, 
       createTableIfMissing: true 
     });
+  }
+  
+  // Deal Sourcing operations
+  async createDealCriteria(criteria: InsertDealCriteria): Promise<DealCriteria> {
+    const [newCriteria] = await db.insert(dealCriteria).values(criteria).returning();
+    return newCriteria;
+  }
+  
+  async getDealCriteriaByUserId(userId: number): Promise<DealCriteria[]> {
+    return await db.select().from(dealCriteria)
+      .where(eq(dealCriteria.userId, userId))
+      .orderBy(desc(dealCriteria.updatedAt));
+  }
+  
+  async getDealCriteriaById(id: number): Promise<DealCriteria | undefined> {
+    const [criteria] = await db.select().from(dealCriteria).where(eq(dealCriteria.id, id));
+    return criteria;
+  }
+  
+  async updateDealCriteria(id: number, updates: Partial<DealCriteria>): Promise<DealCriteria> {
+    const [updatedCriteria] = await db.update(dealCriteria)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(dealCriteria.id, id))
+      .returning();
+      
+    if (!updatedCriteria) {
+      throw new Error(`Deal criteria with id ${id} not found`);
+    }
+    
+    return updatedCriteria;
+  }
+  
+  async deleteDealCriteria(id: number): Promise<void> {
+    const result = await db.delete(dealCriteria)
+      .where(eq(dealCriteria.id, id))
+      .returning();
+      
+    if (result.length === 0) {
+      throw new Error(`Deal criteria with id ${id} not found`);
+    }
+  }
+  
+  // Sourced Properties operations
+  async createSourcedProperty(property: InsertSourcedProperty): Promise<SourcedProperty> {
+    const [newProperty] = await db.insert(sourcedProperties).values(property).returning();
+    return newProperty;
+  }
+  
+  async getSourcedPropertiesByUserId(userId: number): Promise<SourcedProperty[]> {
+    return await db.select().from(sourcedProperties)
+      .where(eq(sourcedProperties.userId, userId))
+      .orderBy(desc(sourcedProperties.updatedAt));
+  }
+  
+  async getSourcedPropertiesByCriteriaId(criteriaId: number): Promise<SourcedProperty[]> {
+    return await db.select().from(sourcedProperties)
+      .where(eq(sourcedProperties.criteriaId, criteriaId))
+      .orderBy(desc(sourcedProperties.updatedAt));
+  }
+  
+  async getSourcedPropertyById(id: number): Promise<SourcedProperty | undefined> {
+    const [property] = await db.select().from(sourcedProperties).where(eq(sourcedProperties.id, id));
+    return property;
+  }
+  
+  async updateSourcedProperty(id: number, updates: Partial<SourcedProperty>): Promise<SourcedProperty> {
+    const [updatedProperty] = await db.update(sourcedProperties)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(sourcedProperties.id, id))
+      .returning();
+      
+    if (!updatedProperty) {
+      throw new Error(`Sourced property with id ${id} not found`);
+    }
+    
+    return updatedProperty;
+  }
+  
+  async deleteSourcedProperty(id: number): Promise<void> {
+    const result = await db.delete(sourcedProperties)
+      .where(eq(sourcedProperties.id, id))
+      .returning();
+      
+    if (result.length === 0) {
+      throw new Error(`Sourced property with id ${id} not found`);
+    }
+  }
+  
+  // Integration Provider operations
+  async createIntegrationProvider(provider: InsertIntegrationProvider): Promise<IntegrationProvider> {
+    const [newProvider] = await db.insert(integrationProviders).values(provider).returning();
+    return newProvider;
+  }
+  
+  async getIntegrationProviders(): Promise<IntegrationProvider[]> {
+    return await db.select().from(integrationProviders)
+      .where(eq(integrationProviders.isActive, true))
+      .orderBy(integrationProviders.name);
+  }
+  
+  async getIntegrationProvidersByType(type: string): Promise<IntegrationProvider[]> {
+    return await db.select().from(integrationProviders)
+      .where(and(
+        eq(integrationProviders.type, type),
+        eq(integrationProviders.isActive, true)
+      ))
+      .orderBy(integrationProviders.name);
+  }
+  
+  async getIntegrationProviderById(id: number): Promise<IntegrationProvider | undefined> {
+    const [provider] = await db.select().from(integrationProviders).where(eq(integrationProviders.id, id));
+    return provider;
+  }
+  
+  // User Integration operations
+  async createUserIntegration(integration: InsertUserIntegration): Promise<UserIntegration> {
+    const [newIntegration] = await db.insert(userIntegrations).values(integration).returning();
+    return newIntegration;
+  }
+  
+  async getUserIntegrationsByUserId(userId: number): Promise<UserIntegration[]> {
+    return await db.select().from(userIntegrations)
+      .where(eq(userIntegrations.userId, userId))
+      .orderBy(desc(userIntegrations.updatedAt));
+  }
+  
+  async getUserIntegrationById(id: number): Promise<UserIntegration | undefined> {
+    const [integration] = await db.select().from(userIntegrations).where(eq(userIntegrations.id, id));
+    return integration;
+  }
+  
+  async updateUserIntegration(id: number, updates: Partial<UserIntegration>): Promise<UserIntegration> {
+    const [updatedIntegration] = await db.update(userIntegrations)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(userIntegrations.id, id))
+      .returning();
+      
+    if (!updatedIntegration) {
+      throw new Error(`User integration with id ${id} not found`);
+    }
+    
+    return updatedIntegration;
+  }
+  
+  async deleteUserIntegration(id: number): Promise<void> {
+    const result = await db.delete(userIntegrations)
+      .where(eq(userIntegrations.id, id))
+      .returning();
+      
+    if (result.length === 0) {
+      throw new Error(`User integration with id ${id} not found`);
+    }
+  }
+  
+  // Integration Sync Log operations
+  async createIntegrationSyncLog(log: InsertIntegrationSyncLog): Promise<IntegrationSyncLog> {
+    const [newLog] = await db.insert(integrationSyncLogs).values(log).returning();
+    return newLog;
+  }
+  
+  async getIntegrationSyncLogsByUserIntegrationId(userIntegrationId: number): Promise<IntegrationSyncLog[]> {
+    return await db.select().from(integrationSyncLogs)
+      .where(eq(integrationSyncLogs.userIntegrationId, userIntegrationId))
+      .orderBy(desc(integrationSyncLogs.startedAt));
+  }
+  
+  async updateIntegrationSyncLog(id: number, updates: Partial<IntegrationSyncLog>): Promise<IntegrationSyncLog> {
+    const [updatedLog] = await db.update(integrationSyncLogs)
+      .set(updates)
+      .where(eq(integrationSyncLogs.id, id))
+      .returning();
+      
+    if (!updatedLog) {
+      throw new Error(`Integration sync log with id ${id} not found`);
+    }
+    
+    return updatedLog;
   }
 
   // User operations
