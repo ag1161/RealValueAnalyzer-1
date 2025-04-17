@@ -16,6 +16,63 @@ router.post('/test-api-key', async (req: Request, res: Response) => {
   }
 });
 
+// API Diagnostic endpoint to test various API endpoints
+router.get('/api-diagnostic', async (req: Request, res: Response) => {
+  const results: Record<string, any> = {
+    apiKey: !!process.env.RENTCAST_API_KEY,
+    tests: {}
+  };
+
+  try {
+    // Test 1: Test API key validity 
+    try {
+      results.tests.apiKeyValid = await directRentcastApi.testApiKey();
+    } catch (e) {
+      results.tests.apiKeyValid = false;
+      results.tests.apiKeyError = e instanceof Error ? e.message : String(e);
+    }
+
+    // Test 2: Try a rental property search
+    try {
+      const rentalResponse = await axios.get(`${directRentcastApi.getBaseUrl()}/rental-properties/search-inventory`, {
+        headers: directRentcastApi.getHeaders(),
+        params: { city: 'New York', state: 'NY', limit: 1 }
+      });
+      results.tests.rentalSearch = {
+        status: rentalResponse.status,
+        success: rentalResponse.status === 200,
+        dataReturned: !!rentalResponse.data,
+        count: rentalResponse.data?.properties?.length || 0
+      };
+    } catch (e) {
+      results.tests.rentalSearch = { success: false, error: e instanceof Error ? e.message : String(e) };
+    }
+
+    // Test 3: Try property data lookup for a specific address (your address)
+    const testAddress = "27 Hawk Ln Marlton, NJ 08053, USA";
+    try {
+      const propertyResponse = await axios.get(`${directRentcastApi.getBaseUrl()}/property-data`, {
+        headers: directRentcastApi.getHeaders(),
+        params: { address: testAddress }
+      });
+      results.tests.propertyDataLookup = {
+        status: propertyResponse.status,
+        success: propertyResponse.status === 200,
+        dataReturned: !!propertyResponse.data,
+        data: propertyResponse.data
+      };
+    } catch (e) {
+      results.tests.propertyDataLookup = { success: false, error: e instanceof Error ? e.message : String(e) };
+    }
+
+    res.json(results);
+  } catch (error) {
+    console.error("API diagnostic error:", error);
+    const message = error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ success: false, message, results });
+  }
+});
+
 // Get property details by address
 router.get('/property', async (req: Request, res: Response) => {
   try {

@@ -74,15 +74,10 @@ export function DirectRentcastPropertySearch() {
       const detailsResponse = await axios.get(`/api/direct-rentcast/property?address=${encodeURIComponent(address)}`);
       console.log('Property details received:', detailsResponse.data);
       
-      // If the estimatedValue is 0, set a default value
-      const enhancedPropertyDetails = {
-        ...detailsResponse.data,
-        estimatedValue: detailsResponse.data.estimatedValue === 0 ? 350000 : detailsResponse.data.estimatedValue,
-        rentalEstimate: detailsResponse.data.rentalEstimate === 0 ? 1800 : detailsResponse.data.rentalEstimate
-      };
-      
-      console.log('Enhanced property details:', enhancedPropertyDetails);
-      setPropertyDetails(enhancedPropertyDetails);
+      // Use the data directly from the server - we're making sure non-zero values are returned
+      // from the server-side API
+      setPropertyDetails(detailsResponse.data);
+      console.log('Setting property details from server:', detailsResponse.data);
       
       // Then, get rental estimate using the returned details
       if (detailsResponse.data) {

@@ -25,6 +25,16 @@ class DirectRentcastApi {
     };
   }
   
+  // Getter for base URL (for diagnostic purposes)
+  getBaseUrl(): string {
+    return this.baseUrl;
+  }
+  
+  // Getter for headers (for diagnostic purposes)
+  getHeaders(): Record<string, string> {
+    return this.headers;
+  }
+  
   /**
    * Check if the API key is valid by making a test request
    */
