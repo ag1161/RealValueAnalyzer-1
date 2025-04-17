@@ -44,12 +44,16 @@ function Router() {
       </Route>
       
       {/* Protected routes - require authentication and verification */}
-      <ProtectedRoute path="/dashboard" component={DashboardPage} requireVerification={true} />
-      <Route path="/dashboard-new">
-        <Suspense fallback={<LoadingSpinner />}>
-          <DashboardPageEnhanced />
-        </Suspense>
-      </Route>
+      <ProtectedRoute path="/dashboard-old" component={DashboardPage} requireVerification={true} />
+      <ProtectedRoute 
+        path="/dashboard" 
+        requireVerification={true}
+        component={() => (
+          <Suspense fallback={<LoadingSpinner />}>
+            <DashboardPageEnhanced />
+          </Suspense>
+        )}
+      />
       <ProtectedRoute path="/analysis/:id?" component={AnalysisPage} requireVerification={true} />
       <ProtectedRoute path="/reports/:id?" component={ReportsPage} requireVerification={true} />
       <ProtectedRoute path="/portfolio" component={PortfolioPage} requireVerification={true} />
