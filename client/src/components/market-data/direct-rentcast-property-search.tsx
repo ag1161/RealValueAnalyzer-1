@@ -252,45 +252,263 @@ export function DirectRentcastPropertySearch() {
       )}
       
       {propertyDetails && propertyDetails.apiFailure && (
-        <Card className="border-amber-500 mb-4">
-          <CardHeader className="bg-amber-500/10 pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <AlertCircle className="h-5 w-5 text-amber-500" />
-              <span>API Data Retrieval Error</span>
-            </CardTitle>
-            <CardDescription className="text-amber-800 dark:text-amber-300">
-              We were unable to retrieve real-time data for this property from the Rentcast API
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4 pb-4 space-y-4">
-            <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-md border border-amber-200 dark:border-amber-800">
-              <div className="space-y-4">
-                <p>This could be due to:</p>
-                <ul className="list-disc ml-6 mt-1 space-y-2">
-                  <li>The property address not being found in the Rentcast database</li>
-                  <li>A temporary issue with the Rentcast API service</li>
-                  <li>API rate limits have been reached</li>
-                </ul>
-                <p className="text-sm mt-2">
-                  While we cannot provide real-time data at this moment, we still display estimated values 
-                  based on available information.
-                </p>
+        <>
+          <Card className="border-amber-500 mb-4">
+            <CardHeader className="bg-amber-500/10 pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <AlertCircle className="h-5 w-5 text-amber-500" />
+                <span>API Data Retrieval Error</span>
+              </CardTitle>
+              <CardDescription className="text-amber-800 dark:text-amber-300">
+                We were unable to retrieve real-time data for this property from the Rentcast API
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4 pb-4 space-y-4">
+              <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-md border border-amber-200 dark:border-amber-800">
+                <div className="space-y-4">
+                  <p>This could be due to:</p>
+                  <ul className="list-disc ml-6 mt-1 space-y-2">
+                    <li>The property address not being found in the Rentcast database</li>
+                    <li>A temporary issue with the Rentcast API service</li>
+                    <li>API rate limits have been reached</li>
+                  </ul>
+                  <p className="text-sm mt-2">
+                    While we cannot provide real-time data at this moment, we still display estimated values 
+                    based on available information.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="flex justify-center">
-              <Button 
-                className="mt-3" 
-                variant="outline" 
-                onClick={checkApiStatus}
-                size="sm"
-              >
-                <AlertCircle className="h-4 w-4 mr-2" />
-                Check API Status
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+              <div className="flex justify-center space-x-3">
+                <Button 
+                  className="mt-3" 
+                  variant="outline" 
+                  onClick={checkApiStatus}
+                  size="sm"
+                >
+                  <AlertCircle className="h-4 w-4 mr-2" />
+                  Check API Status
+                </Button>
+                <Button 
+                  className="mt-3" 
+                  variant="default" 
+                  onClick={() => handleSearch(address)}
+                  size="sm"
+                >
+                  <Search className="h-4 w-4 mr-2" />
+                  Try Again
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Display property details for API failure cases */}
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid grid-cols-3 w-full max-w-md mx-auto">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="rental">Rental</TabsTrigger>
+              <TabsTrigger value="details">Details</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="overview" className="space-y-4 mt-4">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-lg flex items-center">
+                    <Home className="h-5 w-5 mr-2 text-primary" />
+                    Property Overview
+                    <Badge variant="outline" className="ml-2 bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200">
+                      Estimated Data
+                    </Badge>
+                  </CardTitle>
+                  <CardDescription>
+                    {propertyDetails.address}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="space-y-2">
+                      <div className="text-sm text-muted-foreground">Estimated Value</div>
+                      <div className="text-2xl font-bold text-primary">
+                        {formatCurrency(propertyDetails.estimatedValue)}
+                      </div>
+                      <div className="text-xs text-amber-500">Estimated value</div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="text-sm text-muted-foreground">Rental Estimate</div>
+                      <div className="text-2xl font-bold text-primary">
+                        {formatCurrency(propertyDetails.rentalEstimate)}/mo
+                      </div>
+                      <div className="text-xs text-amber-500">Estimated based on market averages</div>
+                    </div>
+                  </div>
+                  
+                  <Separator className="my-4" />
+                  
+                  <div className="grid grid-cols-4 gap-2">
+                    <div className="text-center">
+                      <div className="text-sm font-medium">{propertyDetails.bedrooms || 3}</div>
+                      <div className="text-xs text-muted-foreground">Beds</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-sm font-medium">{propertyDetails.bathrooms || 2}</div>
+                      <div className="text-xs text-muted-foreground">Baths</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-sm font-medium">{formatNumber(propertyDetails.squareFootage || 1800)}</div>
+                      <div className="text-xs text-muted-foreground">Sq Ft</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-sm font-medium">{propertyDetails.yearBuilt || "N/A"}</div>
+                      <div className="text-xs text-muted-foreground">Year</div>
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="text-xs text-muted-foreground border-t pt-3">
+                  <div className="flex items-center">
+                    <AlertCircle className="h-3 w-3 mr-1 text-amber-500" />
+                    Using estimated data due to API unavailability
+                  </div>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="rental" className="space-y-4 mt-4">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-lg flex items-center">
+                    <DollarSign className="h-5 w-5 mr-2 text-primary" />
+                    Rental Analysis
+                    <Badge variant="outline" className="ml-2 bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200">
+                      Estimated
+                    </Badge>
+                  </CardTitle>
+                  <CardDescription>Estimated rental income and investment metrics</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="p-4 bg-primary/5 rounded-lg">
+                      <div className="text-sm text-muted-foreground mb-1">Monthly Rental Estimate</div>
+                      <div className="text-3xl font-bold text-primary">{formatCurrency(propertyDetails.rentalEstimate)}</div>
+                      <div className="text-xs text-amber-500 mt-1">Based on market averages for similar properties</div>
+                    </div>
+                    
+                    <Separator />
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <div className="text-sm text-muted-foreground">Annual Rental Income</div>
+                        <div className="text-lg font-semibold">{formatCurrency((propertyDetails.rentalEstimate || 0) * 12)}</div>
+                      </div>
+                      <div>
+                        <div className="text-sm text-muted-foreground">Price to Rent Ratio</div>
+                        <div className="text-lg font-semibold">
+                          {propertyDetails.estimatedValue && propertyDetails.rentalEstimate ? 
+                            (propertyDetails.estimatedValue / (propertyDetails.rentalEstimate * 12)).toFixed(1) : 
+                            "N/A"}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <div className="text-sm text-muted-foreground">Cap Rate (Est.)</div>
+                        <div className="text-lg font-semibold">
+                          {propertyDetails.estimatedValue && propertyDetails.rentalEstimate ? 
+                            ((propertyDetails.rentalEstimate * 12 * 0.6) / propertyDetails.estimatedValue * 100).toFixed(2) + "%" : 
+                            "N/A"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-sm text-muted-foreground">Rent/Sq Ft</div>
+                        <div className="text-lg font-semibold">
+                          {propertyDetails.rentalEstimate && (propertyDetails.squareFootage || 1800) ? 
+                            "$" + (propertyDetails.rentalEstimate / (propertyDetails.squareFootage || 1800)).toFixed(2) : 
+                            "N/A"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="text-xs text-muted-foreground border-t pt-3">
+                  <div className="flex items-center">
+                    <AlertCircle className="h-3 w-3 mr-1 text-amber-500" />
+                    Using estimated data due to API unavailability
+                  </div>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="details" className="space-y-4 mt-4">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-lg flex items-center">
+                    <Building className="h-5 w-5 mr-2 text-primary" />
+                    Property Details
+                    <Badge variant="outline" className="ml-2 bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200">
+                      Estimated
+                    </Badge>
+                  </CardTitle>
+                  <CardDescription>
+                    Available information about the property
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell className="font-medium">Address</TableCell>
+                        <TableCell>{propertyDetails.address}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell className="font-medium">City</TableCell>
+                        <TableCell>{propertyDetails.city}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell className="font-medium">State</TableCell>
+                        <TableCell>{propertyDetails.state}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell className="font-medium">Zip Code</TableCell>
+                        <TableCell>{propertyDetails.zipCode}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell className="font-medium">Property Type</TableCell>
+                        <TableCell>{propertyDetails.propertyType}</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell className="font-medium">Bedrooms</TableCell>
+                        <TableCell>{propertyDetails.bedrooms || 3} (estimated)</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell className="font-medium">Bathrooms</TableCell>
+                        <TableCell>{propertyDetails.bathrooms || 2} (estimated)</TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell className="font-medium">Square Footage</TableCell>
+                        <TableCell>{formatNumber(propertyDetails.squareFootage || 1800)} sq ft (estimated)</TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                </CardContent>
+                <CardFooter className="text-xs text-muted-foreground border-t pt-3 flex justify-between">
+                  <div className="flex items-center">
+                    <AlertCircle className="h-3 w-3 mr-1 text-amber-500" />
+                    Using estimated data due to API unavailability
+                  </div>
+                  
+                  {propertyDetails.latitude && propertyDetails.longitude && (
+                    <Button variant="outline" className="gap-2" size="sm" onClick={() => {
+                      window.open(`https://www.google.com/maps?q=${propertyDetails.latitude},${propertyDetails.longitude}`, '_blank');
+                    }}>
+                      <Map className="h-4 w-4" />
+                      View on Map
+                    </Button>
+                  )}
+                </CardFooter>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </>
       )}
       
       {propertyDetails && !propertyDetails.apiFailure && (
