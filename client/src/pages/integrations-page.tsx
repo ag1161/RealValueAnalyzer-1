@@ -244,11 +244,24 @@ export default function IntegrationsPage() {
                       </div>
                     </CardContent>
                     <CardFooter className="justify-end space-x-2">
-                      <Button variant="outline" size="sm">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          alert(`Opening configuration for ${integration.providerName} integration.`);
+                          // In a real implementation, this would open a configuration dialog or redirect to a config page
+                        }}
+                      >
                         <SettingsIcon className="mr-2 h-4 w-4" />
                         Configure
                       </Button>
-                      <Button size="sm">
+                      <Button 
+                        size="sm"
+                        onClick={() => {
+                          alert(`Initiating synchronization with ${integration.providerName}. This would fetch the latest data in a real implementation.`);
+                          // In a real implementation, this would trigger a sync and show a loading state
+                        }}
+                      >
                         <RefreshCwIcon className="mr-2 h-4 w-4" />
                         Sync Now
                       </Button>
@@ -354,7 +367,14 @@ export default function IntegrationsPage() {
                             {log.itemsFailed > 0 && `, ${log.itemsFailed} failed`}
                           </TableCell>
                           <TableCell>
-                            <Button variant="ghost" size="sm">
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => {
+                                alert(`Viewing detailed logs for ${log.providerName} sync that started at ${startDate.toLocaleString()}`);
+                                // In a real implementation, this would open a modal with detailed logs
+                              }}
+                            >
                               View
                             </Button>
                           </TableCell>
