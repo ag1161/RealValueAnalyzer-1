@@ -191,6 +191,17 @@ export interface IStorage {
   getIntegrationSyncLogsByUserIntegrationId(userIntegrationId: number): Promise<IntegrationSyncLog[]>;
   updateIntegrationSyncLog(id: number, updates: Partial<IntegrationSyncLog>): Promise<IntegrationSyncLog>;
   
+  // AI Investment Analysis operations
+  createAiPropertyAnalysis(analysis: InsertAiPropertyAnalysis): Promise<AiPropertyAnalysis>;
+  getAiPropertyAnalysisByPropertyId(propertyId: number): Promise<AiPropertyAnalysis | undefined>;
+  getAiPropertyAnalysesByUserId(userId: number): Promise<AiPropertyAnalysis[]>;
+  getLatestAiPropertyAnalyses(userId: number, limit: number): Promise<AiPropertyAnalysis[]>;
+  
+  // Investment Preferences operations
+  createInvestmentPreferences(preferences: InsertInvestmentPreferences): Promise<InvestmentPreferences>;
+  getInvestmentPreferencesByUserId(userId: number): Promise<InvestmentPreferences | undefined>;
+  updateInvestmentPreferences(userId: number, updates: Partial<InvestmentPreferences>): Promise<InvestmentPreferences>;
+  
   // Aggregate data operations
   getIncomeData(propertyId: number): Promise<{
     rentalIncome: number;
@@ -230,6 +241,8 @@ export class MemStorage implements IStorage {
   private integrationProviders: Map<number, IntegrationProvider>;
   private userIntegrations: Map<number, UserIntegration>;
   private integrationSyncLogs: Map<number, IntegrationSyncLog>;
+  private aiPropertyAnalyses: Map<number, AiPropertyAnalysis>;
+  private investmentPreferences: Map<number, InvestmentPreferences>;
   
   sessionStore: session.Store;
   private userId: number = 1;
@@ -245,6 +258,8 @@ export class MemStorage implements IStorage {
   private integrationProviderId: number = 1;
   private userIntegrationId: number = 1;
   private integrationSyncLogId: number = 1;
+  private aiPropertyAnalysisId: number = 1;
+  private investmentPreferencesId: number = 1;
 
   constructor() {
     this.users = new Map();
@@ -260,6 +275,8 @@ export class MemStorage implements IStorage {
     this.integrationProviders = new Map();
     this.userIntegrations = new Map();
     this.integrationSyncLogs = new Map();
+    this.aiPropertyAnalyses = new Map();
+    this.investmentPreferences = new Map();
     
     this.sessionStore = new MemoryStore({
       checkPeriod: 86400000 // 24 hours
@@ -845,6 +862,77 @@ export class MemStorage implements IStorage {
     return updatedLog;
   }
   
+  // AI Property Analysis operations
+  async createAiPropertyAnalysis(analysis: InsertAiPropertyAnalysis): Promise<AiPropertyAnalysis> {
+    const id = this.aiPropertyAnalysisId++;
+    const now = new Date();
+    const newAnalysis: AiPropertyAnalysis = {
+      ...analysis,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    
+    this.aiPropertyAnalyses.set(id, newAnalysis);
+    return newAnalysis;
+  }
+  
+  async getAiPropertyAnalysisByPropertyId(propertyId: number): Promise<AiPropertyAnalysis | undefined> {
+    return Array.from(this.aiPropertyAnalyses.values())
+      .find(analysis => analysis.propertyId === propertyId);
+  }
+  
+  async getAiPropertyAnalysesByUserId(userId: number): Promise<AiPropertyAnalysis[]> {
+    return Array.from(this.aiPropertyAnalyses.values())
+      .filter(analysis => analysis.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+  
+  async getLatestAiPropertyAnalyses(userId: number, limit: number): Promise<AiPropertyAnalysis[]> {
+    return Array.from(this.aiPropertyAnalyses.values())
+      .filter(analysis => analysis.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, limit);
+  }
+  
+  // Investment Preferences operations
+  async createInvestmentPreferences(preferences: InsertInvestmentPreferences): Promise<InvestmentPreferences> {
+    const id = this.investmentPreferencesId++;
+    const now = new Date();
+    const newPreferences: InvestmentPreferences = {
+      ...preferences,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    
+    this.investmentPreferences.set(id, newPreferences);
+    return newPreferences;
+  }
+  
+  async getInvestmentPreferencesByUserId(userId: number): Promise<InvestmentPreferences | undefined> {
+    return Array.from(this.investmentPreferences.values())
+      .find(preferences => preferences.userId === userId);
+  }
+  
+  async updateInvestmentPreferences(userId: number, updates: Partial<InvestmentPreferences>): Promise<InvestmentPreferences> {
+    const preferences = Array.from(this.investmentPreferences.values())
+      .find(preferences => preferences.userId === userId);
+      
+    if (!preferences) {
+      throw new Error(`Investment preferences for user with id ${userId} not found`);
+    }
+    
+    const updatedPreferences: InvestmentPreferences = {
+      ...preferences,
+      ...updates,
+      updatedAt: new Date()
+    };
+    
+    this.investmentPreferences.set(preferences.id, updatedPreferences);
+    return updatedPreferences;
+  }
+  
   // Aggregate data operations
   async getIncomeData(propertyId: number): Promise<{
     rentalIncome: number;
@@ -961,6 +1049,59 @@ export class DatabaseStorage implements IStorage {
       pool, 
       createTableIfMissing: true 
     });
+  }
+  
+  // AI Property Analysis operations
+  async createAiPropertyAnalysis(analysis: InsertAiPropertyAnalysis): Promise<AiPropertyAnalysis> {
+    const [newAnalysis] = await db.insert(aiPropertyAnalysis).values(analysis).returning();
+    return newAnalysis;
+  }
+  
+  async getAiPropertyAnalysisByPropertyId(propertyId: number): Promise<AiPropertyAnalysis | undefined> {
+    const [analysis] = await db.select().from(aiPropertyAnalysis)
+      .where(eq(aiPropertyAnalysis.propertyId, propertyId));
+    return analysis;
+  }
+  
+  async getAiPropertyAnalysesByUserId(userId: number): Promise<AiPropertyAnalysis[]> {
+    return await db.select().from(aiPropertyAnalysis)
+      .where(eq(aiPropertyAnalysis.userId, userId))
+      .orderBy(desc(aiPropertyAnalysis.createdAt));
+  }
+  
+  async getLatestAiPropertyAnalyses(userId: number, limit: number): Promise<AiPropertyAnalysis[]> {
+    return await db.select().from(aiPropertyAnalysis)
+      .where(eq(aiPropertyAnalysis.userId, userId))
+      .orderBy(desc(aiPropertyAnalysis.createdAt))
+      .limit(limit);
+  }
+  
+  // Investment Preferences operations
+  async createInvestmentPreferences(preferences: InsertInvestmentPreferences): Promise<InvestmentPreferences> {
+    const [newPreferences] = await db.insert(investmentPreferences).values(preferences).returning();
+    return newPreferences;
+  }
+  
+  async getInvestmentPreferencesByUserId(userId: number): Promise<InvestmentPreferences | undefined> {
+    const [preferences] = await db.select().from(investmentPreferences)
+      .where(eq(investmentPreferences.userId, userId));
+    return preferences;
+  }
+  
+  async updateInvestmentPreferences(userId: number, updates: Partial<InvestmentPreferences>): Promise<InvestmentPreferences> {
+    const [updatedPreferences] = await db.update(investmentPreferences)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(investmentPreferences.userId, userId))
+      .returning();
+    
+    if (!updatedPreferences) {
+      throw new Error(`Investment preferences for user with id ${userId} not found`);
+    }
+    
+    return updatedPreferences;
   }
   
   // Deal Sourcing operations
