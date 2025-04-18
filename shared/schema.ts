@@ -341,6 +341,82 @@ export const propertyAlertSchema = z.object({
   frequency: z.enum(["immediate", "daily", "weekly"]),
 });
 
+// Investment preferences table
+export const investmentPreferences = pgTable("investment_preferences", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  investmentStrategy: text("investment_strategy").default('balanced'), // cash_flow, appreciation, balanced
+  riskTolerance: text("risk_tolerance").default('medium'), // low, medium, high
+  holdingPeriod: integer("holding_period"), // in years
+  renovationTolerance: text("renovation_tolerance").default('light'), // none, light, moderate, extensive
+  preferredPropertyTypes: text("preferred_property_types").array(),
+  preferredLocations: text("preferred_locations").array(),
+  budgetMin: numeric("budget_min", { precision: 10, scale: 2 }),
+  budgetMax: numeric("budget_max", { precision: 10, scale: 2 }),
+  desiredCashFlow: numeric("desired_cash_flow", { precision: 10, scale: 2 }),
+  desiredCapRate: real("desired_cap_rate"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const investmentPreferencesRelations = relations(investmentPreferences, ({ one }) => ({
+  user: one(users, {
+    fields: [investmentPreferences.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertInvestmentPreferencesSchema = createInsertSchema(investmentPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertInvestmentPreferences = z.infer<typeof insertInvestmentPreferencesSchema>;
+export type InvestmentPreferences = typeof investmentPreferences.$inferSelect;
+
+// AI analysis table for property recommendations
+export const aiPropertyAnalysis = pgTable("ai_property_analysis", {
+  id: serial("id").primaryKey(),
+  propertyId: integer("property_id").references(() => properties.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  recommendationScore: real("recommendation_score").notNull(), // 0-100
+  overallRiskScore: real("overall_risk_score").notNull(), // 0-100
+  marketRisk: real("market_risk").notNull(),
+  propertyRisk: real("property_risk").notNull(),
+  financialRisk: real("financial_risk").notNull(),
+  liquidityRisk: real("liquidity_risk").notNull(),
+  cashFlow: numeric("cash_flow", { precision: 10, scale: 2 }),
+  capRate: real("cap_rate"),
+  cashOnCashReturn: real("cash_on_cash_return"),
+  appreciationPotential: real("appreciation_potential"),
+  projectedAnnualGrowth: real("projected_annual_growth"),
+  recommendationSummary: text("recommendation_summary").notNull(),
+  analysisJson: json("analysis_json").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const aiPropertyAnalysisRelations = relations(aiPropertyAnalysis, ({ one }) => ({
+  user: one(users, {
+    fields: [aiPropertyAnalysis.userId],
+    references: [users.id],
+  }),
+  property: one(properties, {
+    fields: [aiPropertyAnalysis.propertyId],
+    references: [properties.id],
+  }),
+}));
+
+export const insertAiPropertyAnalysisSchema = createInsertSchema(aiPropertyAnalysis).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertAiPropertyAnalysis = z.infer<typeof insertAiPropertyAnalysisSchema>;
+export type AiPropertyAnalysis = typeof aiPropertyAnalysis.$inferSelect;
+
 // Deal Sourcing Tables
 
 // DealCriteria table - stores user criteria for automated deal sourcing

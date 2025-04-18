@@ -1,12 +1,14 @@
 import { users, properties, unitTypes, otherIncomes, expenses, financing, subscriptionPlans,
   notifications, propertyAlerts, dealCriteria, sourcedProperties, integrationProviders, userIntegrations, integrationSyncLogs,
+  investmentPreferences, aiPropertyAnalysis,
   type User, type InsertUser, type Property, type InsertProperty, 
   type UnitType, type InsertUnitType, type OtherIncome, type InsertOtherIncome,
   type Expense, type InsertExpense, type Financing, type InsertFinancing,
   type SubscriptionPlan, type Notification, type InsertNotification,
   type PropertyAlert, type InsertPropertyAlert, type DealCriteria, type InsertDealCriteria,
   type SourcedProperty, type InsertSourcedProperty, type IntegrationProvider, type InsertIntegrationProvider,
-  type UserIntegration, type InsertUserIntegration, type IntegrationSyncLog, type InsertIntegrationSyncLog
+  type UserIntegration, type InsertUserIntegration, type IntegrationSyncLog, type InsertIntegrationSyncLog,
+  type InvestmentPreferences, type InsertInvestmentPreferences, type AiPropertyAnalysis, type InsertAiPropertyAnalysis
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
