@@ -116,10 +116,10 @@ export function Sidebar() {
             icon={LayoutDashboardIcon}
             label="Dashboard"
             href="/dashboard"
-            active={location === "/dashboard" || location === "/dashboard-new"}
+            active={location === "/dashboard" || location === "/dashboard-enhanced"}
             submenu={[
               { label: "Classic View", href: "/dashboard" },
-              { label: "Enhanced View", href: "/dashboard-new" }
+              { label: "Enhanced View", href: "/dashboard-enhanced" }
             ]}
           />
           

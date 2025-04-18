@@ -49,6 +49,11 @@ function Router() {
       <ProtectedRoute 
         path="/dashboard" 
         requireVerification={true}
+        component={DashboardPage}
+      />
+      <ProtectedRoute 
+        path="/dashboard-enhanced" 
+        requireVerification={true}
         component={() => (
           <Suspense fallback={<LoadingSpinner />}>
             <DashboardPageEnhanced />
