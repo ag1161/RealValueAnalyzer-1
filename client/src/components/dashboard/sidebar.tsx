@@ -128,10 +128,10 @@ export function Sidebar() {
             icon={BuildingIcon}
             label="Properties"
             href="/portfolio"
-            active={location === "/portfolio" || location.startsWith("/property/")}
+            active={location === "/portfolio" || location.startsWith("/property/") || (location === "/analysis" && !location.includes("/analysis/"))}
             submenu={[
               { label: "All Properties", href: "/portfolio" },
-              { label: "Add Property", href: "/property/new" }
+              { label: "Add Property", href: "/analysis" }
             ]}
           />
           

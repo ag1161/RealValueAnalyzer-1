@@ -375,92 +375,7 @@ export const insertInvestmentPreferencesSchema = createInsertSchema(investmentPr
 export type InsertInvestmentPreferences = z.infer<typeof insertInvestmentPreferencesSchema>;
 export type InvestmentPreferences = typeof investmentPreferences.$inferSelect;
 
-// Integration providers table
-export const integrationProviders = pgTable("integration_providers", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  type: text("type").notNull(), // accounting, property_data, crm, etc.
-  description: text("description").notNull(),
-  logoUrl: text("logo_url").notNull(),
-  authType: text("auth_type").notNull(), // oauth, apikey
-  isActive: boolean("is_active").default(true),
-  isPopular: boolean("is_popular").default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const insertIntegrationProviderSchema = createInsertSchema(integrationProviders).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export type InsertIntegrationProvider = z.infer<typeof insertIntegrationProviderSchema>;
-export type IntegrationProvider = typeof integrationProviders.$inferSelect;
-
-// User integrations table
-export const userIntegrations = pgTable("user_integrations", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  providerId: integer("provider_id").notNull().references(() => integrationProviders.id, { onDelete: "cascade" }),
-  apiKey: text("api_key"),
-  oauthToken: text("oauth_token"),
-  oauthRefreshToken: text("oauth_refresh_token"),
-  oauthTokenExpiry: timestamp("oauth_token_expiry"),
-  status: text("status").notNull().default('connected'), // connected, error, revoked
-  lastSync: timestamp("last_sync"),
-  errorMessage: text("error_message"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const userIntegrationsRelations = relations(userIntegrations, ({ one }) => ({
-  user: one(users, {
-    fields: [userIntegrations.userId],
-    references: [users.id],
-  }),
-  provider: one(integrationProviders, {
-    fields: [userIntegrations.providerId],
-    references: [integrationProviders.id],
-  }),
-}));
-
-export const insertUserIntegrationSchema = createInsertSchema(userIntegrations).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export type InsertUserIntegration = z.infer<typeof insertUserIntegrationSchema>;
-export type UserIntegration = typeof userIntegrations.$inferSelect;
-
-// Integration sync logs table
-export const integrationSyncLogs = pgTable("integration_sync_logs", {
-  id: serial("id").primaryKey(),
-  integrationId: integer("integration_id").notNull().references(() => userIntegrations.id, { onDelete: "cascade" }),
-  syncType: text("sync_type").notNull(), // properties, expenses, tenants, etc.
-  status: text("status").notNull(), // completed, failed, in_progress
-  startedAt: timestamp("started_at").defaultNow(),
-  completedAt: timestamp("completed_at"),
-  itemsProcessed: integer("items_processed").default(0),
-  itemsFailed: integer("items_failed").default(0),
-  errorMessage: text("error_message"),
-  metadata: json("metadata"),
-});
-
-export const integrationSyncLogsRelations = relations(integrationSyncLogs, ({ one }) => ({
-  integration: one(userIntegrations, {
-    fields: [integrationSyncLogs.integrationId],
-    references: [userIntegrations.id],
-  }),
-}));
-
-export const insertIntegrationSyncLogSchema = createInsertSchema(integrationSyncLogs).omit({
-  id: true,
-});
-
-export type InsertIntegrationSyncLog = z.infer<typeof insertIntegrationSyncLogSchema>;
-export type IntegrationSyncLog = typeof integrationSyncLogs.$inferSelect;
+// Integration tables are defined later in the file
 
 // AI analysis table for property recommendations
 export const aiPropertyAnalysis = pgTable("ai_property_analysis", {
@@ -623,7 +538,6 @@ export const dealCriteriaSchema = z.object({
 });
 
 // Integration Tables
-
 // IntegrationProvider table - Available integration providers 
 export const integrationProviders = pgTable("integration_providers", {
   id: serial("id").primaryKey(),
@@ -639,6 +553,7 @@ export const integrationProviders = pgTable("integration_providers", {
   scopes: text("scopes").array(),
   redirectUri: text("redirect_uri"),
   isActive: boolean("is_active").default(true),
+  isPopular: boolean("is_popular").default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -662,7 +577,8 @@ export const userIntegrations = pgTable("user_integrations", {
   tokenExpiry: timestamp("token_expiry"),
   apiKey: text("api_key"),
   accountId: text("account_id"),
-  status: text("status").default("active").notNull(), // active, expired, revoked
+  status: text("status").default("active").notNull(), // active, expired, revoked, error
+  errorMessage: text("error_message"),
   metadata: json("metadata"),
   lastSyncAt: timestamp("last_sync_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
