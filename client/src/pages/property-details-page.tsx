@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Building, BarChart3, FileText, ExternalLink, MapPin, Search } from "lucide-react";
+import { ArrowLeft, Building, BarChart3, FileText, ExternalLink, MapPin, Search, Loader2 } from "lucide-react";
 import { PropertyMap } from "@/components/map/property-map";
 import { PropertySearchMap } from "@/components/map/property-search-map";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -72,8 +72,43 @@ export default function PropertyDetailsPage() {
   const [, params] = useRoute<{ id: string }>("/property/:id");
   const propertyId = params?.id ? parseInt(params.id) : null;
   
-  // State for map tabs
+  // State for map tabs and authentication
   const [activeMapTab, setActiveMapTab] = useState<string>("property-map");
+  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+
+  // Fetch the user information
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const response = await fetch('/api/user', {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
+    fetchUser();
+  }, []);
+
+  // Show loading state while authenticating
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-[80vh]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
   
   // Find the property
   const property = sampleProperties.find(prop => prop.id === propertyId);
