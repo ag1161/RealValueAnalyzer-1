@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "wouter";
+import DashboardLayout from "@/components/layouts/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Loader2 } from "lucide-react";
 import { 
   Card, 
   CardContent, 
@@ -108,9 +110,44 @@ const formatCurrency = (value: number): string => {
   }).format(value);
 };
 
-// Simple portfolio page that doesn't rely on auth context
+// Portfolio page that uses DashboardLayout
 export default function PortfolioPageNew() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+
+  // Fetch the user information
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const response = await fetch('/api/user', {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
+    fetchUser();
+  }, []);
+
+  // Show loading state while authenticating
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-[80vh]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
   
   // Filter properties based on search query
   const filteredProperties = sampleProperties.filter(property => {
@@ -144,7 +181,7 @@ export default function PortfolioPageNew() {
   };
   
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8">
+    <DashboardLayout>
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center mb-6">
           <Link href="/dashboard">
@@ -380,6 +417,6 @@ export default function PortfolioPageNew() {
           </Card>
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
