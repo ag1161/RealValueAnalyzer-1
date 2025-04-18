@@ -36,6 +36,7 @@ import { queryClient } from "@/lib/queryClient";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import DashboardLayout from "@/components/layouts/dashboard-layout";
 
 // A more modern and clean dashboard that doesn't rely on auth context
 export default function DashboardPage() {
@@ -190,41 +191,8 @@ export default function DashboardPage() {
   });
   
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Top header bar */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex">
-              <div className="flex-shrink-0 flex items-center">
-                <span className="text-2xl font-bold text-primary">REI<span className="text-teal-500">Analysis</span></span>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4">
-              <Button variant="outline" size="sm" className="hidden md:flex items-center gap-2">
-                <UserPlus className="h-4 w-4" />
-                Invite Team
-              </Button>
-              
-              <Link href="/settings">
-                <Button variant="ghost" size="icon">
-                  <Settings className="h-5 w-5 text-gray-500" />
-                </Button>
-              </Link>
-              
-              <div className="flex items-center">
-                <Avatar className="h-8 w-8 border-2 border-white">
-                  <AvatarImage src="https://github.com/shadcn.png" />
-                  <AvatarFallback>JD</AvatarFallback>
-                </Avatar>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <DashboardLayout>
+      <div className="space-y-6">
         {/* Verification Alert */}
         {showVerification && (
           <div className="mb-6">
@@ -613,6 +581,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
