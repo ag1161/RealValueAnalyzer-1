@@ -23,7 +23,8 @@ import { Separator } from "@/components/ui/separator";
 import { PlusCircle, X } from "lucide-react";
 
 // Unit type sub-schema for multi-family properties
-const unitTypeSchema = z.object({
+// Define the schemas for input
+const unitTypeInputSchema = z.object({
   unitType: z.string().min(1, "Unit type name is required"),
   numUnits: z.string().transform(v => parseInt(v, 10)),
   size: z.string().transform(v => parseInt(v, 10)),
@@ -31,7 +32,7 @@ const unitTypeSchema = z.object({
 });
 
 // Commercial space schema
-const commercialSpaceSchema = z.object({
+const commercialSpaceInputSchema = z.object({
   name: z.string().min(1, "Space name is required"),
   size: z.string().transform(v => parseInt(v, 10)),
   leaseType: z.string().default("triple-net"),
@@ -41,15 +42,15 @@ const commercialSpaceSchema = z.object({
 });
 
 // Mixed use space schema
-const mixedUseComponentSchema = z.object({
+const mixedUseComponentInputSchema = z.object({
   componentType: z.string().min(1, "Component type is required"),
   percentageOfProperty: z.string().transform(v => parseInt(v, 10)),
   squareFootage: z.string().transform(v => parseInt(v, 10)),
   numUnits: z.string().transform(v => parseInt(v, 10)),
 });
 
-// Main property schema
-const propertySchema = z.object({
+// Main property schema for form input validation
+const propertyFormSchema = z.object({
   name: z.string().min(2, "Property name must be at least 2 characters"),
   address: z.string().min(5, "Address must be at least 5 characters"),
   propertyType: z.string().min(1, "Please select a property type"),
@@ -59,10 +60,13 @@ const propertySchema = z.object({
   numUnits: z.string().transform((val) => parseInt(val, 10)),
   squareFootage: z.string().transform((val) => parseInt(val, 10)),
   yearBuilt: z.string().transform((val) => parseInt(val, 10)),
-  unitTypes: z.array(unitTypeSchema).optional(),
-  commercialSpaces: z.array(commercialSpaceSchema).optional(),
-  mixedUseComponents: z.array(mixedUseComponentSchema).optional(),
+  unitTypes: z.array(unitTypeInputSchema).optional(),
+  commercialSpaces: z.array(commercialSpaceInputSchema).optional(),
+  mixedUseComponents: z.array(mixedUseComponentInputSchema).optional(),
 });
+
+// Main property schema for form values (after transform)
+const propertySchema = propertyFormSchema;
 
 type PropertyFormValues = z.infer<typeof propertySchema>;
 
