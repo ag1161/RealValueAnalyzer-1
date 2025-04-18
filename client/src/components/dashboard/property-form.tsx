@@ -218,11 +218,13 @@ export function PropertyForm({ onSuccess, initialValues, propertyId }: PropertyF
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {showUnitTypes ? (
+            {showUnitTypes || showCommercialSpaces || showMixedUseComponents ? (
               <Tabs defaultValue="basic" value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="mb-6">
                   <TabsTrigger value="basic">Basic Information</TabsTrigger>
-                  <TabsTrigger value="units">Unit Details</TabsTrigger>
+                  {showUnitTypes && <TabsTrigger value="units">Unit Types</TabsTrigger>}
+                  {showCommercialSpaces && <TabsTrigger value="commercial">Commercial Spaces</TabsTrigger>}
+                  {showMixedUseComponents && <TabsTrigger value="mixed-use">Mixed Use Details</TabsTrigger>}
                 </TabsList>
                 
                 <TabsContent value="basic">
@@ -409,13 +411,33 @@ export function PropertyForm({ onSuccess, initialValues, propertyId }: PropertyF
                       Reset
                     </Button>
                     <div className="space-x-3">
-                      <Button 
-                        type="button" 
-                        onClick={() => setActiveTab("units")} 
-                        variant="secondary"
-                      >
-                        Next: Unit Details
-                      </Button>
+                      {showUnitTypes && (
+                        <Button 
+                          type="button" 
+                          onClick={() => setActiveTab("units")} 
+                          variant="secondary"
+                        >
+                          Next: Unit Types
+                        </Button>
+                      )}
+                      {showCommercialSpaces && (
+                        <Button 
+                          type="button" 
+                          onClick={() => setActiveTab("commercial")} 
+                          variant="secondary"
+                        >
+                          Next: Commercial Spaces
+                        </Button>
+                      )}
+                      {showMixedUseComponents && (
+                        <Button 
+                          type="button" 
+                          onClick={() => setActiveTab("mixed-use")} 
+                          variant="secondary"
+                        >
+                          Next: Mixed Use Details
+                        </Button>
+                      )}
                       <Button type="submit" disabled={isLoading}>
                         {isLoading ? "Saving..." : propertyId ? "Update Property" : "Save & Continue"}
                       </Button>
@@ -439,13 +461,13 @@ export function PropertyForm({ onSuccess, initialValues, propertyId }: PropertyF
                       </Button>
                     </div>
                     
-                    {fields.length === 0 && (
+                    {unitTypeFields.length === 0 && (
                       <div className="rounded-md bg-muted p-4 text-center text-sm text-muted-foreground">
                         <p>No unit types added yet. Click "Add Unit Type" to add your first unit type.</p>
                       </div>
                     )}
                     
-                    {fields.map((field, index) => (
+                    {unitTypeFields.map((field, index) => (
                       <div key={field.id} className="rounded-md border p-4 space-y-4">
                         <div className="flex justify-between items-center">
                           <h4 className="font-medium">Unit Type {index + 1}</h4>
@@ -453,7 +475,7 @@ export function PropertyForm({ onSuccess, initialValues, propertyId }: PropertyF
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => remove(index)}
+                            onClick={() => removeUnitType(index)}
                             className="h-7 w-7 p-0"
                           >
                             <X className="h-4 w-4" />
@@ -523,6 +545,312 @@ export function PropertyForm({ onSuccess, initialValues, propertyId }: PropertyF
                                       {...field} 
                                     />
                                   </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    
+                    <div className="mt-6 flex justify-between">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setActiveTab("basic")}
+                      >
+                        Back
+                      </Button>
+                      <Button type="submit" disabled={isLoading}>
+                        {isLoading ? "Saving..." : propertyId ? "Update Property" : "Save & Continue"}
+                      </Button>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="commercial">
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-medium">Commercial Spaces</h3>
+                      <Button 
+                        type="button" 
+                        onClick={addCommercialSpace} 
+                        variant="secondary"
+                        size="sm"
+                        className="flex items-center gap-1"
+                      >
+                        <PlusCircle className="h-4 w-4" />
+                        <span>Add Commercial Space</span>
+                      </Button>
+                    </div>
+                    
+                    {commercialSpaceFields.length === 0 && (
+                      <div className="rounded-md bg-muted p-4 text-center text-sm text-muted-foreground">
+                        <p>No commercial spaces added yet. Click "Add Commercial Space" to add your first space.</p>
+                      </div>
+                    )}
+                    
+                    {commercialSpaceFields.map((field, index) => (
+                      <div key={field.id} className="rounded-md border p-4 space-y-4">
+                        <div className="flex justify-between items-center">
+                          <h4 className="font-medium">Commercial Space {index + 1}</h4>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeCommercialSpace(index)}
+                            className="h-7 w-7 p-0"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <FormField
+                            control={form.control}
+                            name={`commercialSpaces.${index}.name`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Space Name</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Retail Unit 1" {...field} />
+                                </FormControl>
+                                <FormDescription>
+                                  E.g., "Office Suite A", "Ground Floor Retail", etc.
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`commercialSpaces.${index}.size`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Size (sqft)</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="1500" type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`commercialSpaces.${index}.leaseType`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Lease Type</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select lease type" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="triple-net">Triple Net (NNN)</SelectItem>
+                                    <SelectItem value="modified-gross">Modified Gross</SelectItem>
+                                    <SelectItem value="full-service">Full Service Gross</SelectItem>
+                                    <SelectItem value="absolute-net">Absolute Net</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`commercialSpaces.${index}.monthlyRent`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Monthly Rent</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                      <span className="text-gray-500 sm:text-sm">$</span>
+                                    </div>
+                                    <Input 
+                                      placeholder="2500" 
+                                      type="text" 
+                                      className="pl-7 font-mono" 
+                                      {...field} 
+                                    />
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`commercialSpaces.${index}.camFees`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>CAM Fees (Monthly)</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                      <span className="text-gray-500 sm:text-sm">$</span>
+                                    </div>
+                                    <Input 
+                                      placeholder="350" 
+                                      type="text" 
+                                      className="pl-7 font-mono" 
+                                      {...field} 
+                                    />
+                                  </div>
+                                </FormControl>
+                                <FormDescription>
+                                  Common Area Maintenance fees
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`commercialSpaces.${index}.leaseLength`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Lease Length (months)</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="36" type="number" {...field} />
+                                </FormControl>
+                                <FormDescription>
+                                  Standard lease term in months
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    
+                    <div className="mt-6 flex justify-between">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setActiveTab("basic")}
+                      >
+                        Back
+                      </Button>
+                      <Button type="submit" disabled={isLoading}>
+                        {isLoading ? "Saving..." : propertyId ? "Update Property" : "Save & Continue"}
+                      </Button>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="mixed-use">
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-medium">Mixed Use Components</h3>
+                      <Button 
+                        type="button" 
+                        onClick={addMixedUseComponent} 
+                        variant="secondary"
+                        size="sm"
+                        className="flex items-center gap-1"
+                      >
+                        <PlusCircle className="h-4 w-4" />
+                        <span>Add Component</span>
+                      </Button>
+                    </div>
+                    
+                    {mixedUseFields.length === 0 && (
+                      <div className="rounded-md bg-muted p-4 text-center text-sm text-muted-foreground">
+                        <p>No mixed-use components added yet. Click "Add Component" to add your first component.</p>
+                      </div>
+                    )}
+                    
+                    {mixedUseFields.map((field, index) => (
+                      <div key={field.id} className="rounded-md border p-4 space-y-4">
+                        <div className="flex justify-between items-center">
+                          <h4 className="font-medium">Component {index + 1}</h4>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeMixedUseComponent(index)}
+                            className="h-7 w-7 p-0"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <FormField
+                            control={form.control}
+                            name={`mixedUseComponents.${index}.componentType`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Component Type</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select component type" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="residential">Residential</SelectItem>
+                                    <SelectItem value="commercial-office">Commercial Office</SelectItem>
+                                    <SelectItem value="retail">Retail</SelectItem>
+                                    <SelectItem value="industrial">Industrial</SelectItem>
+                                    <SelectItem value="hospitality">Hospitality</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`mixedUseComponents.${index}.percentageOfProperty`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Percentage of Property</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Input 
+                                      placeholder="25" 
+                                      type="number" 
+                                      min="1"
+                                      max="100"
+                                      {...field} 
+                                    />
+                                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                      <span className="text-gray-500 sm:text-sm">%</span>
+                                    </div>
+                                  </div>
+                                </FormControl>
+                                <FormDescription>
+                                  Percentage of the total property
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`mixedUseComponents.${index}.squareFootage`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Square Footage</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="5000" type="number" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`mixedUseComponents.${index}.numUnits`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Number of Units</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="12" type="number" {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
