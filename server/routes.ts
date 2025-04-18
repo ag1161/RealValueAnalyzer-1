@@ -11,7 +11,9 @@ import {
   expenseSchema, 
   financingSchema, 
   propertyAlertSchema,
-  dealCriteriaSchema
+  dealCriteriaSchema,
+  insertAiPropertyAnalysisSchema,
+  insertInvestmentPreferencesSchema
 } from "@shared/schema";
 import Stripe from "stripe";
 import { generateVerificationCode, sendVerificationEmail } from "./email";
@@ -21,6 +23,7 @@ import { directRentcastApi } from "./directRentcastApi";
 import { getMarketData, getMarketTrends, getPortfolioPerformance, getOpportunityMarkets } from "./api/market-data";
 import rentcastRoutes from "./api/rentcast";
 import directRentcastRoutes from "./api/direct-rentcast";
+import { analyzeInvestmentProperty, generateInvestmentRecommendations, calculateRiskScore } from "./ai/openai";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   console.warn('Missing required Stripe secret: STRIPE_SECRET_KEY');
