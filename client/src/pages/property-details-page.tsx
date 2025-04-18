@@ -6,6 +6,7 @@ import { ArrowLeft, Building, BarChart3, FileText, ExternalLink, MapPin, Search 
 import { PropertyMap } from "@/components/map/property-map";
 import { PropertySearchMap } from "@/components/map/property-search-map";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import DashboardLayout from "@/components/layouts/dashboard-layout";
 
 // Sample property data (same as in portfolio-page-new.tsx)
 const sampleProperties = [
@@ -79,7 +80,7 @@ export default function PropertyDetailsPage() {
   
   if (!property) {
     return (
-      <div className="min-h-screen bg-background p-8">
+      <DashboardLayout>
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center mb-6">
             <Link href="/portfolio">
@@ -98,12 +99,12 @@ export default function PropertyDetailsPage() {
             </Link>
           </Card>
         </div>
-      </div>
+      </DashboardLayout>
     );
   }
   
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8">
+    <DashboardLayout>
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center mb-6">
           <Link href="/portfolio">
@@ -273,6 +274,6 @@ export default function PropertyDetailsPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
