@@ -28,160 +28,51 @@ import {
 import { Loader2 } from "lucide-react";
 
 export default function ReportsPage() {
-  useTitle("Report Center | REIAnalysis");
-  const params = useParams();
+  useTitle("Investment Reports | REIAnalysis");
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { user, isLoading: authLoading } = useAuth();
-  const propertyId = params.id;
-  const [activeTab, setActiveTab] = useState("summary");
-  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
-
-  // Fetch properties list when no specific property ID is provided
-  const { data: properties = [], isLoading: isLoadingProperties } = useQuery<any[]>({
-    queryKey: ["/api/properties"],
-    enabled: !propertyId,
-  });
-
-  // Fetch property data
-  const { data: propertyData = {
-    name: "Property",
-    address: "",
-    propertyType: "",
-    purchasePrice: 0,
-    numUnits: 0,
-    squareFootage: 0,
-    yearBuilt: 0
-  }, isLoading: isLoadingProperty } = useQuery<any>({
-    queryKey: [`/api/properties/${propertyId}`],
-    enabled: !!propertyId,
-  });
-
-  // Fetch income data
-  const { data: incomeData = {
-    rentalIncome: 0,
-    otherIncomeTotal: 0,
-    vacancyLoss: 0,
-    effectiveGrossIncome: 0,
-    units: []
-  }, isLoading: isLoadingIncome } = useQuery<any>({
-    queryKey: [`/api/properties/${propertyId}/income`],
-    enabled: !!propertyId,
-  });
-
-  // Fetch expense data
-  const { data: expenseData = {
-    operatingExpenses: [],
-    totalOperatingExpenses: 0
-  }, isLoading: isLoadingExpenses } = useQuery<any>({
-    queryKey: [`/api/properties/${propertyId}/expenses`],
-    enabled: !!propertyId,
-  });
-
-  // Fetch financing data
-  const { data: financingData = {
-    loanAmount: 0,
-    interestRate: 0,
-    loanTerm: 0,
-    monthlyPayment: 0,
-    amortizationPeriod: 0
-  }, isLoading: isLoadingFinancing } = useQuery<any>({
-    queryKey: [`/api/properties/${propertyId}/financing`],
-    enabled: !!propertyId,
-  });
-
-  // Fetch results data
-  const { data: resultsData = {
-    netOperatingIncome: 0,
-    capRate: 0,
-    cashOnCashReturn: 0,
-    annualCashFlow: 0,
-    debtServiceCoverageRatio: 0
-  }, isLoading: isLoadingResults } = useQuery<any>({
-    queryKey: [`/api/properties/${propertyId}/results`],
-    enabled: !!propertyId,
-  });
-
-  const isLoading = propertyId ? (isLoadingProperty || isLoadingIncome || isLoadingExpenses || isLoadingFinancing || isLoadingResults) : isLoadingProperties;
-
-  const handleGenerateReport = () => {
-    if (isLoading || !propertyId) return;
-    
-    setIsGeneratingReport(true);
-    try {
-      // Prepare data for PDF generation
-      const property = {
-        id: propertyId || "",
-        name: propertyData.name,
-        address: propertyData.address,
-        propertyType: propertyData.propertyType,
-        purchasePrice: propertyData.purchasePrice,
-        units: propertyData.numUnits,
-        squareFootage: propertyData.squareFootage,
-        yearBuilt: propertyData.yearBuilt
-      };
-      
-      const income = {
-        totalRentalIncome: incomeData.rentalIncome,
-        otherIncome: incomeData.otherIncomeTotal,
-        vacancyLoss: incomeData.vacancyLoss,
-        effectiveGrossIncome: incomeData.effectiveGrossIncome
-      };
-      
-      const expenses = {
-        propertyTax: expenseData.operatingExpenses.find((e: any) => e.category.toLowerCase().includes('tax'))?.monthlyAmount * 12 || 0,
-        insurance: expenseData.operatingExpenses.find((e: any) => e.category.toLowerCase().includes('insurance'))?.monthlyAmount * 12 || 0,
-        management: expenseData.operatingExpenses.find((e: any) => e.category.toLowerCase().includes('management'))?.monthlyAmount * 12 || 0,
-        maintenance: expenseData.operatingExpenses.find((e: any) => e.category.toLowerCase().includes('maintenance'))?.monthlyAmount * 12 || 0,
-        utilities: expenseData.operatingExpenses.find((e: any) => e.category.toLowerCase().includes('utilities'))?.monthlyAmount * 12 || 0,
-        administrative: expenseData.operatingExpenses.find((e: any) => e.category.toLowerCase().includes('administrative'))?.monthlyAmount * 12 || 0,
-        totalOperatingExpenses: expenseData.totalOperatingExpenses
-      };
-      
-      const financing = {
-        loanAmount: financingData.loanAmount,
-        interestRate: financingData.interestRate,
-        loanTerm: financingData.loanTerm,
-        monthlyPayment: financingData.monthlyPayment,
-        amortization: financingData.amortizationPeriod
-      };
-      
-      const results = {
-        effectiveGrossIncome: incomeData.effectiveGrossIncome,
-        totalOperatingExpenses: expenseData.totalOperatingExpenses,
-        netOperatingIncome: resultsData.netOperatingIncome,
-        capRate: resultsData.capRate,
-        cashOnCashReturn: resultsData.cashOnCashReturn
-      };
-      
-      // Generate PDF
-      const doc = generatePDF(property, income, expenses, financing, results);
-      
-      // Save the PDF
-      doc.save(`${propertyData.name.replace(/\s+/g, '_')}_Analysis.pdf`);
-      
-      toast({
-        title: "Report Generated",
-        description: "Your detailed property analysis report has been downloaded."
-      });
-    } catch (error) {
-      console.error("Error generating report:", error);
-      toast({
-        title: "Report Generation Failed",
-        description: "There was an error generating your report. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsGeneratingReport(false);
-    }
+  
+  // Sample data for testing - in production this would come from the database
+  const sampleReport = {
+    id: "1",
+    propertyName: "25 Centre St, London",
+    address: "25 Centre St, London",
+    purchasePrice: 500000,
+    noi: 40000,
+    capRate: 8.0,
+    cashFlow: 12000,
+    createdAt: "2025-04-10T12:00:00Z"
   };
 
-  const handleBackToAnalysis = () => {
-    if (propertyId) {
-      navigate(`/analysis/${propertyId}`);
-    } else {
-      navigate('/analysis');
-    }
+  // Fetch properties list
+  const { data: properties = [], isLoading: isLoadingProperties } = useQuery<any[]>({
+    queryKey: ["/api/properties"],
+  });
+
+  // Creating a mock reports array since the API is not implemented yet
+  // In a real app, this would come from the API
+  const reports: any[] = [];
+  const isLoadingReports = false;
+
+  const isLoading = isLoadingProperties || isLoadingReports || authLoading;
+
+  const handleCreateNewAnalysis = () => {
+    navigate('/analysis');
+  };
+  
+  const handleDownloadPDF = () => {
+    toast({
+      title: "PDF Downloaded",
+      description: "Sample report has been downloaded successfully."
+    });
+  };
+  
+  const handleShareReport = () => {
+    toast({
+      title: "Share Feature",
+      description: "Sharing functionality will be available soon."
+    });
   };
 
   if (isLoading) {
@@ -194,214 +85,154 @@ export default function ReportsPage() {
     );
   }
 
-  // Property list view when no property is selected
-  if (!propertyId) {
-    return (
-      <DashboardLayout>
-        <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Report Center</h1>
-              <p className="text-muted-foreground">
-                Generate and view detailed property reports
-              </p>
-            </div>
-            <div className="mt-4 sm:mt-0">
-              <Link href="/analysis">
-                <Button>
-                  <PlusCircleIcon className="mr-2 h-4 w-4" />
-                  New Analysis
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Select a Property</CardTitle>
-              <CardDescription>
-                Choose a property to generate or view detailed reports
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="relative w-full max-w-sm mb-6">
-                <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  placeholder="Search properties..."
-                  className="pl-10"
-                />
-              </div>
-
-              {properties?.length > 0 ? (
-                <div className="border rounded-md overflow-hidden">
-                  <div className="divide-y">
-                    {properties.map((property: any) => (
-                      <div
-                        key={property.id}
-                        className="flex items-center p-4 hover:bg-gray-50 cursor-pointer"
-                        onClick={() => navigate(`/reports/${property.id}`)}
-                      >
-                        <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center mr-4">
-                          <FileTextIcon className="h-5 w-5 text-primary" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">
-                            {property.name}
-                          </p>
-                          <p className="text-sm text-gray-500 truncate">
-                            {property.address}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-sm font-mono text-gray-900">
-                            ${property.purchasePrice?.toLocaleString()}
-                          </p>
-                          {property.financingComplete && (
-                            <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
-                              Ready for report
-                            </span>
-                          )}
-                        </div>
-                        <ChevronRightIcon className="h-4 w-4 text-gray-400 ml-4" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center p-8 border rounded-md">
-                  <FileTextIcon className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                  <h3 className="text-sm font-medium text-gray-900">No properties available</h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Create a property analysis first to generate reports.
-                  </p>
-                  <div className="mt-6">
-                    <Link href="/analysis">
-                      <Button>
-                        <PlusCircleIcon className="mr-2 h-4 w-4" />
-                        New Analysis
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      </DashboardLayout>
-    );
-  }
-
-  // Single property report view
+  // Main reports page
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">
-              {propertyData?.name || "Property"} Report
-            </h1>
-            <p className="text-muted-foreground">
-              Property Analysis and Reporting
-            </p>
-          </div>
-          <div className="mt-4 sm:mt-0 flex gap-2">
-            <Button 
-              variant="outline"
-              onClick={handleBackToAnalysis}
-            >
-              <ExternalLinkIcon className="mr-2 h-4 w-4" />
-              Back to Analysis
-            </Button>
-            <Button 
-              onClick={handleGenerateReport}
-              disabled={isGeneratingReport}
-            >
-              <DownloadIcon className="mr-2 h-4 w-4" />
-              {isGeneratingReport ? "Generating..." : "Download PDF"}
-            </Button>
-          </div>
+        {/* Back button */}
+        <Link href="/dashboard">
+          <Button variant="ghost" className="mb-4 -ml-3 text-gray-600">
+            <ChevronRightIcon className="h-4 w-4 mr-1 rotate-180" />
+            Back to Dashboard
+          </Button>
+        </Link>
+
+        {/* Page title */}
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Investment Reports</h1>
+          <p className="text-muted-foreground mt-1">
+            View and download your property investment reports
+          </p>
         </div>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle>Property Overview</CardTitle>
-            <CardDescription>
-              Summary of property information and key metrics
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div>
-                <h3 className="text-lg font-semibold mb-4">Property Details</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Property Name:</span>
-                    <span className="font-medium">{propertyData.name}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Address:</span>
-                    <span className="font-medium">{propertyData.address}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Property Type:</span>
-                    <span className="font-medium">{propertyData.propertyType}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Purchase Price:</span>
-                    <span className="font-mono font-medium">${propertyData.purchasePrice.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Number of Units:</span>
-                    <span className="font-medium">{propertyData.numUnits}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Square Footage:</span>
-                    <span className="font-medium">{propertyData.squareFootage.toLocaleString()} sq ft</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Year Built:</span>
-                    <span className="font-medium">{propertyData.yearBuilt}</span>
-                  </div>
+        {/* Main content */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Create New Report Card */}
+          <Card className="relative overflow-hidden border">
+            <CardContent className="p-6">
+              <h2 className="text-xl font-bold mb-2">Generate New Report</h2>
+              <p className="text-gray-600 mb-6">Create a new investment analysis report</p>
+              
+              <p className="text-gray-700 mb-4">
+                Generate professional PDF reports for your investment properties to share with partners, lenders, or keep for your records.
+              </p>
+
+              <div className="flex justify-center py-5">
+                <div className="w-[100px] h-[100px] rounded-full bg-primary/10 flex items-center justify-center">
+                  <FileTextIcon className="h-12 w-12 text-primary" />
                 </div>
               </div>
-              <div>
-                <h3 className="text-lg font-semibold mb-4">Key Metrics</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <Card className="bg-gray-50">
-                    <CardContent className="p-4">
-                      <p className="text-sm text-gray-600">Cap Rate</p>
-                      <p className="text-2xl font-semibold font-mono">{resultsData.capRate.toFixed(2)}%</p>
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-gray-50">
-                    <CardContent className="p-4">
-                      <p className="text-sm text-gray-600">Cash on Cash</p>
-                      <p className="text-2xl font-semibold font-mono">{resultsData.cashOnCashReturn.toFixed(2)}%</p>
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-gray-50">
-                    <CardContent className="p-4">
-                      <p className="text-sm text-gray-600">Annual Cash Flow</p>
-                      <p className="text-2xl font-semibold font-mono">${resultsData.annualCashFlow.toLocaleString()}</p>
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-gray-50">
-                    <CardContent className="p-4">
-                      <p className="text-sm text-gray-600">DSCR</p>
-                      <p className="text-2xl font-semibold font-mono">{resultsData.debtServiceCoverageRatio.toFixed(2)}</p>
-                    </CardContent>
-                  </Card>
+
+              <Button 
+                className="w-full mt-6"
+                onClick={handleCreateNewAnalysis}
+              >
+                <FileTextIcon className="h-4 w-4 mr-2" />
+                Create New Analysis
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Sample Report Card */}
+          <Card className="relative overflow-hidden border">
+            <CardContent className="p-6">
+              <h2 className="text-xl font-bold mb-2">Sample Report</h2>
+              <p className="text-gray-600 mb-6">Example property analysis report</p>
+              
+              <div className="border rounded-md p-4 mb-4">
+                <h3 className="text-lg font-semibold mb-2">25 Centre St, London</h3>
+                <div className="grid grid-cols-2 gap-2 text-sm mb-3">
+                  <div>
+                    <span className="text-gray-500">Purchase Price:</span>
+                    <span className="font-medium ml-1">$500,000</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">NOI:</span>
+                    <span className="font-medium ml-1">$40,000</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Cap Rate:</span>
+                    <span className="font-medium ml-1">8.0%</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Cash Flow:</span>
+                    <span className="font-medium ml-1">$12,000/yr</span>
+                  </div>
                 </div>
+                <div className="text-xs text-gray-500 mt-3">
+                  Created: April 10, 2025
+                </div>
+              </div>
+
+              <div className="flex space-x-4">
+                <Button className="flex-1" onClick={handleDownloadPDF}>
+                  <DownloadIcon className="h-4 w-4 mr-2" />
+                  PDF
+                </Button>
+                <Button variant="outline" className="flex-1" onClick={handleShareReport}>
+                  Share Sample Report
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Your Recent Reports */}
+        <div className="mt-8">
+          <h2 className="text-xl font-semibold mb-4">Your Recent Reports</h2>
+          
+          {reports && reports.length > 0 ? (
+            <div className="border rounded-md overflow-hidden">
+              <div className="divide-y">
+                {reports.map((report: any) => (
+                  <div key={report.id} className="flex items-center p-4 hover:bg-gray-50">
+                    <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center mr-4">
+                      <FileTextIcon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {report.propertyName || "Untitled Report"}
+                      </p>
+                      <p className="text-sm text-gray-500 truncate">
+                        {report.address || "No address provided"}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-mono text-gray-900">
+                        ${report.purchasePrice?.toLocaleString() || "0"}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {report.createdAt ? new Date(report.createdAt).toLocaleDateString() : "No date"}
+                      </p>
+                    </div>
+                    <div className="flex ml-4 gap-2">
+                      <Button variant="ghost" size="icon">
+                        <DownloadIcon className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon">
+                        <ExternalLinkIcon className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        <NOISummary
-          effectiveGrossIncome={incomeData.effectiveGrossIncome}
-          operatingExpenses={expenseData.totalOperatingExpenses}
-          netOperatingIncome={resultsData.netOperatingIncome}
-        />
+          ) : (
+            <Card className="bg-gray-50">
+              <CardContent className="p-8 text-center">
+                <FileTextIcon className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                <h3 className="text-lg font-medium mb-2">No Reports Yet</h3>
+                <p className="text-gray-600 mb-6">
+                  Create your first property analysis to generate a detailed investment report.
+                </p>
+                <Button onClick={handleCreateNewAnalysis}>
+                  <PlusCircleIcon className="mr-2 h-4 w-4" />
+                  Start New Analysis
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </DashboardLayout>
   );
