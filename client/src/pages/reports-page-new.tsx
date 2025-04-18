@@ -2,13 +2,26 @@ import React from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, FileText, Download, FileUp, Share2 } from "lucide-react";
+import { ArrowLeft, FileText, Download, FileUp, Share2, Loader2 } from "lucide-react";
+import DashboardLayout from "@/components/layouts/dashboard-layout";
+import { useAuth } from "@/hooks/use-auth";
 
-// Simple reports page that doesn't rely on auth context
 export default function ReportsPageNew() {
+  const { isLoading: authLoading } = useAuth();
+
+  if (authLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-[80vh]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="max-w-7xl mx-auto">
+    <DashboardLayout>
+      <div className="space-y-6">
         <div className="flex items-center mb-6">
           <Link href="/dashboard">
             <Button variant="ghost" className="gap-2">
@@ -20,7 +33,7 @@ export default function ReportsPageNew() {
         
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
           <div>
-            <h1 className="text-2xl font-bold font-poppins text-darkText">Investment Reports</h1>
+            <h1 className="text-2xl font-bold text-darkText">Investment Reports</h1>
             <p className="text-gray-600">View and download your property investment reports</p>
           </div>
         </div>
@@ -116,6 +129,6 @@ export default function ReportsPageNew() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
