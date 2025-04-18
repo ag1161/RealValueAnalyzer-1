@@ -1574,6 +1574,274 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI Investment Analysis API
+  
+  // Get investment preferences
+  app.get("/api/investment-preferences", requireAuth, async (req, res) => {
+    try {
+      const preferences = await storage.getInvestmentPreferencesByUserId(req.user!.id);
+      
+      if (!preferences) {
+        return res.status(404).json({ message: "Investment preferences not found" });
+      }
+      
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error fetching investment preferences:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Error fetching investment preferences" 
+      });
+    }
+  });
+  
+  // Create or update investment preferences
+  app.post("/api/investment-preferences", requireAuth, async (req, res) => {
+    try {
+      const validatedData = insertInvestmentPreferencesSchema.parse({
+        ...req.body,
+        userId: req.user!.id
+      });
+      
+      // Check if preferences already exist
+      const existingPreferences = await storage.getInvestmentPreferencesByUserId(req.user!.id);
+      
+      let preferences;
+      if (existingPreferences) {
+        // Update existing preferences
+        preferences = await storage.updateInvestmentPreferences(req.user!.id, validatedData);
+      } else {
+        // Create new preferences
+        preferences = await storage.createInvestmentPreferences(validatedData);
+      }
+      
+      res.status(201).json(preferences);
+    } catch (error) {
+      console.error("Error saving investment preferences:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Invalid investment preferences data" 
+      });
+    }
+  });
+  
+  // Analyze property with AI
+  app.post("/api/properties/:id/analyze", requireAuth, async (req, res) => {
+    try {
+      // Check if the property exists and belongs to the user
+      const property = await storage.getPropertyById(parseInt(req.params.id));
+      if (!property || property.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Property not found" });
+      }
+      
+      // Get user investment preferences
+      const userPreferences = await storage.getInvestmentPreferencesByUserId(req.user!.id);
+      
+      // Get property location and other details for market data
+      const zipCode = property.zipCode;
+      const city = property.city;
+      const state = property.state;
+      
+      // Get market data for the property's location
+      let marketData = {};
+      try {
+        const marketDataResponse = await getMarketData(zipCode);
+        marketData = marketDataResponse || {};
+      } catch (error) {
+        console.warn("Failed to fetch market data, continuing with analysis:", error);
+      }
+      
+      // Prepare property analysis request object
+      const propertyRequest = {
+        propertyType: property.propertyType,
+        purchasePrice: property.purchasePrice,
+        address: property.address,
+        zipCode,
+        city,
+        state,
+        squareFootage: property.squareFootage,
+        yearBuilt: property.yearBuilt,
+        marketData,
+        userPreferences: userPreferences || undefined
+      };
+      
+      // Call OpenAI API to analyze the property
+      const analysisResult = await analyzeInvestmentProperty(propertyRequest);
+      
+      // Save the analysis result to database
+      const savedAnalysis = await storage.createAiPropertyAnalysis({
+        userId: req.user!.id,
+        propertyId: property.id,
+        recommendationScore: analysisResult.recommendationScore,
+        overallRiskScore: analysisResult.riskScore.overall,
+        marketRisk: analysisResult.riskScore.marketRisk,
+        propertyRisk: analysisResult.riskScore.propertyRisk,
+        financialRisk: analysisResult.riskScore.financialRisk,
+        liquidityRisk: analysisResult.riskScore.liquidityRisk,
+        monthlyCashFlow: analysisResult.analyzedFactors.cashFlowAnalysis.monthlyCashFlow,
+        capRate: analysisResult.analyzedFactors.cashFlowAnalysis.capRate,
+        cashOnCashReturn: analysisResult.analyzedFactors.cashFlowAnalysis.cashOnCashReturn,
+        appreciationScore: analysisResult.analyzedFactors.appreciationPotential.score,
+        projectedAnnualGrowth: analysisResult.analyzedFactors.appreciationPotential.projectedAnnualGrowth,
+        recommendationSummary: analysisResult.recommendationSummary,
+        analysisJson: analysisResult
+      });
+      
+      res.json(savedAnalysis);
+    } catch (error) {
+      console.error("Property analysis error:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to analyze property" 
+      });
+    }
+  });
+  
+  // Get AI analysis for a property
+  app.get("/api/properties/:id/analysis", requireAuth, async (req, res) => {
+    try {
+      // Check if the property exists and belongs to the user
+      const property = await storage.getPropertyById(parseInt(req.params.id));
+      if (!property || property.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Property not found" });
+      }
+      
+      // Get the analysis from the database
+      const analysis = await storage.getAiPropertyAnalysisByPropertyId(property.id);
+      
+      if (!analysis) {
+        return res.status(404).json({ message: "No analysis found for this property" });
+      }
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error("Error fetching property analysis:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Error fetching property analysis" 
+      });
+    }
+  });
+  
+  // Get all analyses for the user
+  app.get("/api/property-analyses", requireAuth, async (req, res) => {
+    try {
+      const analyses = await storage.getAiPropertyAnalysesByUserId(req.user!.id);
+      res.json(analyses);
+    } catch (error) {
+      console.error("Error fetching property analyses:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Error fetching property analyses" 
+      });
+    }
+  });
+  
+  // Generate investment recommendations
+  app.post("/api/investment-recommendations", requireAuth, async (req, res) => {
+    try {
+      // Get user properties
+      const properties = await storage.getPropertiesByUserId(req.user!.id);
+      
+      // Get user preferences
+      const preferences = await storage.getInvestmentPreferencesByUserId(req.user!.id);
+      
+      if (!preferences) {
+        return res.status(400).json({ 
+          message: "Investment preferences not found. Please set your investment preferences first." 
+        });
+      }
+      
+      // Get market data for different regions
+      let marketData = {};
+      try {
+        if (preferences.preferredLocations && preferences.preferredLocations.length > 0) {
+          // If user has preferred locations, get market data for those
+          const zipCodes = preferences.preferredLocations;
+          const marketDataPromises = zipCodes.map(zipCode => getMarketData(zipCode));
+          const marketDataResults = await Promise.allSettled(marketDataPromises);
+          
+          // Combine successful market data results
+          marketData = marketDataResults
+            .filter(result => result.status === 'fulfilled')
+            .reduce((acc, result, index) => {
+              if (result.status === 'fulfilled' && result.value) {
+                acc[zipCodes[index]] = result.value;
+              }
+              return acc;
+            }, {});
+        } else {
+          // Get opportunity markets if no preferred locations
+          const opportunityMarkets = await getOpportunityMarkets();
+          if (opportunityMarkets && opportunityMarkets.markets) {
+            const topMarkets = opportunityMarkets.markets.slice(0, 5);
+            const marketDataPromises = topMarkets.map(market => getMarketData(market.zipCode));
+            const marketDataResults = await Promise.allSettled(marketDataPromises);
+            
+            // Combine successful market data results
+            marketData = marketDataResults
+              .filter(result => result.status === 'fulfilled')
+              .reduce((acc, result, index) => {
+                if (result.status === 'fulfilled' && result.value) {
+                  acc[topMarkets[index].zipCode] = result.value;
+                }
+                return acc;
+              }, {});
+          }
+        }
+      } catch (error) {
+        console.warn("Failed to fetch market data, continuing with recommendations:", error);
+      }
+      
+      // Generate recommendations
+      const recommendations = await generateInvestmentRecommendations(
+        req.user!.id,
+        properties,
+        marketData,
+        preferences
+      );
+      
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error generating investment recommendations:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Error generating investment recommendations" 
+      });
+    }
+  });
+  
+  // Calculate risk score for a property
+  app.post("/api/properties/:id/risk-score", requireAuth, async (req, res) => {
+    try {
+      // Check if the property exists and belongs to the user
+      const property = await storage.getPropertyById(parseInt(req.params.id));
+      if (!property || property.userId !== req.user!.id) {
+        return res.status(404).json({ message: "Property not found" });
+      }
+      
+      // Get user preferences
+      const preferences = await storage.getInvestmentPreferencesByUserId(req.user!.id);
+      
+      // Get market data for the property's location
+      let marketData = {};
+      try {
+        const marketDataResponse = await getMarketData(property.zipCode);
+        marketData = marketDataResponse || {};
+      } catch (error) {
+        console.warn("Failed to fetch market data, continuing with risk calculation:", error);
+      }
+      
+      // Calculate risk score
+      const riskScore = await calculateRiskScore(
+        property,
+        preferences || undefined,
+        marketData
+      );
+      
+      res.json(riskScore);
+    } catch (error) {
+      console.error("Error calculating risk score:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Error calculating risk score" 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
