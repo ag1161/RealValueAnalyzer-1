@@ -216,54 +216,62 @@ export function Sidebar() {
   );
 }
 
-// Subscription Info Component that fetches real user data
+// Subscription Info Component for dashboard
 function SubscriptionInfo() {
-  const { user } = useAuth();
-  const [propertiesCount, setPropertiesCount] = useState<number>(0);
+  const [propertiesCount, setPropertiesCount] = useState<number>(2);
   const [planDetails, setPlanDetails] = useState<{
     name: string;
     propertyLimit: number;
   }>({ name: "Free", propertyLimit: 5 });
+  const [isLoading, setIsLoading] = useState(true);
   
-  // Fetch properties count from API
-  const { data: properties } = useQuery({
-    queryKey: ['/api/properties'],
-    queryFn: async () => {
-      const response = await axios.get('/api/properties');
-      return response.data;
-    },
-    enabled: !!user // Only run if user is logged in
-  });
-  
-  // Fetch subscription plans from API
-  const { data: subscriptionPlans } = useQuery({
-    queryKey: ['/api/subscription-plans'],
-    queryFn: async () => {
-      const response = await axios.get('/api/subscription-plans');
-      return response.data;
-    },
-    enabled: !!user // Only run if user is logged in
-  });
-  
-  // Update properties count and plan details when data changes
+  // Fetch user data and properties count from API
   useEffect(() => {
-    if (properties && Array.isArray(properties)) {
-      setPropertiesCount(properties.length);
-    }
-    
-    if (subscriptionPlans && Array.isArray(subscriptionPlans) && user) {
-      const currentPlan = subscriptionPlans.find(plan => 
-        plan.name.toLowerCase() === (user.subscriptionPlan || "free").toLowerCase()
-      );
-      
-      if (currentPlan) {
-        setPlanDetails({
-          name: currentPlan.name,
-          propertyLimit: currentPlan.propertyLimit
-        });
+    const fetchUserData = async () => {
+      try {
+        // Get current user data
+        const userResponse = await axios.get('/api/user');
+        const userData = userResponse.data;
+        
+        if (!userData) {
+          return; // Not logged in
+        }
+        
+        // Get properties
+        const propertiesResponse = await axios.get('/api/properties');
+        if (propertiesResponse.data && Array.isArray(propertiesResponse.data)) {
+          setPropertiesCount(propertiesResponse.data.length);
+        }
+        
+        // Get subscription plans
+        try {
+          const plansResponse = await axios.get('/api/subscription-plans');
+          if (plansResponse.data && Array.isArray(plansResponse.data)) {
+            const currentPlan = plansResponse.data.find(plan => 
+              plan.name.toLowerCase() === (userData.subscriptionPlan || "free").toLowerCase()
+            );
+            
+            if (currentPlan) {
+              setPlanDetails({
+                name: currentPlan.name,
+                propertyLimit: currentPlan.propertyLimit
+              });
+            }
+          }
+        } catch (planError) {
+          console.error("Error fetching plans:", planError);
+          // Keep default plan if there's an error
+        }
+        
+        setIsLoading(false);
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+        setIsLoading(false);
       }
-    }
-  }, [properties, subscriptionPlans, user]);
+    };
+    
+    fetchUserData();
+  }, []);
   
   // Calculate usage percentage
   const usagePercentage = planDetails.propertyLimit > 0 
@@ -272,6 +280,26 @@ function SubscriptionInfo() {
   
   // Format plan name for display
   const displayPlanName = planDetails.name.charAt(0).toUpperCase() + planDetails.name.slice(1);
+  
+  if (isLoading) {
+    return (
+      <div className="p-4 mt-auto">
+        <div className="rounded-lg border bg-card p-3 animate-pulse">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="h-4 bg-primary/10 rounded w-20"></div>
+              <div className="h-3 bg-primary/10 rounded w-24 mt-1"></div>
+            </div>
+            <div className="h-3 bg-primary/10 rounded w-12"></div>
+          </div>
+          <div className="mt-3">
+            <div className="h-2 w-full rounded-full bg-primary/10"></div>
+            <div className="h-3 bg-primary/10 rounded w-32 mt-1"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   
   return (
     <div className="p-4 mt-auto">
