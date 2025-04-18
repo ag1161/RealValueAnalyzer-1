@@ -17,8 +17,6 @@ import {
   PlugIcon,
   LayoutDashboardIcon
 } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
-import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 
 interface SidebarItemProps {
