@@ -7,7 +7,7 @@ import AuthPage from "@/pages/auth-page";
 import TestAuth from "@/pages/test-auth";
 import ForgotPasswordPage from "@/pages/forgot-password";
 import DashboardPage from "@/pages/dashboard-page-new";
-import AnalysisPage from "@/pages/analysis-page-new";
+import AnalysisPage from "@/pages/analysis-page";
 import ReportsPage from "@/pages/reports-page-new";
 import PortfolioPage from "@/pages/portfolio-page-new";
 import PropertyDetailsPage from "@/pages/property-details-page";
