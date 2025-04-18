@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NOISummary } from "@/components/dashboard/noi-summary";
 import { generatePDF } from "@/lib/jsPDFSetup";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { 
   DownloadIcon, 
   ExternalLinkIcon, 
@@ -31,6 +32,7 @@ export default function ReportsPage() {
   const params = useParams();
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const { user, isLoading: authLoading } = useAuth();
   const propertyId = params.id;
   const [activeTab, setActiveTab] = useState("summary");
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);

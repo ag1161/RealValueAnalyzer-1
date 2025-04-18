@@ -141,21 +141,21 @@ export function Sidebar() {
             icon={LineChartIcon}
             label="Analysis"
             href="/analysis"
-            active={location === "/analysis"}
+            active={location === "/analysis" || location.startsWith("/analysis/")}
           />
           
           <SidebarItem
             icon={FileTextIcon}
             label="Reports"
             href="/reports"
-            active={location === "/reports"}
+            active={location === "/reports" || location.startsWith("/reports/")}
           />
           
           <SidebarItem
             icon={BarChart3Icon}
             label="Market Data"
             href="/market-data"
-            active={location === "/market-data"}
+            active={location === "/market-data" || location.startsWith("/market-data/")}
           />
           
           <div className="mt-6 mb-2 px-3">
@@ -168,7 +168,7 @@ export function Sidebar() {
             icon={MessageSquareTextIcon}
             label="AI Assistant"
             href="/nlp-assistant"
-            active={location === "/nlp-assistant"}
+            active={location === "/nlp-assistant" || location.startsWith("/nlp-assistant/")}
             badge="New"
           />
           
@@ -176,7 +176,7 @@ export function Sidebar() {
             icon={SearchIcon}
             label="Deal Finder"
             href="/deal-finder"
-            active={location === "/deal-finder"}
+            active={location === "/deal-finder" || location.startsWith("/deal-finder/")}
             badge="New"
           />
           
@@ -184,7 +184,7 @@ export function Sidebar() {
             icon={PlugIcon}
             label="Integrations"
             href="/integrations"
-            active={location === "/integrations"}
+            active={location === "/integrations" || location.startsWith("/integrations/")}
             badge="New"
           />
           
@@ -192,7 +192,7 @@ export function Sidebar() {
             icon={BellIcon}
             label="Alerts"
             href="/alerts"
-            active={location === "/alerts"}
+            active={location === "/alerts" || location.startsWith("/alerts/")}
             badge="New"
           />
           
@@ -206,7 +206,7 @@ export function Sidebar() {
             icon={SettingsIcon}
             label="Settings"
             href="/settings"
-            active={location === "/settings"}
+            active={location === "/settings" || location.startsWith("/settings/")}
           />
         </div>
       </div>
