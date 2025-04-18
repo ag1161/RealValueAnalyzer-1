@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import {
@@ -17,6 +17,9 @@ import {
   PlugIcon,
   LayoutDashboardIcon
 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 
 interface SidebarItemProps {
   icon: LucideIcon;
@@ -208,27 +211,94 @@ export function Sidebar() {
         </div>
       </div>
       
-      <div className="p-4 mt-auto">
-        <div className="rounded-lg border bg-card p-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium">Free Plan</p>
-              <p className="text-xs text-muted-foreground">5 properties</p>
-            </div>
+      <SubscriptionInfo />
+    </div>
+  );
+}
+
+// Subscription Info Component that fetches real user data
+function SubscriptionInfo() {
+  const { user } = useAuth();
+  const [propertiesCount, setPropertiesCount] = useState<number>(0);
+  const [planDetails, setPlanDetails] = useState<{
+    name: string;
+    propertyLimit: number;
+  }>({ name: "Free", propertyLimit: 5 });
+  
+  // Fetch properties count from API
+  const { data: properties } = useQuery({
+    queryKey: ['/api/properties'],
+    queryFn: async () => {
+      const response = await axios.get('/api/properties');
+      return response.data;
+    },
+    enabled: !!user // Only run if user is logged in
+  });
+  
+  // Fetch subscription plans from API
+  const { data: subscriptionPlans } = useQuery({
+    queryKey: ['/api/subscription-plans'],
+    queryFn: async () => {
+      const response = await axios.get('/api/subscription-plans');
+      return response.data;
+    },
+    enabled: !!user // Only run if user is logged in
+  });
+  
+  // Update properties count and plan details when data changes
+  useEffect(() => {
+    if (properties && Array.isArray(properties)) {
+      setPropertiesCount(properties.length);
+    }
+    
+    if (subscriptionPlans && Array.isArray(subscriptionPlans) && user) {
+      const currentPlan = subscriptionPlans.find(plan => 
+        plan.name.toLowerCase() === (user.subscriptionPlan || "free").toLowerCase()
+      );
+      
+      if (currentPlan) {
+        setPlanDetails({
+          name: currentPlan.name,
+          propertyLimit: currentPlan.propertyLimit
+        });
+      }
+    }
+  }, [properties, subscriptionPlans, user]);
+  
+  // Calculate usage percentage
+  const usagePercentage = planDetails.propertyLimit > 0 
+    ? Math.min(100, Math.round((propertiesCount / planDetails.propertyLimit) * 100)) 
+    : 0;
+  
+  // Format plan name for display
+  const displayPlanName = planDetails.name.charAt(0).toUpperCase() + planDetails.name.slice(1);
+  
+  return (
+    <div className="p-4 mt-auto">
+      <div className="rounded-lg border bg-card p-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium">{displayPlanName} Plan</p>
+            <p className="text-xs text-muted-foreground">{planDetails.propertyLimit} properties</p>
+          </div>
+          {displayPlanName.toLowerCase() !== "enterprise" && (
             <Link href="/settings?tab=billing">
               <div className="text-xs text-primary hover:underline cursor-pointer">
                 Upgrade
               </div>
             </Link>
+          )}
+        </div>
+        <div className="mt-3">
+          <div className="h-2 w-full rounded-full bg-primary/10">
+            <div 
+              className="h-2 rounded-full bg-primary" 
+              style={{ width: `${usagePercentage}%` }}
+            ></div>
           </div>
-          <div className="mt-3">
-            <div className="h-2 w-full rounded-full bg-primary/10">
-              <div className="h-2 w-2/5 rounded-full bg-primary"></div>
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              2 of 5 properties used
-            </p>
-          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {propertiesCount} of {planDetails.propertyLimit} properties used
+          </p>
         </div>
       </div>
     </div>

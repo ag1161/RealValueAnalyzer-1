@@ -1546,6 +1546,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register Direct Rentcast API routes
   app.use('/api/direct-rentcast', directRentcastRoutes);
+  
+  // Subscription Plans API - Get all subscription plans
+  app.get("/api/subscription-plans", async (req, res) => {
+    try {
+      const plans = await storage.getAllSubscriptionPlans();
+      res.json(plans);
+    } catch (error) {
+      console.error("Error fetching subscription plans:", error);
+      res.status(500).json({ message: "Error fetching subscription plans" });
+    }
+  });
+  
+  // Get a single subscription plan by ID
+  app.get("/api/subscription-plans/:id", async (req, res) => {
+    try {
+      const plan = await storage.getSubscriptionPlanById(parseInt(req.params.id));
+      if (!plan) {
+        return res.status(404).json({ message: "Subscription plan not found" });
+      }
+      res.json(plan);
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching subscription plan" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
