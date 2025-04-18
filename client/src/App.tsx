@@ -26,6 +26,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 // Lazily loaded components
 const DashboardPageEnhanced = lazy(() => import("@/pages/dashboard-page-enhanced"));
+const TestReportsPage = lazy(() => import("@/pages/test-reports-page"));
 
 function Router() {
   return (
@@ -71,6 +72,15 @@ function Router() {
       <ProtectedRoute path="/alerts" component={AlertsPage} requireVerification={true} />
       <ProtectedRoute path="/settings" component={SettingsPage} requireVerification={true} />
       <ProtectedRoute path="/admin/api-settings" component={ApiSettingsPage} requireVerification={true} />
+      <ProtectedRoute 
+        path="/test-reports" 
+        requireVerification={true}
+        component={() => (
+          <Suspense fallback={<LoadingSpinner />}>
+            <TestReportsPage />
+          </Suspense>
+        )}
+      />
       
       {/* 404 catch-all route */}
       <Route component={NotFound} />
