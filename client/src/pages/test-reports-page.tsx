@@ -1,17 +1,39 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTitle } from "@/hooks/use-title";
-import { useAuth } from "@/hooks/use-auth";
 import DashboardLayout from "@/components/layouts/dashboard-layout";
-import { Loader2, FileTextIcon } from "lucide-react";
+import { Loader2, FileText } from "lucide-react";
 
 export default function TestReportsPage() {
   useTitle("Test Reports Page | REIAnalysis");
-  const { user, isLoading: authLoading } = useAuth();
+  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
 
-  if (authLoading) {
+  // Fetch the user information
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const response = await fetch('/api/user', {
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
+    fetchUser();
+  }, []);
+
+  if (isLoading) {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center h-[80vh]">
@@ -35,7 +57,7 @@ export default function TestReportsPage() {
           <CardContent className="p-6">
             <div className="flex justify-center py-5">
               <div className="w-[100px] h-[100px] rounded-full bg-primary/10 flex items-center justify-center">
-                <FileTextIcon className="h-12 w-12 text-primary" />
+                <FileText className="h-12 w-12 text-primary" />
               </div>
             </div>
             <p className="text-center mt-4">
