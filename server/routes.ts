@@ -1550,7 +1550,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Subscription Plans API - Get all subscription plans
   app.get("/api/subscription-plans", async (req, res) => {
     try {
-      const plans = await storage.getAllSubscriptionPlans();
+      const plans = await storage.getSubscriptionPlans();
       res.json(plans);
     } catch (error) {
       console.error("Error fetching subscription plans:", error);

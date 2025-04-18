@@ -147,16 +147,30 @@ export default function PortfolioPerformance() {
   // Update portfolio data when API response is received
   useEffect(() => {
     if (data && !isLoading && !error) {
-      // Update the chart data
+      // Update the chart data with real data from API
       setPortfolioData(data.performanceData);
       
-      // Update the KPIs
+      // Update the KPIs with real data
       setKPIs(data.kpis);
     }
     
     if (error) {
+      // Log the error for debugging
       console.error("Error loading portfolio performance data:", error);
-      // We're already using fallback data as the initial state
+      
+      // Check if the error is a specific API error with a message
+      if (axios.isAxiosError(error) && error.response) {
+        const responseData = error.response.data;
+        
+        // If we have no properties, show appropriate message
+        if (error.response.status === 404 && responseData.message) {
+          // Here we could display a message to the user about adding properties
+          console.log("User needs to add properties:", responseData.message);
+        }
+      }
+      
+      // Note: We're keeping the fallback data as initialized in the state
+      // This provides continuity for the user while showing real data format
     }
   }, [data, isLoading, error]);
 
