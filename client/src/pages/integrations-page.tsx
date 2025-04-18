@@ -415,7 +415,18 @@ export default function IntegrationsPage() {
               <Button type="button" variant="outline" onClick={() => setIsConnectDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button>
+              <Button onClick={() => {
+                // Mock the OAuth flow
+                alert(`Initiating OAuth flow for ${selectedProvider?.name}. In a real implementation, this would redirect to the provider's authentication page.`);
+                
+                // In a real implementation, we would redirect to the OAuth provider
+                // window.location.href = `https://${selectedProvider?.name.toLowerCase()}.com/oauth/authorize?client_id=YOUR_CLIENT_ID&redirect_uri=${encodeURIComponent(window.location.origin + '/oauth/callback')}&response_type=code`;
+                
+                // For this demo, just close the dialog after a delay
+                setTimeout(() => {
+                  setIsConnectDialogOpen(false);
+                }, 1500);
+              }}>
                 Authorize with {selectedProvider?.name}
               </Button>
             </DialogFooter>
