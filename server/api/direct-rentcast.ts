@@ -7,13 +7,71 @@ const router = express.Router();
 // Test API key connection
 router.post('/test-api-key', async (req: Request, res: Response) => {
   try {
-    // API key is automatically loaded from environment variable in the DirectRentcastApi class
+    // Check if we need to force reload the API key
+    const forceReload = req.body?.forceReload === true;
+    
+    // Log current environment and API key details
+    console.log("Current API key in directRentcastApi:", directRentcastApi.getApiKey());
+    console.log("Current API headers:", JSON.stringify(directRentcastApi.getHeaders(), null, 2));
+    console.log("Force reload requested:", forceReload);
+    
+    // Check if we have an environment variable
+    if (process.env.RENTCAST_API_KEY) {
+      console.log("RENTCAST_API_KEY environment variable exists");
+      console.log("Environment API key prefix:", process.env.RENTCAST_API_KEY.substring(0, 5) + "...");
+      
+      // Always set the API key if forcing reload or if not already set
+      if (forceReload || !directRentcastApi.getApiKey()) {
+        console.log("Setting API key from environment variable");
+        directRentcastApi.setApiKey(process.env.RENTCAST_API_KEY);
+        console.log("API key updated. New headers:", JSON.stringify(directRentcastApi.getHeaders(), null, 2));
+      }
+    } else {
+      console.error("RENTCAST_API_KEY is not set in environment!");
+    }
+    
+    // If just forcing a reload, we can return success
+    if (forceReload) {
+      return res.json({
+        success: true,
+        message: "API key reload initiated. Please wait for server restart to apply changes.",
+        apiKeyInfo: {
+          exists: !!process.env.RENTCAST_API_KEY,
+          prefix: process.env.RENTCAST_API_KEY ? 
+            process.env.RENTCAST_API_KEY.substring(0, 5) + "..." : 
+            "NOT SET",
+          headers: directRentcastApi.getHeaders()
+        }
+      });
+    }
+    
+    // Test the API key
     const success = await directRentcastApi.testApiKey();
-    res.json({ success, message: "Successfully connected to Rentcast API" });
+    res.json({ 
+      success, 
+      message: "Successfully connected to Rentcast API",
+      apiKeyInfo: {
+        exists: !!process.env.RENTCAST_API_KEY,
+        prefix: process.env.RENTCAST_API_KEY ? 
+          process.env.RENTCAST_API_KEY.substring(0, 5) + "..." : 
+          "NOT SET",
+        headers: directRentcastApi.getHeaders()
+      }
+    });
   } catch (error) {
     console.error("Error testing Rentcast API key:", error);
     const message = error instanceof Error ? error.message : "Unknown error";
-    res.status(401).json({ success: false, message });
+    res.status(401).json({ 
+      success: false, 
+      message,
+      apiKeyInfo: {
+        exists: !!process.env.RENTCAST_API_KEY,
+        prefix: process.env.RENTCAST_API_KEY ? 
+          process.env.RENTCAST_API_KEY.substring(0, 5) + "..." : 
+          "NOT SET",
+        headers: directRentcastApi.getHeaders()
+      }
+    });
   }
 });
 

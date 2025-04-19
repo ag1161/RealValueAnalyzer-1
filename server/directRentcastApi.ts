@@ -12,8 +12,13 @@ class DirectRentcastApi {
 
   constructor() {
     // Get API key from environment variables if available
+    console.log("Environment variables check: RENTCAST_API_KEY exists:", !!process.env.RENTCAST_API_KEY);
+    console.log("First 5 chars of RENTCAST_API_KEY:", process.env.RENTCAST_API_KEY ? process.env.RENTCAST_API_KEY.substring(0, 5) + "..." : "NOT SET");
+    
     if (process.env.RENTCAST_API_KEY) {
       this.setApiKey(process.env.RENTCAST_API_KEY);
+    } else {
+      console.error("RENTCAST_API_KEY environment variable is not set!");
     }
   }
 
@@ -35,6 +40,11 @@ class DirectRentcastApi {
   // Getter for headers (for diagnostic purposes)
   getHeaders(): Record<string, string> {
     return this.headers;
+  }
+  
+  // Getter for API key (for diagnostic purposes)
+  getApiKey(): string | null {
+    return this.apiKey;
   }
   
   /**
