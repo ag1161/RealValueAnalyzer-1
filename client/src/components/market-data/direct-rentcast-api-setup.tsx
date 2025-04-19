@@ -229,7 +229,7 @@ export function DirectRentcastApiSetup() {
             <AccordionItem value="diagnostics">
               <AccordionTrigger className="text-sm font-medium">
                 <div className="flex items-center gap-2">
-                  <Tool className="h-4 w-4" />
+                  <Wrench className="h-4 w-4" />
                   API Diagnostic Details
                 </div>
               </AccordionTrigger>
@@ -309,7 +309,7 @@ export function DirectRentcastApiSetup() {
             </>
           ) : (
             <>
-              <Tool className="h-4 w-4" />
+              <Wrench className="h-4 w-4" />
               Force Reload Connection
             </>
           )}

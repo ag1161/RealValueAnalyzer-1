@@ -11,15 +11,24 @@ class DirectRentcastApi {
   private headers: Record<string, string> = {};
 
   constructor() {
-    // Get API key from environment variables if available
-    console.log("Environment variables check: RENTCAST_API_KEY exists:", !!process.env.RENTCAST_API_KEY);
-    console.log("First 5 chars of RENTCAST_API_KEY:", process.env.RENTCAST_API_KEY ? process.env.RENTCAST_API_KEY.substring(0, 5) + "..." : "NOT SET");
+    // We will keep API key initialization separate from constructor to allow dynamic updates
+    this.initApiKey();
+  }
+  
+  initApiKey() {
+    // Force get the current value from process.env at the time of the call
+    let apiKey = process.env.RENTCAST_API_KEY;
     
-    if (process.env.RENTCAST_API_KEY) {
-      this.setApiKey(process.env.RENTCAST_API_KEY);
+    console.log("Environment variables check: RENTCAST_API_KEY exists:", !!apiKey);
+    
+    if (apiKey) {
+      console.log("First 5 chars of RENTCAST_API_KEY:", apiKey.substring(0, 5) + "...");
+      this.setApiKey(apiKey);
     } else {
       console.error("RENTCAST_API_KEY environment variable is not set!");
     }
+    
+    return !!apiKey;
   }
 
   setApiKey(key: string) {

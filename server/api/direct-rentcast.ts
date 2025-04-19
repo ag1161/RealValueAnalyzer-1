@@ -15,19 +15,14 @@ router.post('/test-api-key', async (req: Request, res: Response) => {
     console.log("Current API headers:", JSON.stringify(directRentcastApi.getHeaders(), null, 2));
     console.log("Force reload requested:", forceReload);
     
-    // Check if we have an environment variable
-    if (process.env.RENTCAST_API_KEY) {
-      console.log("RENTCAST_API_KEY environment variable exists");
-      console.log("Environment API key prefix:", process.env.RENTCAST_API_KEY.substring(0, 5) + "...");
-      
-      // Always set the API key if forcing reload or if not already set
-      if (forceReload || !directRentcastApi.getApiKey()) {
-        console.log("Setting API key from environment variable");
-        directRentcastApi.setApiKey(process.env.RENTCAST_API_KEY);
-        console.log("API key updated. New headers:", JSON.stringify(directRentcastApi.getHeaders(), null, 2));
-      }
-    } else {
+    // Force re-initialization of the API key from environment variables
+    console.log("Reinitializing API key from environment variables");
+    const apiKeyInitialized = directRentcastApi.initApiKey();
+    
+    if (!apiKeyInitialized) {
       console.error("RENTCAST_API_KEY is not set in environment!");
+    } else {
+      console.log("API key initialized. Current headers:", JSON.stringify(directRentcastApi.getHeaders(), null, 2));
     }
     
     // If just forcing a reload, we can return success

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -69,6 +69,25 @@ export function DirectRentcastPropertySearch() {
       return null;
     }
   };
+  
+  // Initialize API connection check on component mount
+  useEffect(() => {
+    // First force a API key re-initialization at the server side
+    const initializeApi = async () => {
+      try {
+        // Make a request to test-api-key endpoint to force re-initialization
+        await axios.post('/api/direct-rentcast/test-api-key', { forceReload: true });
+        console.log('API key re-initialization initiated');
+        
+        // Then run a diagnostic check to verify the connection
+        await checkApiStatus();
+      } catch (error) {
+        console.error('Failed to initialize API:', error);
+      }
+    };
+    
+    initializeApi();
+  }, []);
   
   const handleSearch = async () => {
     if (!address) {
